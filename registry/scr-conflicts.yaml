@@ -1,0 +1,18 @@
+schema_version: "1.0"
+registry_type: SCR_SOURCE_CONFLICT_REGISTER
+authority: EVIDENCE_SNAPSHOT_ONLY
+base: {repository: A-TownChain-Okosystems/atc-standards, ref: main, commit_sha: 5ef28537b8d076dd9548b86ca53819d869a34d1a, captured_at: "2026-11-28"}
+rules:
+  - "Occurrence identity = repository + ref/commit + path + blob SHA."
+  - "COMPLETE means technical source binding in the declared scope only."
+  - "PARTIAL marks a known missing or unrebound source binding."
+  - "UNKNOWN lifecycle/decision is valid; do not infer missing values."
+  - "No automatic allocation, reuse, renumbering or historical source mutation."
+  - "normative is independent from approval, lifecycle and PR merge."
+conflicts:
+  - {id: SCR-0128, record: evidence/scr-reconciliation/GOV-02-conflict-SCR-0128.yaml, classification: CONFIRMED_ID_COLLISION, evidence_status: COMPLETE, occurrences: 2}
+  - {id: SCR-0142, record: evidence/scr-reconciliation/GOV-02-conflict-SCR-0142.yaml, classification: THREE_DISTINCT_SOURCE_OCCURRENCES, evidence_status: COMPLETE, occurrences: 3}
+  - {id: SCR-0143, record: evidence/scr-reconciliation/GOV-02-conflict-SCR-0143.yaml, classification: TWO_DISTINCT_SOURCE_OCCURRENCES, evidence_status: COMPLETE, occurrences: 2}
+  - {id: SCR-0144, record: evidence/scr-reconciliation/GOV-02-conflict-SCR-0144.yaml, classification: MULTI_REPOSITORY_REFERENCE_CONFLICT, evidence_status: PARTIAL, verified_occurrences: 2, unverified_occurrences: 1}
+snapshot_boundary:
+  excludes: ["GOV-03 registry reconstruction", "SCR allocation/reallocation", "normative approval or lifecycle closure", "historical source edits", "merging existing PRs"]
