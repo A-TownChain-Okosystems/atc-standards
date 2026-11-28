@@ -1,0 +1,31 @@
+schema_version: "1.0"
+conflict:
+  id: SCR-0143
+  classification: TWO_DISTINCT_SOURCE_OCCURRENCES
+  evidence_status: COMPLETE
+  occurrences:
+    - source_id: SCR-0143-MAIN-APPROVAL-REFERENCE
+      repository: A-TownChain-Okosystems/atc-standards
+      ref: main
+      commit_sha: 5ef28537b8d076dd9548b86ca53819d869a34d1a
+      path: change-requests/SCR-0143.md
+      blob_sha: fe6c08f983c284b2ed0d07e0095c2820eab3b69f
+      subject: "ATC-STD-000 approval reference §9 versus §18"
+      document_status: PROPOSED
+      decision: "Option A recorded as decided; implementation/merge described in source"
+    - source_id: SCR-0143-BRANCH-PYTHON
+      repository: A-TownChain-Okosystems/atc-standards
+      ref: scr-0143-non-canonical-python
+      commit_sha: 1daa1784dfbe19766148196e9665c24ede7b147e
+      path: change-requests/SCR-0143.md
+      blob_sha: 73da2ea59608494901a04971bd83777e979663a9
+      subject: "ATC-STD-100 v2 and non-canonical Python inventory"
+      lifecycle_status: IMPLEMENTED
+      decision: "DECIDED (Owner 2026-11-16); not VERIFIED"
+      comparison: {ahead_by: 4, behind_by: 43, merge_base: f54083518fb8a2d12482e0791f05bd8d86b4642d}
+  finding: "Main and branch both assign SCR-0143 to unrelated subjects: confirmed identity collision."
+  required_resolution:
+    - "Preserve both source bindings."
+    - "Determine authoritative allocation through Owner evidence and source history."
+    - "Neither main presence nor branch recency alone determines authority."
+    - "No historical edits or automatic renumbering."
