@@ -1,0 +1,24 @@
+# SHA-256 over final UTF-8 bytes; this manifest intentionally excludes itself.
+d29fbf005559b5bcf192f1c3ac46ccd52dcd012ef54d7a668f717e38b9c618f8  evidence/scr-reconciliation/GOV-01-main-inventory.yaml
+2c481ef014dea0931940deaed76bf9950bea7f1c15bf6f4826e8f7a43c212e0d  evidence/scr-reconciliation/GOV-02-conflict-SCR-0128.yaml
+924bac3ffce1e92d8cff8e74d7242bc503710843e40ad2ba47790f844acada03  evidence/scr-reconciliation/GOV-02-conflict-SCR-0142.yaml
+c9f125fb86f8238d6ef2b4f64bbfabbd7f7c0e93cc8ac207c06b1eaedd6738c5  evidence/scr-reconciliation/GOV-02-conflict-SCR-0143.yaml
+e9e04eb4842d05efee404e26ecb7c57764afc9ecb669da30d9687b5b6c202e6f  evidence/scr-reconciliation/GOV-02-conflict-SCR-0144.yaml
+9947b0ecfa48111cd935540b8cc5f943f05a73dd102a865a72970d6226456a59  evidence/scr-reconciliation/GOV-02-scr-0132-0140-pr-matrix.yaml
+13dead6552f57f50407dee4400a22517f8a40937124f9424ed1542611d2eed26  registry/scr-conflicts.yaml
+
+# Immutable Git source identifiers (Git SHA-1 object IDs, not file SHA-256)
+commit  atc-standards/main  5ef28537b8d076dd9548b86ca53819d869a34d1a
+commit  atc-standards/scr-0144-kai-begriff  3fce0b37b36a896b87180e1398bd4957f527523a
+commit  atc-standards/scr-0143-non-canonical-python  1daa1784dfbe19766148196e9665c24ede7b147e
+commit  atc-standards/scr-0142-registry-compute  219a851cba484408d0283a159a649c50860d703b
+commit  a-townchain-os-docs/main  35aa1492f947249ff680b4e0a42f6c1105c7467e
+blob  SCR-0128-ATCLANG  d9bd7b6ef4e531b21a368dd2bdd7a4b83ff7506e
+blob  SCR-0128-GLOBUSOS  f40e5c16b8f2a90e0a408e126885cfd43f3fd5c9
+blob  SCR-0142-MAIN  6600b7bdbc997ef65d11e8d050e6c6d047b3e237
+blob  SCR-0142-COMPUTE  551c3ce3642354a35009446fac7bb6f2a23c6785
+blob  SCR-0142-PR120  bc86eb6c1c2035a7c0ada90748bbdfab6c309591
+blob  SCR-0143-MAIN  fe6c08f983c284b2ed0d07e0095c2820eab3b69f
+blob  SCR-0143-PYTHON  73da2ea59608494901a04971bd83777e979663a9
+blob  SCR-0144-KAI  2b90d94f3e0d476a271b42a198cb7c5a1c36e108
+blob  SCR-0144-EXTERNAL-REPORT  f26c10f2b51433dc3f1a9ad25a6dee47c1fc7a57

@@ -1,0 +1,15 @@
+schema_version: "1.0"
+conflict:
+  id: SCR-0128
+  classification: CONFIRMED_ID_COLLISION
+  evidence_status: COMPLETE
+  occurrences:
+    - {source_id: SCR-0128-ATCLANG, repository: A-TownChain-Okosystems/atc-standards, ref: main, commit_sha: 5ef28537b8d076dd9548b86ca53819d869a34d1a, path: change-requests/SCR-0128.md, blob_sha: d9bd7b6ef4e531b21a368dd2bdd7a4b83ff7506e, status: PROPOSED, scope: "ATCLang language expansion and ATC-VM ABI binding"}
+    - {source_id: SCR-0128-GLOBUSOS, repository: A-TownChain-Okosystems/atc-standards, ref: main, commit_sha: 5ef28537b8d076dd9548b86ca53819d869a34d1a, path: change-requests/SCR-0128-globusos-reference-architecture-syscall-abi.yaml, blob_sha: f40e5c16b8f2a90e0a408e126885cfd43f3fd5c9, status: proposed, scope: "GlobusOS/ShivaCore reference architecture and syscall ABI"}
+  pr_history:
+    - {number: 39, merge_commit_sha: acdad0a9fb9bb98000dfabcd27e717e1918f081f, scope: "ATCLang markdown only"}
+  finding: "PR #39 does not establish that the GlobusOS YAML occurrence was included."
+  required_resolution:
+    - "Preserve ATCLang SCR-0128 pending full governance review."
+    - "Resolve GlobusOS identity through attributable Owner decision and history."
+    - "No historical edits or automatic renumbering."

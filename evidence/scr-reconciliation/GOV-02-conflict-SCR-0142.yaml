@@ -1,0 +1,43 @@
+schema_version: "1.0"
+conflict:
+  id: SCR-0142
+  classification: THREE_DISTINCT_SOURCE_OCCURRENCES
+  evidence_status: COMPLETE
+  occurrences:
+    - source_id: SCR-0142-MAIN-DESKTOP
+      repository: A-TownChain-Okosystems/atc-standards
+      ref: main
+      commit_sha: 5ef28537b8d076dd9548b86ca53819d869a34d1a
+      path: change-requests/SCR-0142.md
+      blob_sha: 6600b7bdbc997ef65d11e8d050e6c6d047b3e237
+      subject: "Desktop layer as GlobusOS profile"
+      lifecycle_status: ACCEPTED
+      normative: null
+    - source_id: SCR-0142-BRANCH-COMPUTE
+      repository: A-TownChain-Okosystems/atc-standards
+      ref: scr-0142-registry-compute
+      commit_sha: 219a851cba484408d0283a159a649c50860d703b
+      path: change-requests/SCR-0142.md
+      blob_sha: 551c3ce3642354a35009446fac7bb6f2a23c6785
+      subject: "ATC-COMP-500..509 and ATC-CRYPTO-001 registration"
+      lifecycle_status: IMPLEMENTED
+      decision: "DECIDED (Owner 2026-11-15); not VERIFIED"
+      comparison: {ahead_by: 1, behind_by: 43, merge_base: f54083518fb8a2d12482e0791f05bd8d86b4642d}
+    - source_id: SCR-0142-PR120-REGISTRY
+      repository: A-TownChain-Okosystems/atc-standards
+      ref: refs/pull/120/head
+      branch: governance/scr-registry-0142
+      commit_sha: 019e0fa71ed804932ce224913d4eef0b6ed94d60
+      path: change-requests/SCR-0142.md
+      blob_sha: bc86eb6c1c2035a7c0ada90748bbdfab6c309591
+      subject: "Machine-readable SCR Registry and Identity Validation"
+      lifecycle_status: PENDING
+      decision: PENDING
+      pr_state: OPEN
+      pr_draft: true
+  finding: "Different subjects, source objects and authority states; not duplicate copies of one request."
+  required_resolution:
+    - "Retain three independent source-occurrence records."
+    - "Do not merge PR #120 with SCR-0142 identity unchanged."
+    - "Any reuse of its technical implementation requires authorized identity separation."
+    - "No SCR renumbering or automatic allocation."
