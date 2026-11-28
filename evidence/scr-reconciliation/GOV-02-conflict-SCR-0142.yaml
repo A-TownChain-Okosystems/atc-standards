@@ -11,7 +11,10 @@ conflict:
       path: change-requests/SCR-0142.md
       blob_sha: 6600b7bdbc997ef65d11e8d050e6c6d047b3e237
       subject: "Desktop layer as GlobusOS profile"
-      lifecycle_status: ACCEPTED
+      lifecycle_status: UNKNOWN
+      document_status: CONFLICTED
+      status_claims: ["ACCEPTED (header table)", "PROPOSED (§6 current disposition)"]
+      review_state: {technical_review: OPEN, security_review: OPEN}
       normative: null
     - source_id: SCR-0142-BRANCH-COMPUTE
       repository: A-TownChain-Okosystems/atc-standards
