@@ -1,0 +1,36 @@
+schema_version: "1.0"
+conflict:
+  id: SCR-0144
+  classification: MULTI_REPOSITORY_REFERENCE_CONFLICT
+  evidence_status: PARTIAL
+  occurrences:
+    - source_id: SCR-0144-KAI-TERMINOLOGY
+      repository: A-TownChain-Okosystems/atc-standards
+      ref: scr-0144-kai-begriff
+      commit_sha: 3fce0b37b36a896b87180e1398bd4957f527523a
+      path: change-requests/SCR-0144.md
+      blob_sha: 2b90d94f3e0d476a271b42a198cb7c5a1c36e108
+      decision: "DECIDED (Owner 2026-11-16); implemented, not verified"
+      comparison: {ahead_by: 1, behind_by: 43, merge_base: f54083518fb8a2d12482e0791f05bd8d86b4642d}
+    - source_id: SCR-0144-EXTERNAL-MATURITY-REPORT
+      repository: A-TownChain-Okosystems/a-townchain-os-docs
+      ref: main
+      commit_sha: 35aa1492f947249ff680b4e0a42f6c1105c7467e
+      path: docs/audits/TECHNICAL_MATURITY-REPORT-2026-11-18.md
+      blob_sha: f26c10f2b51433dc3f1a9ad25a6dee47c1fc7a57
+      source_type: external_report_reference
+      note: "Report frontmatter explicitly references SCR-0144; not itself necessarily a change request."
+    - source_id: SCR-0144-UNIFIED-BUILD-PROPOSAL
+      repository: A-TownChain-Okosystems/atc-standards
+      ref: proposal/scr-0144-kai-os-unified-build
+      commit_sha: null
+      path: null
+      blob_sha: null
+      evidence_status: UNVERIFIED
+      historical_comparison: {ahead_by: 0, behind_by: 0}
+      note: "Historical 0/0 compare retained; fresh ref binding failed on slash-containing branch ref."
+  finding: "Two source occurrences are fully bound; one historical proposal ref remains unbound in this retrieval."
+  required_resolution:
+    - "Keep external report separately typed as report evidence."
+    - "Rebind proposal branch through supported Git ref endpoint before upgrading status."
+    - "Resolve namespace conflict by attributable Owner decision; no silent reuse or renumbering."

@@ -1,0 +1,29 @@
+schema_version: "1.0"
+snapshot:
+  repository: A-TownChain-Okosystems/atc-standards
+  base_ref: main
+  base_commit_sha: 5ef28537b8d076dd9548b86ca53819d869a34d1a
+  captured_at: "2026-11-28"
+  evidence_status: COMPLETE
+semantics:
+  COMPLETE: "Complete technical binding in this declared scope; not normative approval or SCR lifecycle closure."
+  merge_sha: "Null unless merged=true and merged_at exists. Open PR connector merge_commit_sha values are ignored."
+  normative: "Independent from document approval, lifecycle and merge state."
+pull_requests:
+  - {number: 92, state: closed, merged: true, draft: false, head_branch: docs/gate-methodology-001-draft, head_sha: 6e65a8867661acdda0f64a3920189a8c2864af5c, base_sha: 96d5f1233cce77072839b8cb69d9dff1ecdf2ca5, merge_sha: 007f2f9e129b93b5e17092ca719091f222953066, path: docs/SPEC-ATC-GATE-METHODOLOGY-001.md, main_blob: 2e1d7dbd0ab583f3b774be8ccbdc7b3547768982, document_status: DRAFT, normative: null}
+  - {number: 93, state: closed, merged: true, draft: false, head_branch: docs/oep-7-merge-gate-governance-draft, head_sha: 67dfd7e8e74f22c6c71713ccd26b885b852f5fa3, base_sha: 96d5f1233cce77072839b8cb69d9dff1ecdf2ca5, merge_sha: 789c4052cab9be89cc80c1e46e328b1cbbbe69aa, path: docs/OEP-0007-MERGE-GATE-GOVERNANCE.md, main_blob: eded6587b4ef12e15e71f2ebc59096cfffdf9caa, document_status: DRAFT, normative: null}
+  - {number: 94, state: closed, merged: true, draft: false, head_branch: docs/system-roadmap-001-draft, head_sha: 8e26fb0ca31ea5cea8711d62e23252e383b7ac36, base_sha: 96d5f1233cce77072839b8cb69d9dff1ecdf2ca5, merge_sha: d0575313d0eb071d42593f9a1db1e8ac634777a8, path: docs/ATC-SYSTEM-ROADMAP-001.md, main_blob: 35f36d0aa31f13e788697d913ca00452ff9bebc9, document_status: DRAFT, normative: null}
+  - {number: 95, state: closed, merged: true, draft: false, head_branch: registry/system-milestones-major-001, head_sha: 9443e729ce86a72ce00d0961ba99f6379f043ff6, base_sha: 96d5f1233cce77072839b8cb69d9dff1ecdf2ca5, merge_sha: bb4deb85f5252c8e55204b2b1b526f8c56cdaec3, paths: [registry/milestones.yaml, schemas/milestone.schema.json], main_blobs: [ae78ba407a9d91bca648c592a3b1ac6d6fec3d6b, acb144c5c90706963dc64edbe517ee4ef1635345], document_status: "Registry write; lifecycle not inferred", normative: null}
+  - {number: 97, state: closed, merged: true, draft: false, head_branch: std/aurora-swarm-001, head_sha: 814d00e53e507c2cc48d31e0d0fc9fcd4e60d8f6, base_sha: d0575313d0eb071d42593f9a1db1e8ac634777a8, merge_sha: d630f0884667f1a0cda7a3d88c389e0a0f76f190, path: standards/aurora-swarm/ATC-AURORA-SWARM-001.md, main_blob: 1cb180b7360ef9f15301bc9e808e984ea82c12fd, document_status: CANDIDATE, normative: null}
+  - {number: 98, state: closed, merged: true, draft: false, head_branch: spec/evidence-run-ledger-001, head_sha: 493df452c13ec9209ad589f7fba078f92869bf1a, base_sha: ad921899499931c991226c0ab9f94230f767244f, merge_sha: 785b1aa36b77aa88e2830b5830a5eaf1ce575ca0, path: docs/ATC-EVIDENCE-RUN-LEDGER-001.md, main_blob: de9c3fc5b3a8b90ac4448a612d61ae5c46e3ce98, document_status: DRAFT, normative: null}
+  - {number: 101, state: closed, merged: true, draft: false, head_branch: scr-0139-automation-authority, head_sha: db01c8a0ac11d3b2420838863d913f5923416a0a, base_sha: b5ad87d378965542e8da2a596eb860b67eb986f3, merge_sha: 65d43b6b3ac2e82723bfd9bc2a10d001e3cc0fc9, path: standards/ai-gov/ATC-AI-GOV-AUTH-001.md, main_blob: c91c3aeab59425fda6178fbc87f302a241b25025, document_status: APPROVED, normative: false}
+  - {number: 116, state: open, merged: false, draft: true, head_branch: scr/0140-proof-of-system-consensus-freeze, head_sha: a628301715626faa08df363403f5a21573746767, base_sha: 68448117334b49729f423f1648f9a960f4411220, merge_sha: null, path: change-requests/SCR-0140.md, branch_blob: 86ef08ad47d7ec5fba552e59a8e30a41973303c8, main_blob: null, document_status: DRAFT, normative: null}
+  - {number: 120, state: open, merged: false, draft: true, head_branch: governance/scr-registry-0142, head_sha: 019e0fa71ed804932ce224913d4eef0b6ed94d60, base_sha: af98f5e3766db99f33497c1044b0521dea8c7593, merge_sha: null, path: change-requests/SCR-0142.md, branch_blob: bc86eb6c1c2035a7c0ada90748bbdfab6c309591, main_blob: null, document_status: PENDING, normative: null}
+  - {number: 138, state: open, merged: false, draft: true, head_branch: proposal/scr-0145-kai-unified-build, head_sha: 1da5e88162e196a021ef10aa59f70ac0e32d75d1, base_sha: 5ef28537b8d076dd9548b86ca53819d869a34d1a, merge_sha: null, path: change-requests/SCR-0145.md, branch_blob: 173d22899b591f2c91d4b25bbee7733ef1d89786, main_blob: null, document_status: PROPOSED, normative: false}
+branch_comparisons:
+  - {branch: scr-0144-kai-begriff, head_sha: 3fce0b37b36a896b87180e1398bd4957f527523a, base_sha: 5ef28537b8d076dd9548b86ca53819d869a34d1a, ahead: 1, behind: 43, merge_base: f54083518fb8a2d12482e0791f05bd8d86b4642d}
+  - {branch: scr-0143-non-canonical-python, head_sha: 1daa1784dfbe19766148196e9665c24ede7b147e, base_sha: 5ef28537b8d076dd9548b86ca53819d869a34d1a, ahead: 4, behind: 43, merge_base: f54083518fb8a2d12482e0791f05bd8d86b4642d}
+  - {branch: scr-0142-registry-compute, head_sha: 219a851cba484408d0283a159a649c50860d703b, base_sha: 5ef28537b8d076dd9548b86ca53819d869a34d1a, ahead: 1, behind: 43, merge_base: f54083518fb8a2d12482e0791f05bd8d86b4642d}
+anomalies:
+  - "PR #116/#138 connector merge_commit_sha values ignored because merged=false and merged_at=null."
+  - "PR #120 current head is 019e0fa71ed804932ce224913d4eef0b6ed94d60; ce39b50... is historical."
