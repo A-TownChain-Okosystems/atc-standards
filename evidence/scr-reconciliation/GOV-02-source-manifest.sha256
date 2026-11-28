@@ -1,11 +1,11 @@
 # SHA-256 over final UTF-8 bytes; this manifest intentionally excludes itself.
-6bb1b2c59f247d6f89c8b9094e431007508908f3847d698be268b11b88511203  evidence/scr-reconciliation/GOV-01-main-inventory.yaml
-12ae4d7dca878dd0ee5911266525f36f5ae38053f83296f08d02924348c85c5f  evidence/scr-reconciliation/GOV-02-conflict-SCR-0128.yaml
-cb3bdd43c17eecb28ebcba9d44fbd0b4290d06749552e7945bffcfe6817cbde8  evidence/scr-reconciliation/GOV-02-conflict-SCR-0142.yaml
-5bf94f69b86ea8dba576c754df30022cb5034bacc6ce5699613a24d5990bb393  evidence/scr-reconciliation/GOV-02-conflict-SCR-0143.yaml
-b0552ab8fddf0c2f29597f05c8223c7d5e9c42fd517c79980e50c7d2652d34a2  evidence/scr-reconciliation/GOV-02-conflict-SCR-0144.yaml
-9f0b684442672482639c0607c9a181fe8bbf58bad949945fec24069204df4b50  evidence/scr-reconciliation/GOV-02-scr-0132-0140-pr-matrix.yaml
-bb155cf65c41eafd3bfce88a5e17194b9d9754aa3a06fd85c016e1087c9d6f0a  registry/scr-conflicts.yaml
+d29fbf005559b5bcf192f1c3ac46ccd52dcd012ef54d7a668f717e38b9c618f8  evidence/scr-reconciliation/GOV-01-main-inventory.yaml
+2c481ef014dea0931940deaed76bf9950bea7f1c15bf6f4826e8f7a43c212e0d  evidence/scr-reconciliation/GOV-02-conflict-SCR-0128.yaml
+924bac3ffce1e92d8cff8e74d7242bc503710843e40ad2ba47790f844acada03  evidence/scr-reconciliation/GOV-02-conflict-SCR-0142.yaml
+c9f125fb86f8238d6ef2b4f64bbfabbd7f7c0e93cc8ac207c06b1eaedd6738c5  evidence/scr-reconciliation/GOV-02-conflict-SCR-0143.yaml
+e9e04eb4842d05efee404e26ecb7c57764afc9ecb669da30d9687b5b6c202e6f  evidence/scr-reconciliation/GOV-02-conflict-SCR-0144.yaml
+9947b0ecfa48111cd935540b8cc5f943f05a73dd102a865a72970d6226456a59  evidence/scr-reconciliation/GOV-02-scr-0132-0140-pr-matrix.yaml
+13dead6552f57f50407dee4400a22517f8a40937124f9424ed1542611d2eed26  registry/scr-conflicts.yaml
 
 # Immutable Git source identifiers (Git SHA-1 object IDs, not file SHA-256)
 commit  atc-standards/main  5ef28537b8d076dd9548b86ca53819d869a34d1a
