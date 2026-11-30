@@ -150,6 +150,7 @@ Governance-Hardening: Registry-Integritäts-Gate, Discovery→Audit→SCR-Kopplu
 ├── licenses/
 ├── licensing/
 ├── profiles/
+├── proposals/  # non-normative change packages and architecture proposals
 ├── protocols/
 ├── references/
 ├── registry/
