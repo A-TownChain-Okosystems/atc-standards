@@ -247,3 +247,79 @@ This package does not allocate or reuse an SCR number. KAI-NORM-01..08 are work-
 ## 13. Current disposition
 
 **PROPOSAL ONLY — NOT APPROVED.** This document is a draft package for review. It does not change any approved standard, AD-026 decision, registry, schema, validator or implementation. The next step is source-to-code dependency evidence and resolution of the SCR identity conflict before normative edits are proposed for approval.
+
+
+## 14. Additional source-to-code findings from WP-02
+
+The current live code/manifest audit adds implementation facts that affect the normative change package:
+
+1. **Node→VM contract gap:** both standalone and migrated Node Cargo manifests lack a direct ATC-VM dependency, despite their READMEs describing VM integration. The current Node main loop runs a local development ConsensusEngine/TxLedger round and does not demonstrate ATC-VM execution.
+2. **Consensus-policy overlap:** Node-local ValidatorSet/proposer selection and Vote/QuorumCertificate/ConsensusEngine logic overlap with the designated `atc-algorithm` selection component. The two proposer-selection implementations differ (weighted round-robin versus stake-weighted hash-derived selection).
+3. **Node ownership conflict:** standalone `atc-node` README claims canonical Node runtime ownership; the a-townchain migration manifest marks standalone atc-node frozen and migrated to `a-townchain/components/node`; the monorepo component README describes the migrated path. The umbrella CI matrix tests the frozen standalone snapshot, not the migrated Node package.
+4. **Snapshot drift:** the umbrella's imported subtrees are not all synchronized to current source HEADs. a-townchain has 67 changed shared blobs and 7,343 source-only files; ATCLang, Aurora AI and Genesis Engine also have drift. The subtree sync is manual-dispatch and pushes directly to main.
+5. **Legacy workspace members:** the umbrella root Cargo workspace still includes atc-node, atc-mining and atc-wallet snapshots although the monorepo migration manifest marks atc-node frozen and atc-mining/atc-wallet archived. They are not listed as the five imported subtrees in the umbrella migration manifest.
+
+These facts do not authorize an automatic implementation choice. They require a governed ownership decision and explicit evidence before any normative source can declare the runtime path complete.
+
+## 15. Proposed additions to ATC-STD-202 — snapshot provenance and lifecycle
+
+Add a typed imported-snapshot record (exact schema names subject to schema-owner review):
+
+- `source_repository_id`
+- `source_default_branch`
+- `source_commit_sha`
+- `snapshot_repository_id`
+- `snapshot_path`
+- `snapshot_tree_sha`
+- `snapshot_sync_commit_sha`
+- `last_verified_at`
+- `sync_state` (current, lagging, diverged, blocked, retired)
+- `writable_authority` (source, target, explicitly shared under an approved policy)
+
+Normative invariants:
+- Imported subtree is a snapshot, not a second SSOT, unless an approved ownership transfer explicitly says otherwise.
+- Every integration CI result must report the canonical source SHA and snapshot SHA it tested.
+- A snapshot with changed or missing source files must be reported as lagging/diverged; it cannot be used as evidence for canonical source conformance.
+- Frozen/archived repositories must not be root workspace members by default. A compatibility fixture requires an explicit purpose, owner, lifecycle, test scope and deprecation plan.
+- A repository may not claim canonical ownership in its README if its registry/migration record marks it frozen or migrated elsewhere.
+
+## 16. Proposed additions to ATC-STD-204 — canonical-source CI evidence
+
+For every component CI result, require two separate evidence classes:
+
+- **Canonical-source conformance:** test executed against the current owner repository at an exact commit SHA.
+- **Umbrella snapshot integration:** test executed against the imported subtree at an exact umbrella commit SHA, with a verified source-to-snapshot mapping.
+
+Acceptance requires:
+- source and snapshot commit/tree identifiers;
+- changed/missing file counts;
+- dependency manifest path and interface contract version;
+- workflow run/job/step and test identifiers;
+- artifact digest for generated reports;
+- explicit status when source and snapshot diverge.
+
+A successful snapshot test cannot be promoted to canonical-source CI_VERIFIED if the source-to-snapshot mapping is missing or stale.
+
+## 17. Owner decision package — Node runtime SSOT
+
+Before changing Node code or registry ownership, record one explicit Owner decision:
+
+- **Option N1:** standalone `atc-node` remains the canonical Node runtime repository; a-townchain/components/node becomes a read-only mirror or is removed from active runtime ownership.
+- **Option N2 (consistent with the current migration manifest):** `a-townchain/components/node` is the canonical Node runtime; standalone atc-node remains frozen historical source/compatibility evidence and is removed from active umbrella runtime workspace membership after migration checks.
+- **Option N3:** split Node distribution/runtime shell from protocol orchestration; this requires typed capability boundaries and separate SSOT declarations, not two overlapping Node engines.
+
+Recommendation: N2 unless a newer Owner decision supersedes the migration manifest. This is a recommendation, not an approved decision.
+
+Regardless of option, the chosen Node runtime must integrate the canonical ATC-VM through a versioned contract and must delegate consensus policy to the canonical algorithm contract rather than maintaining a second proposer/finality policy.
+
+## 18. Updated acceptance criteria
+
+Add to §12:
+
+- [ ] Owner resolves Node runtime SSOT (N1/N2/N3) and records exact migration/ownership decision.
+- [ ] Canonical Node Cargo manifest declares and uses the approved ATC-VM interface; deterministic execution/state-transition tests pass.
+- [ ] Node-local proposer/validator/quorum/finality logic is reconciled with the canonical atc-algorithm contract; no divergent duplicate policy remains.
+- [ ] Umbrella subtree source/snapshot mapping exists for each imported component and includes exact source commit, snapshot tree and sync commit.
+- [ ] Umbrella CI reports canonical-source conformance separately from snapshot integration.
+- [ ] Frozen/archived repository snapshots are excluded from active runtime workspace membership unless explicitly approved as compatibility fixtures.
+- [ ] Subtree sync uses a protected branch/PR path and does not directly push to protected main without an approved exception.
