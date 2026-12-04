@@ -26,7 +26,7 @@
 
 ## Key findings
 
-1. **ATC-VM location ambiguity:** the canonical architecture map points to `a-townchain/components/vm`, while a standalone `atc-vm` repository exists. The embedded component's metadata uses the repository name `atc-vm`, but its actual hosting repository is `a-townchain`. Do not bind the release to the standalone repository or embedded path by assumption.
+1. **ATC-VM duplicate implementation drift:** standalone `atc-vm` and embedded `a-townchain/components/vm` are not byte-identical. They share 49 identical tree/blob objects; 11 differ and six exist only in the embedded subtree. Their Cargo manifest and README are identical, but implementation files differ. The embedded component metadata uses repository name `atc-vm`, while its host repository is `a-townchain`. Neither location may be declared canonical solely from these facts.
 2. **ATCLang duplicate implementation drift:** the standalone repository and the embedded `a-townchain/ai/atclang` copy share 152 identical tree/blob objects, but 24 differ and 10 exist only in the embedded copy. This is an ownership/canonicality blocker.
 3. **Genesis Engine duplicate implementation drift:** standalone and embedded copies share 264 of 275 tree/blob objects; 11 differ. This is an ownership/canonicality blocker.
 4. **ShivaCore is not a standalone repository in this evidence set:** its kernel implementation is nested in `globus-os/modules/atc-shivacore/kernel`. The release binding must preserve that path and must not invent a separate ShivaCore repository.
