@@ -3,6 +3,7 @@
 
 This is proposal validation, not a normative release verifier.
 """
+
 from __future__ import annotations
 
 import copy
