@@ -8,6 +8,7 @@
 
 - JSON parsing for all three Draft 2020-12 schemas.
 - Draft 2020-12 metaschema validation.
+- Target build manifest schema version `0.2.0` reflects the required release-identity fields added in this revision.
 - Exact six target IDs in target and capability schemas.
 - Unified Source Set sample validation.
 - Six per-target build-manifest samples.
