@@ -101,7 +101,7 @@ def main() -> int:
     for target in sorted(TARGETS):
         architecture = "aarch64" if target.endswith("aarch64") else "x86_64"
         manifest = {
-            "schema_version": "0.2.0",
+            "schema_version": "0.3.0",
             "product": "KAI-OS",
             "product_version": version,
             "release_id": "KAI-OS-1.2.3",
@@ -136,13 +136,13 @@ def main() -> int:
                 "sha256": SHA,
                 "media_type": "application/octet-stream",
                 "signature_ref": "fixture-signature",
-                "signature_verified": True,
+                "signature_verification": {\n                    "verifier_id": "fixture-verifier",\n                    "result": "VERIFIED",\n                    "evidence_uri": "https://example.invalid/signature-verification",\n                    "verified_payload_sha256": SHA,\n                },
                 "sbom_sha256": SHA,
             },
             "provenance": {
                 "attestation_ref": "fixture-attestation",
                 "attestation_sha256": SHA,
-                "verified": True,
+                "verification_evidence": {\n                    "verifier_id": "fixture-verifier",\n                    "result": "VERIFIED",\n                    "evidence_uri": "https://example.invalid/provenance-verification",\n                    "verified_attestation_sha256": SHA,\n                },
             },
         }
         Draft202012Validator(target_schema).validate(manifest)
@@ -167,6 +167,11 @@ def main() -> int:
             raise AssertionError(f"{target}: mismatched release tag was accepted")
         wrong = dict(manifest)
         wrong["architecture"] = "x86_64" if architecture == "aarch64" else "aarch64"
+        legacy_claim = copy.deepcopy(manifest)
+        legacy_claim["artifact"]["signature_verified"] = True
+        legacy_errors = list(Draft202012Validator(target_schema).iter_errors(legacy_claim))
+        if not legacy_errors:
+            raise AssertionError(f"{target}: producer-asserted signature_verified boolean was accepted")
         errors = list(Draft202012Validator(target_schema).iter_errors(wrong))
         if not errors:
             raise AssertionError(f"{target}: architecture mismatch was accepted")
