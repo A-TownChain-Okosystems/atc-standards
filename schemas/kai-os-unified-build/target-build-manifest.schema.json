@@ -12,6 +12,11 @@
     "release_id",
     "source_set_id",
     "source_set_sha256",
+    "build_version",
+    "release_channel",
+    "build_date_utc",
+    "daily_build_counter",
+    "release_tag",
     "build_id",
     "build_target",
     "architecture",
@@ -191,6 +196,29 @@
           "type": "boolean"
         }
       }
+    },
+    "build_version": {
+      "type": "string",
+      "pattern": "^KAI-OS-(0|[1-9][0-9]*)\\\\.(0|[1-9][0-9]*)\\\\.(0|[1-9][0-9]*)(?:-[0-9A-Za-z.-]+)?(?:\\\\+[0-9A-Za-z.-]+)?-[0-9]{8}$"
+    },
+    "release_channel": {
+      "enum": [
+        "dev",
+        "rc",
+        "stable"
+      ]
+    },
+    "build_date_utc": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "daily_build_counter": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "release_tag": {
+      "type": "string",
+      "pattern": "^v(0|[1-9][0-9]*)\\\\.(0|[1-9][0-9]*)\\\\.(0|[1-9][0-9]*)(?:-[0-9A-Za-z.-]+)?$"
     }
   },
   "allOf": [
