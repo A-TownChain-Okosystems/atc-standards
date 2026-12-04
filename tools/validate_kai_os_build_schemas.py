@@ -23,7 +23,9 @@ TARGETS = {
     "windows-x86_64",
     "windows-aarch64",
 }
-SEMVER = re.compile(r"^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)(?:-[0-9A-Za-z.-]+)?(?:\+[0-9A-Za-z.-]+)?$")
+SEMVER = re.compile(
+    r"^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)(?:-[0-9A-Za-z.-]+)?(?:\+[0-9A-Za-z.-]+)?$"
+)
 SHA = "a" * 64
 COMMIT = "b" * 40
 
@@ -53,7 +55,9 @@ def main() -> int:
     source_targets = set(target_schema["properties"]["build_target"]["enum"])
     matrix_targets = set(matrix_schema["properties"]["targets"]["items"]["enum"])
     capability_targets = set(
-        matrix_schema["properties"]["features"]["items"]["properties"]["capabilities"]["items"]["properties"]["target"]["enum"]
+        matrix_schema["properties"]["features"]["items"]["properties"]["capabilities"]["items"][
+            "properties"
+        ]["target"]["enum"]
     )
     for name, actual in (
         ("target manifest", source_targets),
@@ -109,12 +113,14 @@ def main() -> int:
                 "runner_os": "fixture-runner",
             },
             "dependency_lock_sha256": SHA,
-            "tests": [{
-                "test_level": "unit",
-                "status": "PASS",
-                "source_commit": COMMIT,
-                "evidence_uri": "https://example.invalid/evidence",
-            }],
+            "tests": [
+                {
+                    "test_level": "unit",
+                    "status": "PASS",
+                    "source_commit": COMMIT,
+                    "evidence_uri": "https://example.invalid/evidence",
+                }
+            ],
             "artifact": {
                 "filename": f"{target}.bin",
                 "size_bytes": 1,
@@ -158,8 +164,7 @@ def main() -> int:
     print("PASS six target manifests and architecture binding")
 
     capabilities = [
-        {"target": target, "status": "NOT_TESTED", "evidence": []}
-        for target in sorted(TARGETS)
+        {"target": target, "status": "NOT_TESTED", "evidence": []} for target in sorted(TARGETS)
     ]
     matrix_instance = {
         "schema_version": "0.1.1",
