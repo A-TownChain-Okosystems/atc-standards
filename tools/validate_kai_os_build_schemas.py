@@ -92,7 +92,7 @@ def main() -> int:
     for target in sorted(TARGETS):
         architecture = "aarch64" if target.endswith("aarch64") else "x86_64"
         manifest = {
-            "schema_version": "0.1.0",
+            "schema_version": "0.2.0",
             "product": "KAI-OS",
             "product_version": version,
             "release_id": "KAI-OS-1.2.3",
