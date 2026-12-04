@@ -8,11 +8,11 @@
 
 - JSON parsing for all five Draft 2020-12 schemas.
 - Draft 2020-12 metaschema validation.
-- Target build manifest schema version `0.2.0` reflects the required release-identity fields added in this revision.
+- Target build manifest schema version `0.3.0` reflects the required release-identity fields added in this revision.
 - Exact six target IDs in target, capability and unified release schemas.
 - Unified Release Manifest: exactly one entry for each of the six targets and exactly one binding for each of the seven canonical components.
 - Cross-binding of all target source-set digests to the release-level source-set digest.
-- Detached signature metadata is structurally required; cryptographic signature verification remains an external verifier/evidence responsibility and is not asserted by a manifest boolean.
+- Target manifests require structured signature-verification and provenance-verification evidence references (verifier ID, result, evidence URI and verified digest). Producer-asserted `signature_verified` / `verified` booleans are rejected. Evidence references remain claims until independently checked by the release verifier; schema conformance alone never establishes cryptographic validity.
 - Declarative Update Plan: mandatory preflight, backup/restore point, ordered migration steps, post-update checks, recovery/rollback and fail-closed approval policy.
 - Update plans cannot self-authorize execution; execution mode is constrained to `declarative_only`, approval is mandatory and manual gate override is forbidden.
 - Negative fixtures reject missing mandatory backup, manual gate override and an unsupported rollback method when rollback is declared supported.
@@ -23,7 +23,7 @@
 - Daily-counter monotonicity and uniqueness are release-registry/CI responsibilities; a single-manifest JSON Schema cannot prove them.
 - Architecture/target mismatch rejection.
 - Feature capability matrix with exactly one entry per target.
-- Negative fixtures reject duplicate/missing release targets, duplicate/missing component bindings, product/build-version mismatch and target/source-set digest mismatch.
+- Negative fixtures reject legacy producer-asserted verification booleans, duplicate/missing release targets, duplicate/missing component bindings, product/build-version mismatch and target/source-set digest mismatch.
 - Duplicate/missing capability target rejection.
 
 ## Evidence

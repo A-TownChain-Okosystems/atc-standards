@@ -136,13 +136,23 @@ def main() -> int:
                 "sha256": SHA,
                 "media_type": "application/octet-stream",
                 "signature_ref": "fixture-signature",
-                "signature_verification": {\n                    "verifier_id": "fixture-verifier",\n                    "result": "VERIFIED",\n                    "evidence_uri": "https://example.invalid/signature-verification",\n                    "verified_payload_sha256": SHA,\n                },
+                "signature_verification": {
+                    "verifier_id": "fixture-verifier",
+                    "result": "VERIFIED",
+                    "evidence_uri": "https://example.invalid/signature-verification",
+                    "verified_payload_sha256": SHA,
+                },
                 "sbom_sha256": SHA,
             },
             "provenance": {
                 "attestation_ref": "fixture-attestation",
                 "attestation_sha256": SHA,
-                "verification_evidence": {\n                    "verifier_id": "fixture-verifier",\n                    "result": "VERIFIED",\n                    "evidence_uri": "https://example.invalid/provenance-verification",\n                    "verified_attestation_sha256": SHA,\n                },
+                "verification_evidence": {
+                    "verifier_id": "fixture-verifier",
+                    "result": "VERIFIED",
+                    "evidence_uri": "https://example.invalid/provenance-verification",
+                    "verified_attestation_sha256": SHA,
+                },
             },
         }
         Draft202012Validator(target_schema).validate(manifest)
