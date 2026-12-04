@@ -6,10 +6,13 @@
 
 ## Required checks
 
-- JSON parsing for all three Draft 2020-12 schemas.
+- JSON parsing for all four Draft 2020-12 schemas.
 - Draft 2020-12 metaschema validation.
 - Target build manifest schema version `0.2.0` reflects the required release-identity fields added in this revision.
-- Exact six target IDs in target and capability schemas.
+- Exact six target IDs in target, capability and unified release schemas.
+- Unified Release Manifest: exactly one entry for each of the six targets and exactly one binding for each of the seven canonical components.
+- Cross-binding of all target source-set digests to the release-level source-set digest.
+- Detached signature metadata is structurally required; cryptographic signature verification remains an external verifier/evidence responsibility and is not asserted by a manifest boolean.
 - Unified Source Set sample validation.
 - Six per-target build-manifest samples.
 - Build-version, release-channel, UTC build timestamp, positive daily counter and SemVer release-tag fields.
@@ -17,6 +20,7 @@
 - Daily-counter monotonicity and uniqueness are release-registry/CI responsibilities; a single-manifest JSON Schema cannot prove them.
 - Architecture/target mismatch rejection.
 - Feature capability matrix with exactly one entry per target.
+- Negative fixtures reject duplicate/missing release targets, duplicate/missing component bindings and product/build-version mismatch.
 - Duplicate/missing capability target rejection.
 
 ## Evidence
