@@ -36,6 +36,15 @@ def load_schema(name: str) -> dict:
     return schema
 
 
+def validate_release_identity(manifest: dict, version: str) -> None:
+    expected_build_version = f"KAI-OS-{version}-20261125"
+    if manifest["build_version"] != expected_build_version:
+        raise AssertionError("build version does not bind product version/date")
+    release_version = manifest["release_tag"].lstrip("v").split("-", 1)[0]
+    if release_version != version:
+        raise AssertionError("release tag does not bind product version")
+
+
 def main() -> int:
     source_schema = load_schema("unified-source-set.schema.json")
     target_schema = load_schema("target-build-manifest.schema.json")
@@ -122,22 +131,25 @@ def main() -> int:
             },
         }
         Draft202012Validator(target_schema).validate(manifest)
-        expected_build_version = f"KAI-OS-{version}-20261125"
-        if manifest["build_version"] != expected_build_version:
-            raise AssertionError(f"{target}: build version does not bind product version/date")
-        release_version = manifest["release_tag"].lstrip("v").split("-", 1)[0]
-        if release_version != version:
-            raise AssertionError(f"{target}: release tag does not bind product version")
+        validate_release_identity(manifest, version)
         if manifest["daily_build_counter"] < 1:
             raise AssertionError(f"{target}: daily build counter must be positive")
         wrong_build_version = dict(manifest)
         wrong_build_version["build_version"] = "KAI-OS-9.9.9-20261125"
-        if not list(Draft202012Validator(target_schema).iter_errors(wrong_build_version)):
-            raise AssertionError(f"{target}: invalid build version was accepted")
+        try:
+            validate_release_identity(wrong_build_version, version)
+        except AssertionError:
+            pass
+        else:
+            raise AssertionError(f"{target}: mismatched build version was accepted")
         wrong_release_tag = dict(manifest)
         wrong_release_tag["release_tag"] = "v9.9.9-rc.1"
-        if wrong_release_tag["release_tag"].lstrip("v").split("-", 1)[0] == version:
-            raise AssertionError(f"{target}: release tag mismatch fixture is invalid")
+        try:
+            validate_release_identity(wrong_release_tag, version)
+        except AssertionError:
+            pass
+        else:
+            raise AssertionError(f"{target}: mismatched release tag was accepted")
         wrong = dict(manifest)
         wrong["architecture"] = "x86_64" if architecture == "aarch64" else "aarch64"
         errors = list(Draft202012Validator(target_schema).iter_errors(wrong))
