@@ -278,9 +278,9 @@ def main() -> int:
     else:
         raise AssertionError("release accepted target/source-set digest mismatch")
     duplicate_release_target = copy.deepcopy(release_manifest)
-    duplicate_release_target["target_manifests"][0] = duplicate_release_target[
-        "target_manifests"
-    ][1]
+    duplicate_release_target["target_manifests"][0] = duplicate_release_target["target_manifests"][
+        1
+    ]
     if not list(Draft202012Validator(release_schema).iter_errors(duplicate_release_target)):
         raise AssertionError("duplicate/missing release target was accepted")
     duplicate_component = copy.deepcopy(release_manifest)
@@ -375,7 +375,9 @@ def main() -> int:
     invalid_rollback["recovery"]["rollback_method"] = "not_supported"
     if not list(Draft202012Validator(update_plan_schema).iter_errors(invalid_rollback)):
         raise AssertionError("rollback-enabled plan with unsupported rollback was accepted")
-    print("PASS update plan: preflight, mandatory backup, migration, post-update, recovery and fail-closed policy")
+    print(
+        "PASS update plan: preflight, mandatory backup, migration, post-update, recovery and fail-closed policy"
+    )
     print("RESULT: SCR-0145 draft schema checks PASS")
     return 0
 
