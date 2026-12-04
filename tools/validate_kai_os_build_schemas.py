@@ -51,6 +51,7 @@ def main() -> int:
     source_schema = load_schema("unified-source-set.schema.json")
     target_schema = load_schema("target-build-manifest.schema.json")
     matrix_schema = load_schema("feature-capability-matrix.schema.json")
+    release_schema = load_schema("unified-release-manifest.schema.json")
 
     source_targets = set(target_schema["properties"]["build_target"]["enum"])
     matrix_targets = set(matrix_schema["properties"]["targets"]["items"]["enum"])
@@ -208,6 +209,72 @@ def main() -> int:
     if not unsupported_claim_errors:
         raise AssertionError("NATIVE capability without implementation/evidence was accepted")
     print("PASS feature capability matrix: six targets and evidence-bound support claims")
+
+    release_manifest = {
+        "schema_version": "0.1.0",
+        "product": "KAI-OS",
+        "product_version": version,
+        "build_version": "KAI-OS-1.2.3-20261125",
+        "release_channel": "rc",
+        "build_date_utc": "2026-11-25T00:00:00Z",
+        "daily_build_counter": 1,
+        "release_id": "KAI-OS-1.2.3",
+        "release_tag": "v1.2.3-rc.1",
+        "source_set_id": "KAI-OS-SOURCE-1.2.3",
+        "source_set_sha256": SHA,
+        "target_manifests": [
+            {
+                "target_id": target,
+                "manifest_uri": f"https://example.invalid/manifests/{target}.json",
+                "manifest_sha256": SHA,
+                "build_id": f"fixture-{target}",
+                "source_set_sha256": SHA,
+                "artifact_sha256": SHA,
+                "sbom_sha256": SHA,
+            }
+            for target in sorted(TARGETS)
+        ],
+        "component_bindings": [
+            {
+                "component_id": component,
+                "repository_full_name": "A-TownChain-Okosystems/globus-os",
+                "canonical_path": f"components/{component.lower().replace(' ', '-')}",
+                "commit_sha": COMMIT,
+            }
+            for component in (
+                "ShivaCore", "GlobusOS", "A-TownChain", "ATC-VM",
+                "ATCLang", "Aurora-AI", "Genesis Engine"
+            )
+        ],
+        "signature": {
+            "signature_uri": "https://example.invalid/release.sig",
+            "signature_sha256": SHA,
+            "key_id": "fixture-key",
+            "algorithm": "fixture-algorithm",
+            "signed_payload_sha256": SHA,
+        },
+    }
+    Draft202012Validator(release_schema).validate(release_manifest)
+    if any(item["source_set_sha256"] != release_manifest["source_set_sha256"]
+           for item in release_manifest["target_manifests"]):
+        raise AssertionError("release target source-set digest mismatch was accepted")
+    duplicate_release_target = copy.deepcopy(release_manifest)
+    duplicate_release_target["target_manifests"][0] = duplicate_release_target["target_manifests"][1]
+    if not list(Draft202012Validator(release_schema).iter_errors(duplicate_release_target)):
+        raise AssertionError("duplicate/missing release target was accepted")
+    duplicate_component = copy.deepcopy(release_manifest)
+    duplicate_component["component_bindings"][0] = duplicate_component["component_bindings"][1]
+    if not list(Draft202012Validator(release_schema).iter_errors(duplicate_component)):
+        raise AssertionError("duplicate/missing canonical component binding was accepted")
+    mismatched_release = copy.deepcopy(release_manifest)
+    mismatched_release["build_version"] = "KAI-OS-9.9.9-20261125"
+    try:
+        validate_release_identity(mismatched_release, version)
+    except AssertionError:
+        pass
+    else:
+        raise AssertionError("unified release manifest accepted mismatched product/build version")
+    print("PASS unified release manifest: six unique targets, seven unique component bindings, signature metadata")
     print("RESULT: SCR-0145 draft schema checks PASS")
     return 0
 
