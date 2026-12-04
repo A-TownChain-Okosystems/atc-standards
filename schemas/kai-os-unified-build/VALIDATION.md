@@ -6,13 +6,16 @@
 
 ## Required checks
 
-- JSON parsing for all four Draft 2020-12 schemas.
+- JSON parsing for all five Draft 2020-12 schemas.
 - Draft 2020-12 metaschema validation.
 - Target build manifest schema version `0.2.0` reflects the required release-identity fields added in this revision.
 - Exact six target IDs in target, capability and unified release schemas.
 - Unified Release Manifest: exactly one entry for each of the six targets and exactly one binding for each of the seven canonical components.
 - Cross-binding of all target source-set digests to the release-level source-set digest.
 - Detached signature metadata is structurally required; cryptographic signature verification remains an external verifier/evidence responsibility and is not asserted by a manifest boolean.
+- Declarative Update Plan: mandatory preflight, backup/restore point, ordered migration steps, post-update checks, recovery/rollback and fail-closed approval policy.
+- Update plans cannot self-authorize execution; execution mode is constrained to `declarative_only`, approval is mandatory and manual gate override is forbidden.
+- Negative fixtures reject missing mandatory backup, manual gate override and an unsupported rollback method when rollback is declared supported.
 - Unified Source Set sample validation.
 - Six per-target build-manifest samples.
 - Build-version, release-channel, UTC build timestamp, positive daily counter and SemVer release-tag fields.
@@ -20,7 +23,7 @@
 - Daily-counter monotonicity and uniqueness are release-registry/CI responsibilities; a single-manifest JSON Schema cannot prove them.
 - Architecture/target mismatch rejection.
 - Feature capability matrix with exactly one entry per target.
-- Negative fixtures reject duplicate/missing release targets, duplicate/missing component bindings and product/build-version mismatch.
+- Negative fixtures reject duplicate/missing release targets, duplicate/missing component bindings, product/build-version mismatch and target/source-set digest mismatch.
 - Duplicate/missing capability target rejection.
 
 ## Evidence
@@ -29,3 +32,9 @@
 - Subsequent schema hardening added SemVer patterns, target/architecture binding and Draft 2020-12 `contains` cardinality constraints for each target. Those changes require a fresh run on the latest PR head.
 - Do not transfer the earlier run's success to later commits.
 - Latest-head verification remains PENDING until a new exact-head CI run completes.
+
+## CI failure analysis and correction
+
+- On PR head `5344e6a2cd77ad6473904019c7887e0ca045cc2a`, Ruff lint passed but Ruff format check failed only because the new validator fixture had noncanonical formatting. The ATC Code Quality workflow failed its same Ruff format baseline; its Python syntax and protocol generator checks passed.
+- Formatting was corrected in the proposal branch and a negative fixture was added for target/source-set digest mismatch.
+- Do not classify these fixes as verified until fresh workflows pass on the final PR head. CI results from earlier heads are not transferable.
