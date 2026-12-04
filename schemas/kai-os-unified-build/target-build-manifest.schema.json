@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "urn:atc:kai-os:scr-0145:target-build-manifest:0.2.0",
+  "$id": "urn:atc:kai-os:scr-0145:target-build-manifest:0.3.0",
   "title": "KAI-OS Per-Target Build Manifest",
   "description": "DRAFT; non-normative pending SCR-0145 approval.",
   "type": "object",
@@ -28,7 +28,7 @@
   ],
   "properties": {
     "schema_version": {
-      "const": "0.2.0"
+      "const": "0.3.0"
     },
     "product": {
       "const": "KAI-OS"
@@ -147,8 +147,8 @@
         "sha256",
         "media_type",
         "signature_ref",
-        "signature_verified",
-        "sbom_sha256"
+        "sbom_sha256",
+        "signature_verification"
       ],
       "properties": {
         "filename": {
@@ -168,21 +168,50 @@
         "signature_ref": {
           "type": "string"
         },
-        "signature_verified": {
-          "type": "boolean"
-        },
         "sbom_sha256": {
           "type": "string",
           "pattern": "^[0-9a-f]{64}$"
+        },
+        "signature_verification": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "verifier_id",
+            "result",
+            "evidence_uri",
+            "verified_payload_sha256"
+          ],
+          "properties": {
+            "verifier_id": {
+              "type": "string",
+              "minLength": 1
+            },
+            "result": {
+              "enum": [
+                "VERIFIED",
+                "FAILED",
+                "INDETERMINATE"
+              ]
+            },
+            "evidence_uri": {
+              "type": "string",
+              "format": "uri"
+            },
+            "verified_payload_sha256": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            }
+          }
         }
-      }
+      },
+      "additionalProperties": false
     },
     "provenance": {
       "type": "object",
       "required": [
         "attestation_ref",
         "attestation_sha256",
-        "verified"
+        "verification_evidence"
       ],
       "properties": {
         "attestation_ref": {
@@ -192,10 +221,39 @@
           "type": "string",
           "pattern": "^[0-9a-f]{64}$"
         },
-        "verified": {
-          "type": "boolean"
+        "verification_evidence": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "verifier_id",
+            "result",
+            "evidence_uri",
+            "verified_attestation_sha256"
+          ],
+          "properties": {
+            "verifier_id": {
+              "type": "string",
+              "minLength": 1
+            },
+            "result": {
+              "enum": [
+                "VERIFIED",
+                "FAILED",
+                "INDETERMINATE"
+              ]
+            },
+            "evidence_uri": {
+              "type": "string",
+              "format": "uri"
+            },
+            "verified_attestation_sha256": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            }
+          }
         }
-      }
+      },
+      "additionalProperties": false
     },
     "build_version": {
       "type": "string",
