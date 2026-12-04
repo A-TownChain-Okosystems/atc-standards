@@ -63,11 +63,13 @@ def main() -> int:
         "product_version": version,
         "source_set_id": "KAI-OS-SOURCE-1.2.3",
         "captured_at_utc": "2026-11-25T00:00:00Z",
-        "repositories": [{
-            "repository_full_name": "A-TownChain-Okosystems/globus-os",
-            "commit_sha": COMMIT,
-            "components": ["GlobusOS", "ShivaCore"],
-        }],
+        "repositories": [
+            {
+                "repository_full_name": "A-TownChain-Okosystems/globus-os",
+                "commit_sha": COMMIT,
+                "components": ["GlobusOS", "ShivaCore"],
+            }
+        ],
         "source_set_sha256": SHA,
     }
     Draft202012Validator(source_schema).validate(source_instance)
@@ -129,11 +131,13 @@ def main() -> int:
         "schema_version": "0.1.1",
         "product_version": version,
         "targets": sorted(TARGETS),
-        "features": [{
-            "feature_id": "KAI-TEST-001",
-            "description": "Schema conformance fixture",
-            "capabilities": capabilities,
-        }],
+        "features": [
+            {
+                "feature_id": "KAI-TEST-001",
+                "description": "Schema conformance fixture",
+                "capabilities": capabilities,
+            }
+        ],
     }
     Draft202012Validator(matrix_schema).validate(matrix_instance)
     observed = [item["target"] for item in capabilities]
@@ -141,10 +145,12 @@ def main() -> int:
         raise AssertionError("each feature must define exactly one capability per target")
     duplicate_matrix = {
         **matrix_instance,
-        "features": [{
-            **matrix_instance["features"][0],
-            "capabilities": [capabilities[1], *capabilities[1:]],
-        }],
+        "features": [
+            {
+                **matrix_instance["features"][0],
+                "capabilities": [capabilities[1], *capabilities[1:]],
+            }
+        ],
     }
     duplicate_errors = list(Draft202012Validator(matrix_schema).iter_errors(duplicate_matrix))
     if not duplicate_errors:
@@ -157,7 +163,9 @@ def main() -> int:
     supported_capability["evidence"] = ["https://example.invalid/native-evidence"]
     Draft202012Validator(matrix_schema).validate(supported_matrix)
     supported_capability.pop("implementation_ref")
-    unsupported_claim_errors = list(Draft202012Validator(matrix_schema).iter_errors(supported_matrix))
+    unsupported_claim_errors = list(
+        Draft202012Validator(matrix_schema).iter_errors(supported_matrix)
+    )
     if not unsupported_claim_errors:
         raise AssertionError("NATIVE capability without implementation/evidence was accepted")
     print("PASS feature capability matrix: six targets and evidence-bound support claims")
