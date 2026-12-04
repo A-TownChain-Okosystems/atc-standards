@@ -10,7 +10,10 @@
 - Draft 2020-12 metaschema validation.
 - Exact six target IDs in target and capability schemas.
 - Unified Source Set sample validation.
-- Six per-target build-manifest samples.\n- Build-version, release-channel, UTC build timestamp, monotonic daily counter and SemVer release-tag fields.
+- Six per-target build-manifest samples.
+- Build-version, release-channel, UTC build timestamp, positive daily counter and SemVer release-tag fields.
+- Cross-field binding of build version and release tag to the product version.
+- Daily-counter monotonicity and uniqueness are release-registry/CI responsibilities; a single-manifest JSON Schema cannot prove them.
 - Architecture/target mismatch rejection.
 - Feature capability matrix with exactly one entry per target.
 - Duplicate/missing capability target rejection.
