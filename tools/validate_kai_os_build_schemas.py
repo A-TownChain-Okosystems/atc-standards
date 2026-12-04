@@ -47,6 +47,13 @@ def validate_release_identity(manifest: dict, version: str) -> None:
         raise AssertionError("release tag does not bind product version")
 
 
+def validate_unified_release_bindings(manifest: dict, version: str) -> None:
+    validate_release_identity(manifest, version)
+    source_digest = manifest["source_set_sha256"]
+    if any(item["source_set_sha256"] != source_digest for item in manifest["target_manifests"]):
+        raise AssertionError("release target source-set digest mismatch")
+
+
 def main() -> int:
     source_schema = load_schema("unified-source-set.schema.json")
     target_schema = load_schema("target-build-manifest.schema.json")
@@ -260,13 +267,15 @@ def main() -> int:
         },
     }
     Draft202012Validator(release_schema).validate(release_manifest)
+    validate_unified_release_bindings(release_manifest, version)
     mismatched_source_digest = copy.deepcopy(release_manifest)
     mismatched_source_digest["target_manifests"][0]["source_set_sha256"] = "c" * 64
-    if not any(
-        item["source_set_sha256"] != release_manifest["source_set_sha256"]
-        for item in mismatched_source_digest["target_manifests"]
-    ):
-        raise AssertionError("negative source-set digest fixture is invalid")
+    try:
+        validate_unified_release_bindings(mismatched_source_digest, version)
+    except AssertionError:
+        pass
+    else:
+        raise AssertionError("release accepted target/source-set digest mismatch")
     duplicate_release_target = copy.deepcopy(release_manifest)
     duplicate_release_target["target_manifests"][0] = duplicate_release_target[
         "target_manifests"
