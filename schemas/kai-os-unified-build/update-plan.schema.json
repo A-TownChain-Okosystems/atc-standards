@@ -1,0 +1,392 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:atc:kai-os:scr-0145:update-plan:0.1.0",
+  "title": "KAI-OS Update Plan",
+  "description": "DRAFT; non-normative pending SCR-0145 approval. Declarative update plan; it does not authorize execution or establish that a target is compatible. Every gate requires external evidence.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "plan_id",
+    "release_id",
+    "release_manifest_sha256",
+    "target_id",
+    "source_version",
+    "target_version",
+    "update_strategy",
+    "compatibility",
+    "preflight",
+    "backup",
+    "migration",
+    "post_update",
+    "recovery",
+    "execution_policy"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "0.1.0"
+    },
+    "plan_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "release_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "release_manifest_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "target_id": {
+      "enum": [
+        "native-x86_64",
+        "native-aarch64",
+        "linux-x86_64",
+        "linux-aarch64",
+        "windows-x86_64",
+        "windows-aarch64"
+      ]
+    },
+    "source_version": {
+      "type": "string",
+      "pattern": "^(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)(?:-[0-9A-Za-z.-]+)?(?:\\+[0-9A-Za-z.-]+)?$"
+    },
+    "target_version": {
+      "type": "string",
+      "pattern": "^(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)(?:-[0-9A-Za-z.-]+)?(?:\\+[0-9A-Za-z.-]+)?$"
+    },
+    "update_strategy": {
+      "enum": [
+        "in_place",
+        "staged",
+        "atomic_slot",
+        "reinstall"
+      ]
+    },
+    "compatibility": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "decision",
+        "source_abi",
+        "target_abi",
+        "decision_evidence_uri"
+      ],
+      "properties": {
+        "decision": {
+          "enum": [
+            "compatible",
+            "requires_migration",
+            "incompatible",
+            "unknown"
+          ]
+        },
+        "source_abi": {
+          "type": "string",
+          "minLength": 1
+        },
+        "target_abi": {
+          "type": "string",
+          "minLength": 1
+        },
+        "decision_evidence_uri": {
+          "type": "string",
+          "format": "uri"
+        }
+      }
+    },
+    "preflight": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "check_id",
+          "required",
+          "expected_result",
+          "evidence_uri"
+        ],
+        "properties": {
+          "check_id": {
+            "enum": [
+              "artifact_signature",
+              "artifact_digest",
+              "release_manifest_signature",
+              "source_target_compatibility",
+              "disk_capacity",
+              "power_state",
+              "filesystem_health",
+              "hardware_support",
+              "secure_boot_policy",
+              "dependency_integrity",
+              "service_quiescence",
+              "backup_capacity"
+            ]
+          },
+          "required": {
+            "type": "boolean"
+          },
+          "expected_result": {
+            "type": "string",
+            "minLength": 1
+          },
+          "evidence_uri": {
+            "type": "string",
+            "format": "uri"
+          }
+        }
+      }
+    },
+    "backup": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "required",
+        "backup_type",
+        "scope",
+        "restore_point_id",
+        "verification_evidence_uri"
+      ],
+      "properties": {
+        "required": {
+          "const": true
+        },
+        "backup_type": {
+          "enum": [
+            "filesystem_snapshot",
+            "volume_snapshot",
+            "full_image",
+            "application_state_export",
+            "external_backup"
+          ]
+        },
+        "scope": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "restore_point_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "verification_evidence_uri": {
+          "type": "string",
+          "format": "uri"
+        },
+        "encryption_key_ref": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "migration": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "step_id",
+          "sequence",
+          "operation_id",
+          "preconditions",
+          "expected_postcondition",
+          "evidence_uri"
+        ],
+        "properties": {
+          "step_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "sequence": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "operation_id": {
+            "enum": [
+              "quiesce_services",
+              "verify_backup",
+              "apply_schema_migration",
+              "migrate_state",
+              "install_payload",
+              "update_boot_metadata",
+              "rebuild_caches",
+              "resume_services"
+            ]
+          },
+          "preconditions": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "expected_postcondition": {
+            "type": "string",
+            "minLength": 1
+          },
+          "evidence_uri": {
+            "type": "string",
+            "format": "uri"
+          }
+        }
+      }
+    },
+    "post_update": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "check_id",
+          "required",
+          "expected_result",
+          "evidence_uri"
+        ],
+        "properties": {
+          "check_id": {
+            "enum": [
+              "boot_success",
+              "kernel_health",
+              "service_health",
+              "filesystem_integrity",
+              "state_consistency",
+              "network_connectivity",
+              "security_policy",
+              "component_version_consistency",
+              "user_data_integrity"
+            ]
+          },
+          "required": {
+            "type": "boolean"
+          },
+          "expected_result": {
+            "type": "string",
+            "minLength": 1
+          },
+          "evidence_uri": {
+            "type": "string",
+            "format": "uri"
+          }
+        }
+      }
+    },
+    "recovery": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "rollback_supported",
+        "rollback_method",
+        "rollback_trigger",
+        "rollback_evidence_uri",
+        "rollforward_method",
+        "recovery_owner"
+      ],
+      "properties": {
+        "rollback_supported": {
+          "type": "boolean"
+        },
+        "rollback_method": {
+          "enum": [
+            "restore_snapshot",
+            "restore_image",
+            "previous_slot",
+            "reinstall_previous_release",
+            "not_supported"
+          ]
+        },
+        "rollback_trigger": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "rollback_evidence_uri": {
+          "type": "string",
+          "format": "uri"
+        },
+        "rollforward_method": {
+          "type": "string",
+          "minLength": 1
+        },
+        "recovery_owner": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "rollback_supported": {
+                "const": true
+              }
+            },
+            "required": [
+              "rollback_supported"
+            ]
+          },
+          "then": {
+            "properties": {
+              "rollback_method": {
+                "not": {
+                  "const": "not_supported"
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "rollback_supported": {
+                "const": false
+              }
+            },
+            "required": [
+              "rollback_supported"
+            ]
+          },
+          "then": {
+            "properties": {
+              "rollback_method": {
+                "const": "not_supported"
+              }
+            }
+          }
+        }
+      ]
+    },
+    "execution_policy": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "mode",
+        "approval_required",
+        "stop_on_failed_gate",
+        "manual_override_allowed"
+      ],
+      "properties": {
+        "mode": {
+          "const": "declarative_only"
+        },
+        "approval_required": {
+          "const": true
+        },
+        "stop_on_failed_gate": {
+          "const": true
+        },
+        "manual_override_allowed": {
+          "const": false
+        }
+      }
+    }
+  }
+}
