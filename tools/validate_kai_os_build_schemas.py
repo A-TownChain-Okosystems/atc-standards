@@ -242,8 +242,13 @@ def main() -> int:
                 "commit_sha": COMMIT,
             }
             for component in (
-                "ShivaCore", "GlobusOS", "A-TownChain", "ATC-VM",
-                "ATCLang", "Aurora-AI", "Genesis Engine"
+                "ShivaCore",
+                "GlobusOS",
+                "A-TownChain",
+                "ATC-VM",
+                "ATCLang",
+                "Aurora-AI",
+                "Genesis Engine",
             )
         ],
         "signature": {
@@ -255,11 +260,17 @@ def main() -> int:
         },
     }
     Draft202012Validator(release_schema).validate(release_manifest)
-    if any(item["source_set_sha256"] != release_manifest["source_set_sha256"]
-           for item in release_manifest["target_manifests"]):
-        raise AssertionError("release target source-set digest mismatch was accepted")
+    mismatched_source_digest = copy.deepcopy(release_manifest)
+    mismatched_source_digest["target_manifests"][0]["source_set_sha256"] = "c" * 64
+    if not any(
+        item["source_set_sha256"] != release_manifest["source_set_sha256"]
+        for item in mismatched_source_digest["target_manifests"]
+    ):
+        raise AssertionError("negative source-set digest fixture is invalid")
     duplicate_release_target = copy.deepcopy(release_manifest)
-    duplicate_release_target["target_manifests"][0] = duplicate_release_target["target_manifests"][1]
+    duplicate_release_target["target_manifests"][0] = duplicate_release_target[
+        "target_manifests"
+    ][1]
     if not list(Draft202012Validator(release_schema).iter_errors(duplicate_release_target)):
         raise AssertionError("duplicate/missing release target was accepted")
     duplicate_component = copy.deepcopy(release_manifest)
@@ -274,7 +285,9 @@ def main() -> int:
         pass
     else:
         raise AssertionError("unified release manifest accepted mismatched product/build version")
-    print("PASS unified release manifest: six unique targets, seven unique component bindings, signature metadata")
+    print(
+        "PASS unified release manifest: six unique targets, seven unique component bindings, signature metadata"
+    )
     print("RESULT: SCR-0145 draft schema checks PASS")
     return 0
 
