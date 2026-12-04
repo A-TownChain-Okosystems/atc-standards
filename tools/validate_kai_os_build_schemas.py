@@ -181,7 +181,9 @@ def main() -> int:
         legacy_claim["artifact"]["signature_verified"] = True
         legacy_errors = list(Draft202012Validator(target_schema).iter_errors(legacy_claim))
         if not legacy_errors:
-            raise AssertionError(f"{target}: producer-asserted signature_verified boolean was accepted")
+            raise AssertionError(
+                f"{target}: producer-asserted signature_verified boolean was accepted"
+            )
         errors = list(Draft202012Validator(target_schema).iter_errors(wrong))
         if not errors:
             raise AssertionError(f"{target}: architecture mismatch was accepted")
