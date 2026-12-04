@@ -59,6 +59,7 @@ def main() -> int:
     target_schema = load_schema("target-build-manifest.schema.json")
     matrix_schema = load_schema("feature-capability-matrix.schema.json")
     release_schema = load_schema("unified-release-manifest.schema.json")
+    update_plan_schema = load_schema("update-plan.schema.json")
 
     source_targets = set(target_schema["properties"]["build_target"]["enum"])
     matrix_targets = set(matrix_schema["properties"]["targets"]["items"]["enum"])
@@ -297,6 +298,84 @@ def main() -> int:
     print(
         "PASS unified release manifest: six unique targets, seven unique component bindings, signature metadata"
     )
+
+    update_plan = {
+        "schema_version": "0.1.0",
+        "plan_id": "KAI-UPDATE-FIXTURE-001",
+        "release_id": "KAI-OS-1.2.3",
+        "release_manifest_sha256": SHA,
+        "target_id": "linux-x86_64",
+        "source_version": "1.2.2",
+        "target_version": "1.2.3",
+        "update_strategy": "staged",
+        "compatibility": {
+            "decision": "requires_migration",
+            "source_abi": "fixture-abi-1",
+            "target_abi": "fixture-abi-2",
+            "decision_evidence_uri": "https://example.invalid/compatibility",
+        },
+        "preflight": [
+            {
+                "check_id": "artifact_signature",
+                "required": True,
+                "expected_result": "signature verified by independent verifier",
+                "evidence_uri": "https://example.invalid/preflight/signature",
+            }
+        ],
+        "backup": {
+            "required": True,
+            "backup_type": "filesystem_snapshot",
+            "scope": ["system", "application-state"],
+            "restore_point_id": "fixture-restore-point",
+            "verification_evidence_uri": "https://example.invalid/backup",
+        },
+        "migration": [
+            {
+                "step_id": "step-001",
+                "sequence": 1,
+                "operation_id": "quiesce_services",
+                "preconditions": ["preflight passed"],
+                "expected_postcondition": "services quiesced",
+                "evidence_uri": "https://example.invalid/migration/1",
+            }
+        ],
+        "post_update": [
+            {
+                "check_id": "boot_success",
+                "required": True,
+                "expected_result": "target release boots to verified login",
+                "evidence_uri": "https://example.invalid/post-update/boot",
+            }
+        ],
+        "recovery": {
+            "rollback_supported": True,
+            "rollback_method": "previous_slot",
+            "rollback_trigger": ["boot verification failed"],
+            "rollback_evidence_uri": "https://example.invalid/rollback",
+            "rollforward_method": "repair staged target and retry under a new approved plan",
+            "recovery_owner": "release-engineering",
+        },
+        "execution_policy": {
+            "mode": "declarative_only",
+            "approval_required": True,
+            "stop_on_failed_gate": True,
+            "manual_override_allowed": False,
+        },
+    }
+    Draft202012Validator(update_plan_schema).validate(update_plan)
+    invalid_backup = copy.deepcopy(update_plan)
+    invalid_backup["backup"]["required"] = False
+    if not list(Draft202012Validator(update_plan_schema).iter_errors(invalid_backup)):
+        raise AssertionError("update plan without mandatory backup was accepted")
+    invalid_override = copy.deepcopy(update_plan)
+    invalid_override["execution_policy"]["manual_override_allowed"] = True
+    if not list(Draft202012Validator(update_plan_schema).iter_errors(invalid_override)):
+        raise AssertionError("update plan with manual gate override was accepted")
+    invalid_rollback = copy.deepcopy(update_plan)
+    invalid_rollback["recovery"]["rollback_method"] = "not_supported"
+    if not list(Draft202012Validator(update_plan_schema).iter_errors(invalid_rollback)):
+        raise AssertionError("rollback-enabled plan with unsupported rollback was accepted")
+    print("PASS update plan: preflight, mandatory backup, migration, post-update, recovery and fail-closed policy")
     print("RESULT: SCR-0145 draft schema checks PASS")
     return 0
 
