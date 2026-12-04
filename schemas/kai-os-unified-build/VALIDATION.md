@@ -37,4 +37,5 @@
 
 - On PR head `5344e6a2cd77ad6473904019c7887e0ca045cc2a`, Ruff lint passed but Ruff format check failed only because the new validator fixture had noncanonical formatting. The ATC Code Quality workflow failed its same Ruff format baseline; its Python syntax and protocol generator checks passed.
 - Formatting was corrected in the proposal branch and a negative fixture was added for target/source-set digest mismatch.
+- The first validation attempt after adding the Update Plan caught two additional Ruff-format locations in the extended fixture; Python syntax and protocol generator checks still passed. Both exact formatter suggestions were applied in the subsequent commit. A fresh exact-HEAD run is required.
 - Do not classify these fixes as verified until fresh workflows pass on the final PR head. CI results from earlier heads are not transferable.
