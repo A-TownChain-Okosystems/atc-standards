@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "urn:atc:kai-os:scr-0145:target-build-manifest:0.1.0",
+  "$id": "urn:atc:kai-os:scr-0145:target-build-manifest:0.2.0",
   "title": "KAI-OS Per-Target Build Manifest",
   "description": "DRAFT; non-normative pending SCR-0145 approval.",
   "type": "object",
@@ -28,7 +28,7 @@
   ],
   "properties": {
     "schema_version": {
-      "const": "0.1.0"
+      "const": "0.2.0"
     },
     "product": {
       "const": "KAI-OS"
