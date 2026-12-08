@@ -1,0 +1,34 @@
+schema_version: "1.0"
+snapshot:
+  repository: A-TownChain-Okosystems/atc-standards
+  ref: main
+  commit_sha: 5ef28537b8d076dd9548b86ca53819d869a34d1a
+  captured_at: "2026-11-28"
+  scope: "SCR-0128 and SCR-0132..SCR-0145 evidence referenced by GOV-01/GOV-02"
+  evidence_status: PARTIAL
+  note: "Scoped inventory only; not an organization-wide exhaustive SCR census."
+main_sources:
+  - {id: SCR-0128, path: change-requests/SCR-0128.md, blob_sha: d9bd7b6ef4e531b21a368dd2bdd7a4b83ff7506e, subject: "ATCLang Welle 3", status: PROPOSED}
+  - {id: SCR-0128, path: change-requests/SCR-0128-globusos-reference-architecture-syscall-abi.yaml, blob_sha: f40e5c16b8f2a90e0a408e126885cfd43f3fd5c9, subject: "GlobusOS / ShivaCore Reference Architecture and Syscall ABI family", status: proposed}
+  - {id: SCR-0141, path: change-requests/SCR-0141.md, blob_sha: 4bf7367375d2f4d2cf27674af4200e9e3b34a6df, status: PROPOSED, decision: PENDING, allocation: PROVISIONAL}
+  - {id: SCR-0142, path: change-requests/SCR-0142.md, blob_sha: 6600b7bdbc997ef65d11e8d050e6c6d047b3e237, subject: "Desktop-Schicht als Profil von GlobusOS", document_status: CONFLICTED, status_claims: ["ACCEPTED (header table)", "PROPOSED (§6 current disposition)"], lifecycle_status: UNKNOWN}
+  - {id: SCR-0143, path: change-requests/SCR-0143.md, blob_sha: fe6c08f983c284b2ed0d07e0095c2820eab3b69f, subject: "Freigabereferenz §9 oder §18", status: PROPOSED}
+  - {id: SCR-0132, path: docs/SPEC-ATC-GATE-METHODOLOGY-001.md, blob_sha: 2e1d7dbd0ab583f3b774be8ccbdc7b3547768982, status: DRAFT, pr: 92}
+  - {id: SCR-0135, path: docs/OEP-0007-MERGE-GATE-GOVERNANCE.md, blob_sha: eded6587b4ef12e15e71f2ebc59096cfffdf9caa, status: DRAFT, pr: 93}
+  - {id: SCR-0136, path: docs/ATC-SYSTEM-ROADMAP-001.md, blob_sha: 35f36d0aa31f13e788697d913ca00452ff9bebc9, status: DRAFT, pr: 94}
+  - {id: SCR-0137, path: registry/milestones.yaml, blob_sha: ae78ba407a9d91bca648c592a3b1ac6d6fec3d6b, status: "Registry write; lifecycle not inferred", pr: 95}
+  - {id: SCR-0138, path: standards/aurora-swarm/ATC-AURORA-SWARM-001.md, blob_sha: 1cb180b7360ef9f15301bc9e808e984ea82c12fd, status: CANDIDATE, pr: 97}
+  - {id: SCR-0139, path: standards/ai-gov/ATC-AI-GOV-AUTH-001.md, blob_sha: c91c3aeab59425fda6178fbc87f302a241b25025, status: APPROVED, normative: false, pr: 101}
+  - {id: SCR-0140, path: change-requests/SCR-0140.md, main_blob_sha: null, status: DRAFT, allocation: RESERVED_BY_OPEN_PR_116, pr: 116}
+  - {id: SCR-0144, path: null, status: "No canonical main SCR file in scoped tree; branch and external report bound separately"}
+negative_findings:
+  - "registry/scr-registry.yaml absent at inspected main HEAD."
+  - "registry/scr-conflicts.yaml absent at inspected main HEAD."
+  - "change-requests/SCR-0132.md through SCR-0140.md absent from inspected main tree."
+  - "Absence from this repository is not proof of global identifier availability."
+  - "registry/allocation/conflicts.yaml is a standard-ID allocation register, not an SCR identity registry."
+governance:
+  - "No automatic allocation, reuse or renumbering."
+  - "PR merge does not imply SCR lifecycle closure."
+  - "APPROVED document status does not imply normative: true."
+  - "UNKNOWN is retained where evidence does not establish a state."
