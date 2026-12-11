@@ -11,6 +11,10 @@
 - `a-townchain/components/vm/src/artifact.rs` — blob `122bf399f3c36db4a668d8f19187e6291bb11ac3`.
 - `a-townchain/components/vm/src/envelope.rs` — blob `b253ffc3ad2b3b2e8bcc15bd2810119304d52f5d`.
 - `a-townchain/components/vm/src/ops.rs` — blob `43e1ab6869b083a23c130e927ee043b3f49170ba`.
+- `atclang/specs/bytecode/SPEC.md` — blob `a0ea6df1066ec850d203fd049308559c1cb976b3`, ATC-BC-001 v1.0.0 SPEC-FROZEN; its big-endian geometry/opcode set conflicts with the runtime's little-endian ATCB container.
+- `a-townchain/standards/atc/candidates/ATC-BC-002-CANDIDATE.md` — blob `faf7544d865ef1c9361802b8570b63cd4d9ec8e6`, non-normative candidate.
+- `a-townchain/standards/atc/candidates/ATC-SMART-CONTRACT-EXECUTION-001-CANDIDATE.md` — blob `c7af358bd22d898efbd8d8aa4973976abcb9561e`, non-normative integration candidate.
+- `atc-standards/change-requests/SCR-0129.md` — blob `7248d6ddc0c119c4258dccb4e47afa74ed84b69e`, pending Owner approval for ATCB normative carrier/SSOT assignment.
 
 ## Normative completion matrix
 
@@ -32,6 +36,7 @@
 | VM-SPEC-014 | Security model | Untrusted bytecode, denial-of-service, memory/storage isolation, host authority and state-transition safety | Partial implementation evidence only | GAP |
 | VM-SPEC-015 | Conformance | Normative positive/negative vectors, malformed artifact matrix, differential oracle, fuzz/property tests and fixtures | Existing test coverage must be inventoried; no independent normative oracle established | GAP |
 | VM-SPEC-016 | Traceability | Every MUST/SHOULD has requirement ID, implementation mapping, test mapping, risk and evidence | Current draft lacks complete traceability | GAP |
+| VM-SPEC-017 | Normative dependency/format authority | Resolve ATC-BC-001 frozen format vs runtime ATCB layout; reconcile ATC-BC-002, SCE candidate, SCR-0129 and ATC-VM-001 without dual SSOT | Exact incompatible container layouts/opcode IDs; SCR-0129 pending Owner approval | P0 BLOCKER |
 
 ## Owner decision register
 
@@ -45,12 +50,14 @@ The following are design decisions, not values to infer from the Rust implementa
 6. Which host calls are part of the VM standard versus chain-specific host ABI?
 7. What are the normative gas schedule and dynamic cost formulas?
 8. What independent conformance oracle and versioned test-vector package establish cross-implementation determinism?
+9. Does the canonical runtime conform to frozen ATC-BC-001, or is a new bytecode format/generation required under a separately approved SCR? Who owns the normative transition and consumer migration?
 
 Each decision requires an accountable owner, rationale, compatibility/security analysis, and approval record before being made normative.
 
 ## Freeze exit criteria
 
-- [ ] All VM-SPEC-001..016 rows resolved or explicitly excluded by approved scope.
+- [ ] All VM-SPEC-001..017 rows resolved or explicitly excluded by approved scope.
+- [ ] ATC-BC-001 vs. runtime ATCB format conflict resolved through an authorized, versioned governance change; no dual normative encoding remains.
 - [ ] Normative byte layouts and opcode tables machine-readable and versioned.
 - [ ] Gas and error tables complete, stable and cross-referenced.
 - [ ] Compatibility and hard-fork policy approved.
@@ -60,4 +67,4 @@ Each decision requires an accountable owner, rationale, compatibility/security a
 - [ ] Every requirement linked to implementation and exact test evidence.
 - [ ] Formal review and approval under ATC-STD-000 §§14–18; SCR decision under §20.
 
-**Current decision: NO FREEZE.** The current runtime can inform the specification but cannot substitute for owner-approved semantics.
+**Current decision: NO FREEZE.** The ATCB v1 format conflict is a P0 blocker. The current runtime can inform the specification but cannot substitute for owner-approved semantics or override the frozen ATC-BC-001 contract.
