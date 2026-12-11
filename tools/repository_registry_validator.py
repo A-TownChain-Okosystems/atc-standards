@@ -110,9 +110,13 @@ def validate_registry(registry: object, schema: object | None = None) -> list[st
             not isinstance(repo["status"], str) or repo["status"] not in ALLOWED_STATUSES
         ):
             errors.append(f"{prefix}.status: invalid lifecycle status")
-        if repo.get("canonical") is False and not repo.get("exempt") and (
-            not isinstance(repo.get("status"), str)
-            or repo.get("status") not in {"frozen", "archived", "deprecated"}
+        if (
+            repo.get("canonical") is False
+            and not repo.get("exempt")
+            and (
+                not isinstance(repo.get("status"), str)
+                or repo.get("status") not in {"frozen", "archived", "deprecated"}
+            )
         ):
             errors.append(
                 f"{prefix}: non-canonical repository requires frozen/archived/deprecated status"
