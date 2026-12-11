@@ -32,6 +32,10 @@ jobs:
       - name: Determinism-Checker Regressionstests (SCR-0131, W2-MECH-01)
         run: |
           python3 tools/tests/test_determinism_check.py
+      - name: Repository Registry Schema/Ownership Regressionstests (G0)
+        run: |
+          pip install pytest pyyaml -q
+          pytest -q tools/tests/test_repository_registry_validator.py
       - name: Evidence-Bindung (SCR-0086 idempotentes test_run-Update je Lauf + hartes Push-Gate)
         if: success()
         env:
