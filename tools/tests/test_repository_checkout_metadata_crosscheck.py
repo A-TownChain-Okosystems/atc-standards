@@ -1,11 +1,20 @@
 """Regression tests for exact-HEAD repository metadata cross-checks."""
+import importlib.util
 import tempfile
 import unittest
 from pathlib import Path
 
 import yaml
 
-from tools.consistency.repository_checkout_metadata_crosscheck import validate_checkouts
+ROOT = Path(__file__).resolve().parents[2]
+SPEC = importlib.util.spec_from_file_location(
+    "repository_checkout_metadata_crosscheck",
+    ROOT / "tools/consistency/repository_checkout_metadata_crosscheck.py",
+)
+MODULE = importlib.util.module_from_spec(SPEC)
+assert SPEC.loader is not None
+SPEC.loader.exec_module(MODULE)
+validate_checkouts = MODULE.validate_checkouts
 
 
 class CheckoutMetadataCrosscheckTests(unittest.TestCase):
