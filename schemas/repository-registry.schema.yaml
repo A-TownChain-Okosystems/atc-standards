@@ -46,6 +46,14 @@ properties:
           pattern: "^[A-Za-z0-9._/-]+$"
         note:
           type: string
+      allOf:
+        - if:
+            properties:
+              role:
+                enum: [runtime, specification, contracts]
+            required: [role]
+          then:
+            required: [canonical_path]
   repositories:
     type: array
     minItems: 1
