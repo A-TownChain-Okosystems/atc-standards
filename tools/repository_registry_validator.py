@@ -7,9 +7,9 @@ legacy ownership conflicts so that governance-approved changes can resolve them.
 from __future__ import annotations
 
 import argparse
-from datetime import date
 import re
 import sys
+from datetime import date
 from pathlib import Path
 
 import jsonschema
