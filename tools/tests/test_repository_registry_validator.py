@@ -107,6 +107,7 @@ def test_noncanonical_inventory_requires_migration_target():
     assert any("requires frozen/archived/deprecated status" in e for e in errors)
     assert any("requires migrated_to" in e for e in errors)
 
+
 def test_noncanonical_specification_owner_fails_closed():
     data = valid_registry()
     data["repositories"][1]["canonical"] = False
@@ -134,6 +135,7 @@ def test_schema_file_is_valid_yaml_and_declares_contract():
     assert {"schema_version", "organization", "count", "capabilities", "repositories"} <= set(
         schema["required"]
     )
+
 
 def test_live_registry_reports_known_ownership_conflicts():
     import yaml
