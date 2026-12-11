@@ -84,6 +84,19 @@ Do not fill these semantics by copying current Rust behavior blindly. Resolve de
 
 ### Consumer-discovery result and limitation
 
+Additional organization-wide default-branch searches were performed after the initial report:
+
+| Search expression | Results returned | Interpretation |
+|---|---:|---|
+| `atc-shivacore` | 100 (result cap) | Broad references include source repos, monorepo mirrors, archived wiki/docs and ecosystem copies. |
+| `globus-os/modules/atc-shivacore/kernel` | 100 (result cap) | Many references identify the canonical runtime path; many other hits are duplicated documentation/mirror trees. |
+| `kernel_runtime` | 20 | No confirmed existing consumer of the proposed capability key; results are mostly unrelated file registers, ATCLang docs and mirrors. |
+| `kernel_contracts` | 0 | No indexed consumer found for the proposed key. |
+| `canonical_repo: atc-shivacore` | 4 | Central registry plus standards/mirror copies and one audit report. |
+
+The result cap and duplicated monorepo/documentation trees mean these are discovery leads, not a complete consumer census. In particular, search results expose older paths such as `a-townchain/kernel/atc-shivacore/` and ecosystem copies such as `components/a-townchain/kernel/atc-shivacore/`; these must be classified as historical/mirror/support versus live runtime before changing ownership. Do not treat every textual reference as an executable consumer, and do not treat zero indexed results as proof of zero consumers.
+
+
 GitHub code search on the organization's default branches returned:
 - `vm_specification`: 9 results, primarily the canonical registry, SCR-0131, and repository/mirror copies.
 - `canonical_repo: atc-shivacore`: 4 results, primarily the canonical registry, monorepo/mirror copies, and audit evidence.
