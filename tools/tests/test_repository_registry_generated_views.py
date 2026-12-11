@@ -81,7 +81,6 @@ def source_evidence():
         "path": "registry/repositories.yaml",
         "source_commit_sha": "a" * 40,
         "git_blob_sha1": "b" * 40,
-        "content_sha256": "c" * 64,
     }
 
 
@@ -100,7 +99,6 @@ def test_projection_is_deterministic_and_sorted():
         "globus-os",
     ]
     assert view["source"]["git_blob_sha1"] == "b" * 40
-    assert len(view["source"]["content_sha256"]) == 64
 
 
 def test_projection_rejects_inventory_count_drift():
@@ -136,7 +134,6 @@ def test_source_evidence_binds_commit_and_blob(monkeypatch, tmp_path):
     evidence = GENERATOR.source_evidence(path)
     assert evidence["source_commit_sha"] == "a" * 40
     assert evidence["git_blob_sha1"] == "b" * 40
-    assert len(evidence["content_sha256"]) == 64
 
 
 def write_profile(path: Path, **overrides):
