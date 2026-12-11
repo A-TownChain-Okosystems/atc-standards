@@ -217,7 +217,10 @@ def test_runtime_role_fails_for_noncanonical_owner_independent_of_key_name():
         "canonical_path": "modules/atc-shivacore/kernel",
     }
     errors = MODULE.validate_registry(data)
-    assert any("runtime owner 'globus-os' is not an active canonical repository" in e for e in errors)
+    assert any(
+        "runtime owner 'globus-os' is not an active canonical repository" in error
+        for error in errors
+    )
 
 
 def test_schema_requires_canonical_path_for_runtime_spec_and_contract_roles():
