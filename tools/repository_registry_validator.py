@@ -153,9 +153,14 @@ def validate_registry(registry: object, schema: object | None = None) -> list[st
             errors.append(
                 f"{prefix}: canonical_repo '{owner}' is marked non-canonical in repository inventory"
             )
+        status = repo.get("status")
+        inactive = (
+            status in {"frozen", "archived", "deprecated"}
+            if isinstance(status, str)
+            else status is not None
+        )
         if role == "specification" and (
-            repo.get("canonical") is not True
-            or repo.get("status") in {"frozen", "archived", "deprecated"}
+            repo.get("canonical") is not True or inactive
         ):
             errors.append(
                 f"{prefix}: specification owner '{owner}' is not an active normative-source candidate"
@@ -164,10 +169,7 @@ def validate_registry(registry: object, schema: object | None = None) -> list[st
             errors.append(
                 f"{prefix}: ambiguous legacy capability key; split runtime/contracts ownership"
             )
-        if role == "runtime" and (
-            repo.get("canonical") is not True
-            or repo.get("status") in {"frozen", "archived", "deprecated"}
-        ):
+        if role == "runtime" and (repo.get("canonical") is not True or inactive):
             errors.append(
                 f"{prefix}: runtime owner '{owner}' is not an active canonical repository"
             )
