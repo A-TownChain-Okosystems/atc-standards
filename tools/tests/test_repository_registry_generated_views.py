@@ -116,7 +116,7 @@ def test_projection_rejects_duplicate_repository_ids():
 
 
 def test_source_evidence_rejects_dirty_registry(monkeypatch, tmp_path):
-    values = iter(["a" * 40, "b" * 40])
+    values = iter(["false", "a" * 40, "b" * 40])
     monkeypatch.setattr(GENERATOR, "ROOT", tmp_path)
     monkeypatch.setattr(GENERATOR, "git", lambda *args: next(values))
     path = tmp_path / "repositories.yaml"
@@ -126,7 +126,7 @@ def test_source_evidence_rejects_dirty_registry(monkeypatch, tmp_path):
 
 
 def test_source_evidence_binds_commit_and_blob(monkeypatch, tmp_path):
-    values = iter(["b" * 40, "b" * 40, "a" * 40, "b" * 40])
+    values = iter(["false", "b" * 40, "b" * 40, "a" * 40, "b" * 40])
     monkeypatch.setattr(GENERATOR, "ROOT", tmp_path)
     monkeypatch.setattr(GENERATOR, "git", lambda *args: next(values))
     path = tmp_path / "repositories.yaml"
@@ -192,3 +192,10 @@ def test_profile_crosscheck_rejects_orphan_profile(tmp_path):
     (tmp_path / "orphan.yaml").write_text("repo: orphan\n", encoding="utf-8")
     errors = CROSSCHECK.validate_profiles(profile_registry(), tmp_path)
     assert any("orphan profile" in error for error in errors)
+
+
+def test_source_evidence_rejects_shallow_checkout(monkeypatch, tmp_path):
+    monkeypatch.setattr(GENERATOR, "ROOT", tmp_path)
+    monkeypatch.setattr(GENERATOR, "git", lambda *args: "true")
+    with pytest.raises(ValueError, match="full Git history is required"):
+        GENERATOR.source_evidence(tmp_path / "repositories.yaml")
