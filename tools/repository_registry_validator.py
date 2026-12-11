@@ -43,13 +43,17 @@ def validate_registry(registry: object, schema: object | None = None) -> list[st
             schema_input = dict(registry) if isinstance(registry, dict) else registry
             if isinstance(schema_input, dict) and isinstance(schema_input.get("generated"), date):
                 schema_input["generated"] = schema_input["generated"].isoformat()
-            errors.extend(
+            schema_errors = [
                 "schema: " + error.message
                 for error in sorted(
-                    jsonschema.Draft202012Validator(schema).iter_errors(schema_input),
+                    jsonschema.Draft202012Validator(
+                        schema, format_checker=jsonschema.FormatChecker()
+                    ).iter_errors(schema_input),
                     key=lambda item: list(item.absolute_path),
                 )
-            )
+            ]
+            if schema_errors:
+                return schema_errors
         except jsonschema.SchemaError as exc:
             return [f"schema definition invalid: {exc.message}"]
     if not isinstance(registry, dict):
@@ -94,14 +98,17 @@ def validate_registry(registry: object, schema: object | None = None) -> list[st
         by_name[name] = repo
         if not isinstance(repo_id, str) or not re.fullmatch(r"ATC-REPO-[A-Z0-9-]+", repo_id):
             errors.append(f"{prefix}.id: invalid repository ID")
-        elif repo_id in ids:
-            errors.append(f"{prefix}.id: duplicate repository ID '{repo_id}'")
-        ids.add(repo_id)
-        if repo["canonical"] not in (True, False):
+        else:
+            if repo_id in ids:
+                errors.append(f"{prefix}.id: duplicate repository ID '{repo_id}'")
+            ids.add(repo_id)
+        if repo["canonical"] is not True and repo["canonical"] is not False:
             errors.append(f"{prefix}.canonical: expected boolean")
-        if repo["layer"] not in ALLOWED_LAYERS:
+        if not isinstance(repo["layer"], str) or repo["layer"] not in ALLOWED_LAYERS:
             errors.append(f"{prefix}.layer: invalid layer '{repo['layer']}'")
-        if repo.get("status") is not None and repo["status"] not in ALLOWED_STATUSES:
+        if repo.get("status") is not None and (
+            not isinstance(repo["status"], str) or repo["status"] not in ALLOWED_STATUSES
+        ):
             errors.append(f"{prefix}.status: invalid lifecycle status")
         if repo.get("canonical") is False and repo.get("status") not in {
             "frozen",
@@ -134,7 +141,8 @@ def validate_registry(registry: object, schema: object | None = None) -> list[st
         if repo is None:
             errors.append(f"{prefix}: owner '{owner}' is absent from repository inventory")
             continue
-        if capability.get("role") not in {
+        role = capability.get("role")
+        if not isinstance(role, str) or role not in {
             "canonical",
             "runtime",
             "specification",
