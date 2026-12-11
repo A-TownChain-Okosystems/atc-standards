@@ -4,6 +4,7 @@
 This validator deliberately does not rewrite or repair registry data. It reports
 legacy ownership conflicts so that governance-approved changes can resolve them.
 """
+
 from __future__ import annotations
 
 import argparse
@@ -18,8 +19,16 @@ import yaml
 ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_REGISTRY = ROOT / "registry" / "repositories.yaml"
 REQUIRED_REPOSITORY_FIELDS = {
-    "name", "id", "domain", "layer", "criticality", "security_class",
-    "maturity_class", "canonical", "evidence", "exempt",
+    "name",
+    "id",
+    "domain",
+    "layer",
+    "criticality",
+    "security_class",
+    "maturity_class",
+    "canonical",
+    "evidence",
+    "exempt",
 }
 ALLOWED_LAYERS = {f"L{i}" for i in range(8)}
 ALLOWED_STATUSES = {"active", "frozen", "archived", "deprecated"}
@@ -32,9 +41,7 @@ def validate_registry(registry: object, schema: object | None = None) -> list[st
         try:
             jsonschema.Draft202012Validator.check_schema(schema)
             schema_input = dict(registry) if isinstance(registry, dict) else registry
-            if isinstance(schema_input, dict) and isinstance(
-                schema_input.get("generated"), date
-            ):
+            if isinstance(schema_input, dict) and isinstance(schema_input.get("generated"), date):
                 schema_input["generated"] = schema_input["generated"].isoformat()
             errors.extend(
                 "schema: " + error.message
@@ -96,8 +103,14 @@ def validate_registry(registry: object, schema: object | None = None) -> list[st
             errors.append(f"{prefix}.layer: invalid layer '{repo['layer']}'")
         if repo.get("status") is not None and repo["status"] not in ALLOWED_STATUSES:
             errors.append(f"{prefix}.status: invalid lifecycle status")
-        if repo.get("canonical") is False and repo.get("status") not in {"frozen", "archived", "deprecated"}:
-            errors.append(f"{prefix}: non-canonical repository requires frozen/archived/deprecated status")
+        if repo.get("canonical") is False and repo.get("status") not in {
+            "frozen",
+            "archived",
+            "deprecated",
+        }:
+            errors.append(
+                f"{prefix}: non-canonical repository requires frozen/archived/deprecated status"
+            )
         if repo.get("canonical") is False and not repo.get("migrated_to"):
             errors.append(f"{prefix}: non-canonical repository requires migrated_to")
 
@@ -121,7 +134,13 @@ def validate_registry(registry: object, schema: object | None = None) -> list[st
         if repo is None:
             errors.append(f"{prefix}: owner '{owner}' is absent from repository inventory")
             continue
-        if capability.get("role") not in {"canonical", "runtime", "specification", "contracts", "support"}:
+        if capability.get("role") not in {
+            "canonical",
+            "runtime",
+            "specification",
+            "contracts",
+            "support",
+        }:
             errors.append(f"{prefix}.role: missing or invalid role")
         if repo.get("canonical") is not True:
             errors.append(
@@ -132,9 +151,16 @@ def validate_registry(registry: object, schema: object | None = None) -> list[st
                 f"{prefix}: specification owner '{owner}' is not an active normative-source candidate"
             )
         if key in AMBIGUOUS_LEGACY_CAPABILITIES:
-            errors.append(f"{prefix}: ambiguous legacy capability key; split runtime/contracts ownership")
-        if key.endswith("_runtime") and (repo.get("canonical") is not True or repo.get("status") in {"frozen", "archived", "deprecated"}):
-            errors.append(f"{prefix}: runtime owner '{owner}' is not an active canonical repository")
+            errors.append(
+                f"{prefix}: ambiguous legacy capability key; split runtime/contracts ownership"
+            )
+        if key.endswith("_runtime") and (
+            repo.get("canonical") is not True
+            or repo.get("status") in {"frozen", "archived", "deprecated"}
+        ):
+            errors.append(
+                f"{prefix}: runtime owner '{owner}' is not an active canonical repository"
+            )
         canonical_path = capability.get("canonical_path")
         if canonical_path is not None:
             if not isinstance(canonical_path, str) or not canonical_path.strip():
@@ -164,9 +190,7 @@ def main() -> int:
         return 1
     try:
         schema = yaml.safe_load(
-            (ROOT / "schemas" / "repository-registry.schema.yaml").read_text(
-                encoding="utf-8"
-            )
+            (ROOT / "schemas" / "repository-registry.schema.yaml").read_text(encoding="utf-8")
         )
     except (OSError, yaml.YAMLError) as exc:
         print(f"REPOSITORY-REGISTRY FAIL: cannot load schema: {exc}")
