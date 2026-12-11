@@ -101,4 +101,4 @@ properties:
           type: boolean
         note:
           type: string
-      additionalProperties: true
+      additionalProperties: false
