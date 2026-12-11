@@ -1,0 +1,44 @@
+# PROPOSED ONLY — do not apply to registry/repositories.yaml
+# Preconditions:
+# - ATC-STD-202 v1.2.0 §3a reconciled through its own approved SCR/version change.
+# - ATC-VM-001 frozen and approved before vm_specification is assigned to atclang.
+# - Central repository-registry schema + fail-closed capability validator implemented.
+# - Complete consumer scan and compatibility plan completed.
+# - Owner decision under ATC-STD-000 §14.1; required reviews §§14–18; SCR decision §20.
+
+# Candidate change A — ATC-VM
+# Keep existing runtime ownership; make the path explicit in the capability note.
+capabilities:
+  vm_runtime:
+    canonical_repo: a-townchain
+    role: canonical
+    note: "Runtime SSOT: a-townchain/components/vm; standalone atc-vm remains frozen/non-canonical for runtime."
+
+  vm_specification:
+    # DEFERRED: no replacement canonical_repo is authorized yet.
+    # Candidate is atclang only after ATC-VM-001 is frozen/approved and ATC-STD-202 is reconciled.
+    canonical_repo: atc-vm  # current value retained until approved replacement
+    role: canonical
+    note: "PENDING GOVERNANCE: candidate ATC-VM-001 in atclang/specs/vm/SPEC.md is DRAFT; not yet approved normative authority."
+
+# Candidate change B — ShivaCore
+# Replace broad capability only in the same commit as schema, validator,
+# generated view and consumer migrations.
+capabilities:
+  kernel_runtime:
+    canonical_repo: globus-os
+    role: canonical
+    note: "Implementation/CI SSOT: globus-os/modules/atc-shivacore/kernel/"
+
+  kernel_contracts:
+    canonical_repo: atc-shivacore
+    role: canonical
+    note: "Reusable OS-neutral kernel, HAL, ABI and boot contracts/support docs; not runtime implementation."
+
+# Remove old ambiguous key only after all consumers migrate:
+# kernel:
+#   canonical_repo: atc-shivacore
+#   role: canonical
+#
+# Do not apply this patch to main. It is an approval-preparation sketch,
+# not a valid patch against the current registry schema.
