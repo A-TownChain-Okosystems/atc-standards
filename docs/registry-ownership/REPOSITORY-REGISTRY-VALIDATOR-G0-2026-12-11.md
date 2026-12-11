@@ -26,6 +26,8 @@ This change introduces:
 12. JSON Schema date formats are asserted using `FormatChecker`.
 13. Malformed YAML types (including list-valued IDs, layers, roles and lifecycle states) fail closed without raising an uncaught exception.
 14. Schema validation errors stop semantic traversal, preventing malformed structures from reaching unsafe type-dependent checks.
+15. Capability semantics are role-driven, not inferred from the capability key's spelling: `runtime` requires an active canonical owner; `specification` requires an active canonical candidate.
+16. Roles `runtime`, `specification` and `contracts` require an explicit `canonical_path` in the schema.
 
 ## Deliberate non-goals
 
@@ -49,7 +51,7 @@ This is intentional. The validator must expose pre-existing governance debt rath
 
 - Exact PR head: `9535170d1f9aba2b2e2409c786312f52c50003cc`.
 - GitHub Actions: 21/21 checks completed successfully on this exact head; zero failed and zero pending.
-- Focused tests cover valid runtime/contracts split, unknown owner, non-canonical runtime owner, ambiguous legacy key, duplicate IDs/count drift, path traversal, non-canonical inventory migration requirements, non-canonical specification owner, JSON Schema validity, live registry conflict detection, undeclared repository fields, invalid date formats and malformed YAML types.
+- Focused tests cover valid runtime/contracts split, unknown owner, non-canonical runtime owner independent of key spelling, ambiguous legacy key, duplicate IDs/count drift, path traversal, non-canonical inventory migration requirements, non-canonical specification owner, required canonical paths for runtime/specification/contracts roles, JSON Schema validity, live registry conflict detection, undeclared repository fields, invalid date formats and malformed YAML types.
 - The live production registry is not rewritten or normalized by the validator. The test suite asserts that known conflicts remain visible.
 - The validator CLI is not a mandatory main-branch gate yet. The gate rollout remains a separate owner-approved decision after normative registry reconciliation and generated-view integration.
 
@@ -59,5 +61,6 @@ This is intentional. The validator must expose pre-existing governance debt rath
 - Positive and negative regression cases pass.
 - Existing registry and approved standards sources remain byte-for-byte unchanged.
 - Strict schema rejects undeclared repository item fields and malformed date/type values.
+- Role semantics enforce runtime/specification ownership independently of capability-key naming; runtime/specification/contracts roles require explicit canonical paths.
 - CI is green on the recorded exact PR head.
 - The validator's known baseline findings remain visible and are not suppressed.
