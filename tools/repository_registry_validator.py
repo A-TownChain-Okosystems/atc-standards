@@ -117,7 +117,11 @@ def validate_registry(registry: object, schema: object | None = None) -> list[st
             errors.append(
                 f"{prefix}: non-canonical repository requires frozen/archived/deprecated status"
             )
-        if repo.get("canonical") is False and not repo.get("exempt") and not repo.get("migrated_to"):
+        if (
+            repo.get("canonical") is False
+            and not repo.get("exempt")
+            and not repo.get("migrated_to")
+        ):
             errors.append(f"{prefix}: non-canonical repository requires migrated_to")
 
     capabilities = registry["capabilities"]
