@@ -57,7 +57,10 @@ def valid_registry():
 
 
 def test_valid_split_ownership_passes():
-    assert MODULE.validate_registry(valid_registry()) == []
+    schema = yaml.safe_load(
+        (ROOT / "schemas" / "repository-registry.schema.yaml").read_text(encoding="utf-8")
+    )
+    assert MODULE.validate_registry(valid_registry(), schema) == []
 
 
 def test_unknown_capability_owner_fails_closed():
@@ -117,13 +120,30 @@ def test_noncanonical_specification_owner_fails_closed():
 
 
 def test_schema_file_is_valid_yaml_and_declares_contract():
+    import jsonschema
     import yaml
 
     schema = yaml.safe_load(
         (ROOT / "schemas" / "repository-registry.schema.yaml").read_text(encoding="utf-8")
     )
+    jsonschema.Draft202012Validator.check_schema(schema)
     assert schema["$schema"] == "https://json-schema.org/draft/2020-12/schema"
     assert schema["type"] == "object"
     assert {"schema_version", "organization", "count", "capabilities", "repositories"} <= set(
         schema["required"]
     )
+
+def test_live_registry_reports_known_ownership_conflicts():
+    import yaml
+
+    registry = yaml.safe_load(
+        (ROOT / "registry" / "repositories.yaml").read_text(encoding="utf-8")
+    )
+    schema = yaml.safe_load(
+        (ROOT / "schemas" / "repository-registry.schema.yaml").read_text(encoding="utf-8")
+    )
+    errors = MODULE.validate_registry(registry, schema)
+    assert any("ambiguous legacy capability key" in error for error in errors)
+    assert any("vm_specification" in error and "non-canonical" in error for error in errors)
+    assert any("consensus_algorithm" in error and "non-canonical" in error for error in errors)
+    assert any("zero_knowledge_proofs" in error and "non-canonical" in error for error in errors)
