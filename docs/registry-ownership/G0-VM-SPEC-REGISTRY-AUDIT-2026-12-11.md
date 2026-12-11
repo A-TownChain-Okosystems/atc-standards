@@ -71,6 +71,48 @@ Do not fill these semantics by copying current Rust behavior blindly. Resolve de
 
 **Do not freeze ATC-VM-001 in this pass.** The current draft is an outline, not a complete normative contract. A freeze now would create a false governance milestone and lock unspecified protocol behavior. The correct next artifact is a structured spec-completion work package with owner decisions for unresolved semantics, followed by independent technical/security review and formal §18 approval.
 
+## 2.1 P0 — ATCB v1 format conflict across frozen specification and runtime
+
+A deeper cross-repository source comparison found a more fundamental blocker than the incomplete ATC-VM-001 outline: the frozen ATC-BC-001 bytecode contract and the canonical monorepo VM runtime describe incompatible ATCB-v1 formats.
+
+### Exact source evidence
+
+| Source | Blob | Declared status | Format contract |
+|---|---|---|---|
+| `atclang/specs/bytecode/SPEC.md` | `a0ea6df1066ec850d203fd049308559c1cb976b3` | ATC-BC-001 v1.0.0, SPEC-FROZEN (2026-10-06) | ATCB magic; 2-byte u16 big-endian format version; 4-byte u32 big-endian instruction count; big-endian operands; no checksum in the container; opcode catalogue ConstI64/LoadLocal/StoreLocal/Add…Call/Return/Jump/JumpIfFalse/Pop. |
+| `a-townchain/components/vm/src/artifact.rs` | `122bf399f3c36db4a668d8f19187e6291bb11ac3` | Runtime implementation | ATCB magic; 1-byte container version 0x01; 1-byte generation; u32 little-endian operation count; little-endian operands; SHA-256 tail; opcode catalogue Push/Add/Sub/Mul/Div/Dup/Swap/Eq/Lt/Load/Store/Caller/Jump/JumpIfZero/JumpIfNotZero/Halt/Assert/Revert/RevertIf. |
+| `a-townchain/components/vm/src/vm.rs` | `54904bfda28eb8d0b81910ef1f9de0c4cc306e84` | Runtime implementation | Executes the latter opcode set; u64 unsigned stack words; ATCB-v2 candidate instructions Assert/Revert/RevertIf; GAS_TABLE_V1 with 19 operations. |
+| `a-townchain/standards/atc/candidates/ATC-BC-002-CANDIDATE.md` | `faf7544d865ef1c9361802b8570b63cd4d9ec8e6` | CANDIDATE / non-normative | States ATC-BC-001 remains unchanged and ATCB-v2 is a new generation; contains owner decision material, but is not ratified as a normative standard. |
+| `a-townchain/standards/atc/candidates/ATC-SMART-CONTRACT-EXECUTION-001-CANDIDATE.md` | `c7af358bd22d898efbd8d8aa4973976abcb9561e` | CANDIDATE / non-normative | Integration contract references frozen ATC-BC-001, candidate ATC-BC-002, candidate ATC-SEC-EXEC-001 and approved ATC-STD-600; it does not resolve the ATCB-v1 incompatibility by itself. |
+| `atclang/specs/vm/SPEC.md` | `1eea02ac3bdf1220bd761e3d50033619cd28577d` | ATC-VM-001 v0.1.0-DRAFT | Only four high-level VM requirements; no bytecode geometry, opcode mapping or version bridge. |
+| `a-townchain/specs/ATC-VM-CONF-001-VM-CONFORMANCE.md` | `44bed77022cffdc95f761edd9ed1d6db665006f5` | SPEC-DRAFT | Chain-side conformance outline; no executable vector contract yet. |
+| `atc-standards/change-requests/SCR-0129.md` | `7248d6ddc0c119c4258dccb4e47afa74ed84b69e` | PENDING_OWNER_APPROVAL | ATCB v1 normative carrier/SSOT assignment to ATCLang and RV-001 enforcement are still pending Owner approval. |
+
+### Incompatibility — concrete protocol consequences
+
+This is not a naming difference. The first six bytes and all subsequent parsing diverge:
+- Frozen ATC-BC-001 reads bytes 4–5 as a big-endian u16 format version; runtime reads byte 4 as container version and byte 5 as generation.
+- Frozen ATC-BC-001 uses big-endian counts/operands; runtime uses little-endian counts/operands.
+- Frozen ATC-BC-001 has no in-container checksum; runtime requires a 32-byte SHA-256 tail.
+- Opcode IDs have different meanings. For example, 0x02 is `LoadLocal` in ATC-BC-001 but `Add` in the runtime; 0x03 is `StoreLocal` in ATC-BC-001 but `Sub` in the runtime.
+- The instruction models differ: signed i64 constants and function/local operations in ATC-BC-001 versus u64 stack words, vector storage and direct instruction-index jumps in the runtime.
+
+Therefore the canonical runtime cannot be claimed to implement frozen ATC-BC-001 v1.0.0. A VM spec freeze that merely documents the runtime's current ATCB format would silently supersede or contradict a frozen normative bytecode standard.
+
+### Required resolution sequence
+
+1. **Do not change ATC-BC-001 in place.** Preserve its frozen version and exact evidence.
+2. Resolve SCR-0129's pending Owner decision on ATCB normative carrier/SSOT assignment and classify the known ATCB copies under RV-001.
+3. Create a dedicated, authorized change request for the format incompatibility. It must choose one explicit path:
+   - bring the canonical VM runtime into conformance with frozen ATC-BC-001; or
+   - approve a new, separately versioned bytecode family/generation and a formal migration/deprecation contract, preserving ATC-BC-001 for its existing consumers.
+4. Reconcile ATC-BC-002 and ATC-SMART-CONTRACT-EXECUTION-001 against that choice. Owner-ratified option decisions in the SCE tracking documents do not make the candidate standards normative or authorize implementation/release.
+5. Update ATC-VM-001 only after the bytecode format authority, versioning, parser boundary and opcode semantics are unambiguous.
+6. Build independent golden vectors and a differential decoder from the approved specification, not from the canonical runtime implementation.
+7. Run ATCLang compiler, VM parser, node admission and tooling consumers against the same vectors and exact source SHAs.
+
+**Decision: ATC-VM-001 spec freeze is BLOCKED at P0.** The current runtime behavior must not be copied into ATC-VM-001 as normative text until this conflict is resolved. This finding also blocks the proposed `vm_specification` registry reassignment.
+
 ## 3. ShivaCore capability consumers and schema
 
 ### Source evidence
