@@ -22,6 +22,10 @@ This change introduces:
 8. Specification owners cannot be frozen, archived or deprecated.
 9. Ambiguous legacy `kernel` capability is rejected; it must be decomposed into explicit runtime/contracts ownership.
 10. Canonical paths reject absolute paths, traversal and backslashes.
+11. Repository inventory items reject undeclared fields (`additionalProperties: false`).
+12. JSON Schema date formats are asserted using `FormatChecker`.
+13. Malformed YAML types (including list-valued IDs, layers, roles and lifecycle states) fail closed without raising an uncaught exception.
+14. Schema validation errors stop semantic traversal, preventing malformed structures from reaching unsafe type-dependent checks.
 
 ## Deliberate non-goals
 
@@ -43,11 +47,17 @@ This is intentional. The validator must expose pre-existing governance debt rath
 
 ## Verification
 
-The PR CI runs the focused fixture-based regression suite. The live production registry is not rewritten or normalized by the validator. A separate exact-SHA audit must record its current failures before any owner-authorized registry correction.
+- Exact PR head: `9535170d1f9aba2b2e2409c786312f52c50003cc`.
+- GitHub Actions: 21/21 checks completed successfully on this exact head; zero failed and zero pending.
+- Focused tests cover valid runtime/contracts split, unknown owner, non-canonical runtime owner, ambiguous legacy key, duplicate IDs/count drift, path traversal, non-canonical inventory migration requirements, non-canonical specification owner, JSON Schema validity, live registry conflict detection, undeclared repository fields, invalid date formats and malformed YAML types.
+- The live production registry is not rewritten or normalized by the validator. The test suite asserts that known conflicts remain visible.
+- The validator CLI is not a mandatory main-branch gate yet. The gate rollout remains a separate owner-approved decision after normative registry reconciliation and generated-view integration.
 
 ## Acceptance
 
 - Schema parses as YAML and declares JSON Schema 2020-12.
 - Positive and negative regression cases pass.
-- Existing registry and standards sources remain byte-for-byte unchanged.
+- Existing registry and approved standards sources remain byte-for-byte unchanged.
+- Strict schema rejects undeclared repository item fields and malformed date/type values.
+- CI is green on the recorded exact PR head.
 - The validator's known baseline findings remain visible and are not suppressed.
