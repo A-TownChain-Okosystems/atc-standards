@@ -106,6 +106,34 @@ GitHub code search on the organization's default branches returned:
 
 This is not a complete zero-consumer proof. GitHub code search is index-dependent and does not prove coverage of every private, generated, vendored, workflow, branch or external consumer. A full checkout/org-scope scan is required before changing keys.
 
+### Expanded organization inventory and consumer classification (follow-up scan)
+
+The linked GitHub installation exposes 33 repositories on their default `main` branches. The inventory was enumerated directly; targeted code searches were then scoped to each repository rather than relying only on one organization-wide query.
+
+**Exact proposed-key search results:**
+- `kernel_runtime`: no matches in 32 of 33 repositories; 8 matches in `a-townchain-ecosystem`, all in file registers, archived documentation and ATCLang reference/allowlist copies. No executable consumer was confirmed.
+- `kernel_contracts`: no indexed matches in the organization.
+- `capabilities.kernel`: no direct indexed matches in the organization.
+- `atc-shivacore`: references occur in 13 repositories, principally standards/governance, GlobusOS, the source/support repository, documentation, mirrors and audit material. The other 20 repositories returned no indexed hit for this exact term.
+- `canonical_repo: atc-shivacore`: 4 organization-wide matches, including the canonical registry and its mirror/audit copies.
+
+**Source classification evidence:**
+
+| Repository/path | Exact evidence | Classification |
+|---|---|---|
+| `globus-os/modules/atc-shivacore/kernel/Cargo.toml` | blob `9043f13a948d55e9e039524b6cdb97b7801d69c7` | Active Rust kernel crate; canonical runtime location. |
+| `globus-os/modules/atc-shivacore/STATUS.md` | blob `f8d95607565eb9b37202c2ed30aeae9fb3b134df` | Runtime/VMM status and implementation boundary; final M1.2 conformance freeze remains NOT YET. |
+| `atc-shivacore/README.md` | blob `61bef10493254d9c851f6d2afee33ab701b217fa` | Explicitly says GlobusOS owns active kernel source; this repository provides contracts, HAL/ABI/boot specs and support material. |
+| `atc-shivacore/.atc/repository.yaml` | blob `34e7c6dee37fd00e6299ef9290fd0f9b5dd73175` | Classifies the repository as `kernel-tooling`, not the active kernel runtime. |
+| `atc-shivacore/.atc/ownership.yaml` | blob `71aa50ad708cb04ec733cb13b89e712ef422111c` | Names repository maintainers and architecture/security ownership. |
+| `a-townchain/kernel/atc-shivacore/README.md` | blob `61bef10493254d9c851f6d2afee33ab701b217fa` | Supporting/migration documentation explicitly points to GlobusOS as active source; not a second runtime owner. |
+| `a-townchain/kernel/atc-shivacore/Cargo.toml` | GitHub contents lookup returned 404 on `main` | No Cargo manifest at this candidate path; do not classify it as an executable kernel crate based on directory/documentation references alone. |
+| `a-townchain-ecosystem/components/a-townchain/kernel/atc-shivacore/` | Search results include mirrored README/STATUS/architecture/spec files | Ecosystem mirror/documentation copy; not independent runtime evidence. |
+
+**Result:** The semantic ownership split is supported by source evidence: `kernel_runtime -> globus-os/modules/atc-shivacore/kernel`; `kernel_contracts/support -> atc-shivacore`. The current broad `kernel -> atc-shivacore` registry key remains ambiguous and must be decomposed through an approved SCR.
+
+**Important limitation:** This is a repository-by-repository default-branch code-search census, not a complete checkout scan. GitHub code search can omit unindexed, generated, vendored, binary, external, branch-only and dynamically referenced consumers. The 33-repository enumeration and zero-hit results do not prove zero consumers. Before changing the key, still run a complete local checkout scan across tracked files, workflow YAML, scripts, manifests, profile metadata, generated views and external integration references, recording each repository HEAD and the scan artifact SHA-256.
+
 ### Schema/validator gap
 
 - `schemas/repository.schema.yaml` blob `2b983f10d986ef7b32bd62c74b4f381c83304289` describes per-repository `.atc/repository.yaml`; it is **not** a schema for the central `registry/repositories.yaml`.
