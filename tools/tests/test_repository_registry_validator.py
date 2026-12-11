@@ -90,3 +90,28 @@ def test_noncanonical_inventory_requires_migration_target():
     errors = MODULE.validate_registry(data)
     assert any("requires frozen/archived/deprecated status" in e for e in errors)
     assert any("requires migrated_to" in e for e in errors)
+
+def test_noncanonical_specification_owner_fails_closed():
+    data = valid_registry()
+    data["repositories"][1]["canonical"] = False
+    data["repositories"][1]["status"] = "frozen"
+    data["repositories"][1]["migrated_to"] = "globus-os/modules/atc-shivacore/kernel"
+    data["capabilities"]["vm_specification"] = {
+        "canonical_repo": "atc-shivacore", "role": "specification"
+    }
+    errors = MODULE.validate_registry(data)
+    assert any("canonical_repo 'atc-shivacore' is marked non-canonical" in e for e in errors)
+    assert any("not an active normative-source candidate" in e for e in errors)
+
+
+def test_schema_file_is_valid_yaml_and_declares_contract():
+    import yaml
+
+    schema = yaml.safe_load(
+        (ROOT / "schemas" / "repository-registry.schema.yaml").read_text(encoding="utf-8")
+    )
+    assert schema["$schema"] == "https://json-schema.org/draft/2020-12/schema"
+    assert schema["type"] == "object"
+    assert {"schema_version", "organization", "count", "capabilities", "repositories"} <= set(
+        schema["required"]
+    )
