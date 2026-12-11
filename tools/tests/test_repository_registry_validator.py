@@ -1,4 +1,5 @@
 """Regression tests for the central repository registry validator."""
+
 import importlib.util
 from pathlib import Path
 
@@ -28,16 +29,28 @@ def valid_registry():
         },
         "repositories": [
             {
-                "name": "globus-os", "id": "ATC-REPO-OS-001", "domain": "operating_system",
-                "layer": "L4", "criticality": "C1", "security_class": "S4",
-                "maturity_class": "C", "canonical": True,
-                "evidence": ".atc/evidence/evidence.yaml", "exempt": False,
+                "name": "globus-os",
+                "id": "ATC-REPO-OS-001",
+                "domain": "operating_system",
+                "layer": "L4",
+                "criticality": "C1",
+                "security_class": "S4",
+                "maturity_class": "C",
+                "canonical": True,
+                "evidence": ".atc/evidence/evidence.yaml",
+                "exempt": False,
             },
             {
-                "name": "atc-shivacore", "id": "ATC-REPO-KERN-001", "domain": "kernel",
-                "layer": "L1", "criticality": "C1", "security_class": "S4",
-                "maturity_class": "A", "canonical": True,
-                "evidence": ".atc/evidence/evidence.yaml", "exempt": False,
+                "name": "atc-shivacore",
+                "id": "ATC-REPO-KERN-001",
+                "domain": "kernel",
+                "layer": "L1",
+                "criticality": "C1",
+                "security_class": "S4",
+                "maturity_class": "A",
+                "canonical": True,
+                "evidence": ".atc/evidence/evidence.yaml",
+                "exempt": False,
             },
         ],
     }
@@ -63,9 +76,7 @@ def test_noncanonical_runtime_owner_fails_closed():
 
 def test_ambiguous_kernel_capability_fails_closed():
     data = valid_registry()
-    data["capabilities"]["kernel"] = {
-        "canonical_repo": "atc-shivacore", "role": "canonical"
-    }
+    data["capabilities"]["kernel"] = {"canonical_repo": "atc-shivacore", "role": "canonical"}
     assert any("ambiguous legacy capability key" in e for e in MODULE.validate_registry(data))
 
 
@@ -97,7 +108,8 @@ def test_noncanonical_specification_owner_fails_closed():
     data["repositories"][1]["status"] = "frozen"
     data["repositories"][1]["migrated_to"] = "globus-os/modules/atc-shivacore/kernel"
     data["capabilities"]["vm_specification"] = {
-        "canonical_repo": "atc-shivacore", "role": "specification"
+        "canonical_repo": "atc-shivacore",
+        "role": "specification",
     }
     errors = MODULE.validate_registry(data)
     assert any("canonical_repo 'atc-shivacore' is marked non-canonical" in e for e in errors)
