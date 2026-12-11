@@ -8,6 +8,7 @@ reviewable projection pinned to the exact Git blob and source commit.
 from __future__ import annotations
 
 import argparse
+import difflib
 import json
 import re
 import subprocess
@@ -169,6 +170,13 @@ def generate(registry_path: Path, output_path: Path, check: bool) -> int:
                 "REPOSITORY-REGISTRY-VIEW FAIL: generated projection is stale; "
                 "run tools/gen_views/generate_repository_views.py"
             )
+            diff = difflib.unified_diff(
+                actual.splitlines(keepends=True),
+                expected.splitlines(keepends=True),
+                fromfile=str(output_path),
+                tofile="expected-generated-view",
+            )
+            sys.stdout.writelines(diff)
             return 1
         print(
             "REPOSITORY-REGISTRY-VIEW PASS: "
