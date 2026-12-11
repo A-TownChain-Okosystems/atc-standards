@@ -11,6 +11,7 @@ import re
 import sys
 from pathlib import Path
 
+import jsonschema
 import yaml
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -24,8 +25,20 @@ ALLOWED_STATUSES = {"active", "frozen", "archived", "deprecated"}
 AMBIGUOUS_LEGACY_CAPABILITIES = {"kernel"}
 
 
-def validate_registry(registry: object) -> list[str]:
+def validate_registry(registry: object, schema: object | None = None) -> list[str]:
     errors: list[str] = []
+    if schema is not None:
+        try:
+            jsonschema.Draft202012Validator.check_schema(schema)
+            errors.extend(
+                "schema: " + error.message
+                for error in sorted(
+                    jsonschema.Draft202012Validator(schema).iter_errors(registry),
+                    key=lambda item: list(item.absolute_path),
+                )
+            )
+        except jsonschema.SchemaError as exc:
+            return [f"schema definition invalid: {exc.message}"]
     if not isinstance(registry, dict):
         return ["root: expected mapping"]
     for field in ("schema_version", "organization", "count", "capabilities", "repositories"):
@@ -143,7 +156,16 @@ def main() -> int:
     except (OSError, yaml.YAMLError) as exc:
         print(f"REPOSITORY-REGISTRY FAIL: cannot load {args.registry}: {exc}")
         return 1
-    errors = validate_registry(data)
+    try:
+        schema = yaml.safe_load(
+            (ROOT / "schemas" / "repository-registry.schema.yaml").read_text(
+                encoding="utf-8"
+            )
+        )
+    except (OSError, yaml.YAMLError) as exc:
+        print(f"REPOSITORY-REGISTRY FAIL: cannot load schema: {exc}")
+        return 1
+    errors = validate_registry(data, schema)
     if errors:
         print("REPOSITORY-REGISTRY FAIL:")
         for error in errors:
