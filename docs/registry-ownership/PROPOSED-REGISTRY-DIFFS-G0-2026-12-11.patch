@@ -1,0 +1,45 @@
+# G0 proposed registry diff sketch — NOT APPLYABLE / NOT AUTHORIZED
+# Target: registry/repositories.yaml
+# Preconditions are recorded in G0-VM-SPEC-REGISTRY-AUDIT-2026-12-11.md.
+# This is a review sketch, not a valid YAML document or executable patch.
+
+## VM
+# No vm_specification reassignment is proposed at this stage.
+# Current vm_runtime -> a-townchain remains canonical at components/vm.
+# Current vm_specification -> atc-vm remains unchanged only as a temporary
+# registry value; it MUST NOT be interpreted as proof that an approved VM
+# normative specification exists. ATC-VM-001 is still DRAFT.
+#
+# A future change to vm_specification -> atclang is blocked until:
+# (a) ATC-VM-001 is complete, frozen and approved;
+# (b) ATC-STD-202 §3a is reconciled via its own approved SCR/version;
+# (c) consumer/schema/generator gates are implemented and pass.
+
+## ShivaCore
+# Candidate semantic replacement inside the single capabilities mapping:
+#
+# - kernel:
+#     canonical_repo: atc-shivacore
+#     role: canonical
+#
+# + kernel_runtime:
+#     canonical_repo: globus-os
+#     role: canonical
+#     note: "Runtime/CI SSOT: modules/atc-shivacore/kernel/"
+# +
+# + kernel_contracts:
+#     canonical_repo: atc-shivacore
+#     role: canonical
+#     note: "Reusable OS-neutral kernel/HAL/ABI/boot contracts and support documentation; not runtime implementation."
+#
+# Apply only after:
+# - schema supports the new capability keys and canonical_path/role semantics;
+# - a fail-closed validator enforces referenced repositories and path existence;
+# - all consumers are inventoried and migrated atomically or through an approved compatibility window;
+# - repository-registry generated views and cross-registry gates are added;
+# - ATC-STD-000 §14–§20 approval evidence is recorded.
+
+## Inventory notes
+# Keep the atc-shivacore repository inventory entry canonical only for its
+# contract/support role. Keep GlobusOS as the runtime implementation and CI
+# owner. Do not change lifecycle/archive state or duplicate kernel code.
