@@ -164,3 +164,13 @@ This is an illustrative target only. Do not write it into the normative registry
 7. Submit the approval package to the Owner under ATC-STD-000 §§14–18 and record the SCR decision under §20.
 
 No runtime source, approved standard, central registry, generated view, or repository lifecycle state was changed in this audit.
+
+## 7. SCR identifier allocation blocker
+
+Do not create a new SCR file using `SCR-0144`. Live governance evidence already records an SCR-0144 namespace collision:
+
+- `evidence/scr-reconciliation/GOV-02-conflict-SCR-0144.yaml` blob `b293a77a5974c4ae435b256bcc576709d48ea7d8` records a distinct KAI terminology change-request occurrence on a branch, an external technical-maturity report reference, and a third historical proposal reference that remains unbound.
+- `registry/scr-conflicts.yaml` blob `08b4ef1159814d28ce61aa6921f8ad034f4caa3d` records SCR-0144 as `MULTI_REPOSITORY_REFERENCE_CONFLICT`, evidence status PARTIAL.
+- `evidence/scr-reconciliation/GOV-01-main-inventory.yaml` blob `baf9bda923b338fbabfc545070f441f99bd3475a` explicitly records no canonical main SCR-0144 file and warns that absence from the scoped inventory does not prove global identifier availability.
+
+Therefore the ATC-STD-202 §3a reconciliation request must remain an **unallocated SCR draft** until the canonical SCR allocator/Owner resolves the SCR-0144 collision and assigns a fresh identifier. Do not silently reuse, renumber or infer an available SCR ID. This is an additional formal blocker to the ATC-STD-202 alignment gate.
