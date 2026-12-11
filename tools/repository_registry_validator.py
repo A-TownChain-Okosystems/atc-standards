@@ -104,6 +104,14 @@ def validate_registry(registry: object) -> list[str]:
             continue
         if capability.get("role") not in {"canonical", "runtime", "specification", "contracts", "support"}:
             errors.append(f"{prefix}.role: missing or invalid role")
+        if repo.get("canonical") is not True:
+            errors.append(
+                f"{prefix}: canonical_repo '{owner}' is marked non-canonical in repository inventory"
+            )
+        if "specification" in key and repo.get("status") in {"frozen", "archived", "deprecated"}:
+            errors.append(
+                f"{prefix}: specification owner '{owner}' is not an active normative-source candidate"
+            )
         if key in AMBIGUOUS_LEGACY_CAPABILITIES:
             errors.append(f"{prefix}: ambiguous legacy capability key; split runtime/contracts ownership")
         if key.endswith("_runtime") and (repo.get("canonical") is not True or repo.get("status") in {"frozen", "archived", "deprecated"}):
