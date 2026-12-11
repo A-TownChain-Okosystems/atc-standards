@@ -26,6 +26,7 @@ jobs:
         run: |
           python3 tools/consistency/repository_registry_gate.py
           python3 tools/tests/test_repository_registry_generated_views.py
+          python3 tools/tests/test_repository_checkout_metadata_crosscheck.py
       - name: Registry-Konsistenz (Validator-Teil, SCR-0082)
         run: |
           python3 - <<'PY'
