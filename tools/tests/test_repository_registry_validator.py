@@ -27,6 +27,7 @@ def valid_registry():
             "kernel_contracts": {
                 "canonical_repo": "atc-shivacore",
                 "role": "contracts",
+                "canonical_path": "docs/specs/SHIVA-KERNEL-REUSE-001.md",
             },
         },
         "repositories": [
@@ -198,3 +199,34 @@ def test_malformed_capability_role_fails_without_exception():
     data["capabilities"]["kernel_runtime"]["role"] = ["runtime"]
     errors = MODULE.validate_registry(data)
     assert any("missing or invalid role" in error for error in errors)
+
+
+def test_runtime_role_fails_for_noncanonical_owner_independent_of_key_name():
+    data = valid_registry()
+    data["repositories"][0]["canonical"] = False
+    data["repositories"][0]["status"] = "frozen"
+    data["repositories"][0]["migrated_to"] = "other/path"
+    data["capabilities"]["kernel_runtime"] = {
+        "canonical_repo": "globus-os",
+        "role": "runtime",
+        "canonical_path": "modules/atc-shivacore/kernel",
+    }
+    data["capabilities"]["kernel"] = {
+        "canonical_repo": "globus-os",
+        "role": "runtime",
+        "canonical_path": "modules/atc-shivacore/kernel",
+    }
+    errors = MODULE.validate_registry(data)
+    assert any("runtime owner 'globus-os' is not an active canonical repository" in e for e in errors)
+
+
+def test_schema_requires_canonical_path_for_runtime_spec_and_contract_roles():
+    import jsonschema
+
+    schema = yaml.safe_load(
+        (ROOT / "schemas" / "repository-registry.schema.yaml").read_text(encoding="utf-8")
+    )
+    data = valid_registry()
+    del data["capabilities"]["kernel_runtime"]["canonical_path"]
+    errors = list(jsonschema.Draft202012Validator(schema).iter_errors(data))
+    assert any("canonical_path" in error.message for error in errors)
