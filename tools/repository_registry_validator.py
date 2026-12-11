@@ -159,9 +159,7 @@ def validate_registry(registry: object, schema: object | None = None) -> list[st
             if isinstance(status, str)
             else status is not None
         )
-        if role == "specification" and (
-            repo.get("canonical") is not True or inactive
-        ):
+        if role == "specification" and (repo.get("canonical") is not True or inactive):
             errors.append(
                 f"{prefix}: specification owner '{owner}' is not an active normative-source candidate"
             )
