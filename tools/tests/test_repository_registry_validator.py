@@ -149,3 +149,52 @@ def test_live_registry_reports_known_ownership_conflicts():
     assert any("vm_specification" in error and "non-canonical" in error for error in errors)
     assert any("consensus_algorithm" in error and "non-canonical" in error for error in errors)
     assert any("zero_knowledge_proofs" in error and "non-canonical" in error for error in errors)
+
+
+def test_schema_rejects_undefined_repository_fields():
+    import jsonschema
+
+    schema = yaml.safe_load(
+        (ROOT / "schemas" / "repository-registry.schema.yaml").read_text(encoding="utf-8")
+    )
+    data = valid_registry()
+    data["repositories"][0]["unexpected"] = "must be rejected"
+    errors = list(jsonschema.Draft202012Validator(schema).iter_errors(data))
+    assert any("Additional properties are not allowed" in error.message for error in errors)
+
+
+def test_schema_rejects_invalid_generated_date():
+    import jsonschema
+
+    schema = yaml.safe_load(
+        (ROOT / "schemas" / "repository-registry.schema.yaml").read_text(encoding="utf-8")
+    )
+    data = valid_registry()
+    data["generated"] = "2026-99-99"
+    errors = list(
+        jsonschema.Draft202012Validator(
+            schema, format_checker=jsonschema.FormatChecker()
+        ).iter_errors(data)
+    )
+    assert any("is not a 'date'" in error.message for error in errors)
+
+
+def test_malformed_layer_fails_without_exception():
+    data = valid_registry()
+    data["repositories"][0]["layer"] = ["L4"]
+    errors = MODULE.validate_registry(data)
+    assert any("invalid layer" in error for error in errors)
+
+
+def test_malformed_repository_id_fails_without_exception():
+    data = valid_registry()
+    data["repositories"][0]["id"] = ["ATC-REPO-OS-001"]
+    errors = MODULE.validate_registry(data)
+    assert any("invalid repository ID" in error for error in errors)
+
+
+def test_malformed_capability_role_fails_without_exception():
+    data = valid_registry()
+    data["capabilities"]["kernel_runtime"]["role"] = ["runtime"]
+    errors = MODULE.validate_registry(data)
+    assert any("missing or invalid role" in error for error in errors)
