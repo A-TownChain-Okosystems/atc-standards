@@ -187,6 +187,27 @@ The linked GitHub installation exposes 33 repositories on their default `main` b
 
 **Finding:** Existing green registry consistency gates do not establish that capability ownership is valid. The central repository registry currently lacks a dedicated schema and a fail-closed capability semantic validator.
 
+### Profile ownership and generated-view gate defects
+
+Additional exact source checks identified two cross-registry gaps that must be included in the repository-registry gate:
+
+| Source | Blob | Finding |
+|---|---|---|
+| `profiles/atc-shivacore.yaml` | `8ddea2305311a87fac57296803c576c83e387ca7` | Profile domain is broadly `kernel`; it does not distinguish runtime ownership from reusable kernel contracts/tooling. |
+| `profiles/globus-os.yaml` | `ff323d4b79370a49696f2973a0f0ca30c48c5633` | Profile domain is `operating_system`; it does not declare the ShivaCore kernel-runtime ownership path. |
+| `tools/consistency/registry_view_gate.py` | `01571632b8088af5673e43fd384ad02d4977e6c3` | The gate checks only `registry/standards.yaml`; it does not bind repository registry views. Its marker is named `ATC-REGISTRY-BLOB-SHA256` but the regex accepts 40 hex characters and the value is `git rev-parse HEAD:path`, i.e. a Git blob object ID (SHA-1), not SHA-256. |
+| `tools/gen_views/generate_views.py` | `c061ffda46a03776e2283e49922c014c50e290d3` | Generates standards-only views and lock data from `registry/standards.yaml`. The generated-state marker uses `git hash-object` (Git blob SHA-1) under the misleading `...SHA256` label; `registry.lock` separately records a true SHA-256 of file bytes. |
+| `tools/consistency/check_cross_registry.py` | `f6c4420e143076d280ffaa41768409ce31d09720` | R1–R11 cross-registry checks validate standards registry, standards files, taxonomy and standards-generated views; no repository capability/profile/.atc ownership cross-check exists. |
+
+The default-branch Git tree contains no dedicated generated repository-capability view or repository-registry generator. Existing green standards-registry checks therefore do not prove repository-registry reproducibility.
+
+**Required correction for the new repository gate:** use explicitly distinct names and algorithms:
+- `repository_registry_git_blob_sha1`: 40-hex Git blob object ID from `git rev-parse HEAD:registry/repositories.yaml`.
+- `repository_registry_sha256`: 64-hex SHA-256 of the exact registry file bytes.
+- `source_commit_sha`: full 40-hex commit SHA that is the checked-out CI HEAD (recorded in CI evidence, not mislabeled as a file digest).
+
+The generator and gate must independently recompute all three values, fail on drift, and compare the capability map against repository profiles and each repository's `.atc/repository.yaml` / `.atc/ownership.yaml`. Do not reuse the existing standards-only marker as proof of repository-registry validation.
+
 ### Required schema and consumer remediation
 
 1. Define a versioned schema for `registry/repositories.yaml` covering capability keys, canonical repository references, role, optional canonical path, status compatibility, and repository inventory references.
