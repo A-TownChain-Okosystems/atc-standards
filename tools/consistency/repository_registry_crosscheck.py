@@ -86,9 +86,7 @@ def validate_profiles(registry: Any, profiles_dir: Path) -> list[str]:
                     f"!= registry {registry_field}={expected!r}"
                 )
 
-    actual_files = {
-        item.name for item in profiles_dir.glob("*.yaml") if item.is_file()
-    }
+    actual_files = {item.name for item in profiles_dir.glob("*.yaml") if item.is_file()}
     for orphan in sorted(actual_files - expected_files):
         errors.append(f"orphan profile not referenced by registry: {orphan}")
     for missing in sorted(expected_files - actual_files):
