@@ -64,9 +64,7 @@ def validate_checkouts(
     head_resolver: Callable[[Path], str] = git_head,
 ) -> list[dict[str, Any]]:
     findings: list[dict[str, Any]] = []
-    if not isinstance(registry, dict) or not isinstance(
-        registry.get("repositories"), list
-    ):
+    if not isinstance(registry, dict) or not isinstance(registry.get("repositories"), list):
         return [
             finding(
                 "<registry>",
@@ -303,9 +301,7 @@ def validate_checkouts(
                         )
                     )
         except (OSError, yaml.YAMLError, ValueError) as exc:
-            findings.append(
-                finding(name, "EVIDENCE_INVALID", "P1", evidence_rel, str(exc), head)
-            )
+            findings.append(finding(name, "EVIDENCE_INVALID", "P1", evidence_rel, str(exc), head))
 
     return findings
 
@@ -336,8 +332,7 @@ def main() -> int:
         return 1
 
     print(
-        f"REPOSITORY-CHECKOUT-METADATA PASS: "
-        f"{len(registry['repositories'])} exact-HEAD checkouts"
+        f"REPOSITORY-CHECKOUT-METADATA PASS: {len(registry['repositories'])} exact-HEAD checkouts"
     )
     return 0
 
