@@ -7,6 +7,7 @@ legacy ownership conflicts so that governance-approved changes can resolve them.
 from __future__ import annotations
 
 import argparse
+from datetime import date
 import re
 import sys
 from pathlib import Path
@@ -30,10 +31,15 @@ def validate_registry(registry: object, schema: object | None = None) -> list[st
     if schema is not None:
         try:
             jsonschema.Draft202012Validator.check_schema(schema)
+            schema_input = dict(registry) if isinstance(registry, dict) else registry
+            if isinstance(schema_input, dict) and isinstance(
+                schema_input.get("generated"), date
+            ):
+                schema_input["generated"] = schema_input["generated"].isoformat()
             errors.extend(
                 "schema: " + error.message
                 for error in sorted(
-                    jsonschema.Draft202012Validator(schema).iter_errors(registry),
+                    jsonschema.Draft202012Validator(schema).iter_errors(schema_input),
                     key=lambda item: list(item.absolute_path),
                 )
             )
