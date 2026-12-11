@@ -24,9 +24,10 @@ The repository registry must have the same reproducibility and exact-source bind
 The generated view records three distinct identities:
 - `source_commit_sha`: full commit SHA that last changed `registry/repositories.yaml`.
 - `git_blob_sha1`: 40-hex Git blob object ID for the exact committed registry file.
-- The generator refuses to run if the worktree registry differs from the committed HEAD blob.
+- `content_sha256`: 64-hex SHA-256 digest of the exact registry file bytes.
+- The generator refuses to run if the worktree registry differs from the committed HEAD blob and requires full Git history to resolve the last registry-changing commit.
 
-The SHA-1 value is explicitly named as a Git object ID. It is not labelled SHA-256. A future independent SHA-256 content digest can be added as a separate field, never conflated with the Git object ID.
+The SHA-1 value is explicitly named as a Git object ID. It is not labelled SHA-256. The independent content digest is recorded separately as `content_sha256`; the two algorithms are never conflated.
 
 ## Determinism
 
