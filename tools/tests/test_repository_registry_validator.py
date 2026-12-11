@@ -150,6 +150,7 @@ def test_live_registry_reports_known_ownership_conflicts():
     assert any("vm_specification" in error and "non-canonical" in error for error in errors)
     assert any("consensus_algorithm" in error and "non-canonical" in error for error in errors)
     assert any("zero_knowledge_proofs" in error and "non-canonical" in error for error in errors)
+    assert len(errors) == 4
 
 
 def test_schema_rejects_undefined_repository_fields():
@@ -233,3 +234,10 @@ def test_schema_requires_canonical_path_for_runtime_spec_and_contract_roles():
     del data["capabilities"]["kernel_runtime"]["canonical_path"]
     errors = list(jsonschema.Draft202012Validator(schema).iter_errors(data))
     assert any("canonical_path" in error.message for error in errors)
+
+
+def test_exempt_noncanonical_inventory_entry_does_not_require_migration():
+    data = valid_registry()
+    data["repositories"][1]["canonical"] = False
+    data["repositories"][1]["exempt"] = True
+    assert MODULE.validate_registry(data) == []
