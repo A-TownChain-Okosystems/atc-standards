@@ -1,4 +1,5 @@
 """Regression tests for exact-HEAD repository metadata cross-checks."""
+
 import importlib.util
 import tempfile
 import unittest
@@ -18,9 +19,15 @@ validate_checkouts = MODULE.validate_checkouts
 
 
 class CheckoutMetadataCrosscheckTests(unittest.TestCase):
-    def make_checkout(self, root: Path, *, bound: str = "a" * 40,
-                      canonical: bool = True, metadata: bool = True,
-                      ownership: bool = True) -> None:
+    def make_checkout(
+        self,
+        root: Path,
+        *,
+        bound: str = "a" * 40,
+        canonical: bool = True,
+        metadata: bool = True,
+        ownership: bool = True,
+    ) -> None:
         repo = root / "demo"
         atc = repo / ".atc"
         atc.mkdir(parents=True)
@@ -34,26 +41,33 @@ class CheckoutMetadataCrosscheckTests(unittest.TestCase):
                 encoding="utf-8",
             )
         (atc / "evidence.yaml").write_text(
-            yaml.safe_dump({
-                "repository": "demo",
-                "bound_commit": bound,
-                "canonical_role": {"canonical": canonical},
-            }), encoding="utf-8",
+            yaml.safe_dump(
+                {
+                    "repository": "demo",
+                    "bound_commit": bound,
+                    "canonical_role": {"canonical": canonical},
+                }
+            ),
+            encoding="utf-8",
         )
 
     def registry(self):
-        return {"repositories": [{
-            "name": "demo", "canonical": True,
-            "evidence": ".atc/evidence.yaml", "exempt": False,
-        }]}
+        return {
+            "repositories": [
+                {
+                    "name": "demo",
+                    "canonical": True,
+                    "evidence": ".atc/evidence.yaml",
+                    "exempt": False,
+                }
+            ]
+        }
 
     def test_exact_head_metadata_passes(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
             self.make_checkout(root)
-            self.assertEqual(
-                validate_checkouts(self.registry(), root, lambda _: "a" * 40), []
-            )
+            self.assertEqual(validate_checkouts(self.registry(), root, lambda _: "a" * 40), [])
 
     def test_stale_evidence_commit_is_reported(self):
         with tempfile.TemporaryDirectory() as directory:
