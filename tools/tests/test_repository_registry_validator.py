@@ -1,6 +1,8 @@
 """Regression tests for the central repository registry validator."""
 
 import importlib.util
+
+import yaml
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -57,9 +59,7 @@ def valid_registry():
 
 
 def test_valid_split_ownership_passes():
-    schema = yaml.safe_load(
-        (ROOT / "schemas" / "repository-registry.schema.yaml").read_text(encoding="utf-8")
-    )
+    schema = yaml.safe_load((ROOT / "schemas" / "repository-registry.schema.yaml").read_text(encoding="utf-8"))
     assert MODULE.validate_registry(valid_registry(), schema) == []
 
 
@@ -136,9 +136,7 @@ def test_schema_file_is_valid_yaml_and_declares_contract():
 def test_live_registry_reports_known_ownership_conflicts():
     import yaml
 
-    registry = yaml.safe_load(
-        (ROOT / "registry" / "repositories.yaml").read_text(encoding="utf-8")
-    )
+    registry = yaml.safe_load((ROOT / "registry" / "repositories.yaml").read_text(encoding="utf-8"))
     schema = yaml.safe_load(
         (ROOT / "schemas" / "repository-registry.schema.yaml").read_text(encoding="utf-8")
     )
