@@ -1,0 +1,176 @@
+---
+document_id: ATC-DOC-G0-VM-SPEC-REGISTRY-AUDIT-001
+title: G0 VM Spec Freeze and Capability Consumer Audit
+version: 0.1.0-DRAFT
+status: PROPOSAL — NON-NORMATIVE
+created: 2026-12-11
+owner: A-TownChain-Okosystems
+---
+
+# G0 — VM Spec Freeze and Capability Consumer Audit
+
+**Disposition: BLOCKED for spec freeze; PARTIAL for consumer discovery.** This report records a read-only source audit. It does not create normative VM requirements, approve ATC-VM-001, change the repository registry, or authorize kernel capability migration.
+
+## 1. Governance alignment: ATC-STD-202 vs. SCR-0131
+
+### Evidence
+
+- `registry/repositories.yaml` blob `81cb6898001804d9a1c774e302cf39248d7860fc`: `vm_runtime -> a-townchain` with canonical path `components/vm`; inventory row `atc-vm` is frozen/non-canonical and migrated to `a-townchain/components/vm`; `vm_specification -> atc-vm`.
+- `change-requests/SCR-0131.md` main blob `cdf2ffb297357e1d3e14f733ccba82c779154020`: remains PROPOSED and requires ownership distinction and consumer/compatibility analysis.
+- `standards/repository/ATC-STD-202.md` blob `3e3cdd80109d9508cf7a8791f813965454c74972`: approved v1.2.0 §3a still says `atc-vm` is the standalone VM runtime and that `atc-node` builds on `atc-vm`. This is a normative conflict with the later SCR-0127 migration and current registry.
+- `change-requests/SCR-0143.md` blob `fe6c08f983c284b2ed0d07e0095c2820eab3b69f` and `approval/APPROVAL-DECISION-2026-11-17-000-v1.3.1.md` blob `fd43024fe12df291d21ad9c0b83a5cd1f8e0fe2f`: establish the §9/§18 clarification. §9 is standard structure; §18 is approval. The Owner decision and review mandate are recorded under §14.1; SCR decision is governed by §20.
+
+### Required governance sequence
+
+1. Keep SCR-0131 PROPOSED. Its current branch has been amended to cite §§14–18 and §20 and explicitly record the approved ATC-STD-202 conflict.
+2. Create/approve a dedicated SCR for ATC-STD-202 v1.2.0 §3a. Do not rewrite the approved historical version; issue a new version with runtime/specification roles separated.
+3. Do not assign `vm_specification -> atclang` until ATC-VM-001 is complete, frozen and approved.
+4. Only after both standards decisions, prepare the registry change and consumer migration.
+
+PR #117 carries the SCR-0131 documentation correction; its current head must be validated and synchronized against current main before merge. The separate G0 proposal is PR #144.
+
+## 2. ATC-VM-001 — spec-freeze gap assessment
+
+### Current normative candidate
+
+`atclang/specs/vm/SPEC.md` blob `1eea02ac3bdf1220bd761e3d50033619cd28577d` is `ATC-VM-001 v0.1.0-DRAFT`, status `SPEC-DRAFT`. It explicitly says data models are deferred until freeze and lists only four high-level requirements. Its own gate checklist is entirely unchecked.
+
+`atc-vm/docs/specs/SPEC-OVERVIEW.md` blob `6a0714dbaf875192c7b8eb2a89346efd0e03b4e1` is also `0.1.0-DRAFT`; it identifies ATC-VM-001 in ATCLang as the intended normative source and says gas, error-code and conformance gaps remain.
+
+### Runtime facts that the specification must cover
+
+Current canonical source paths and blobs:
+
+| Runtime source | Blob | Normative detail visible in implementation |
+|---|---|---|
+| `a-townchain/components/vm/src/vm.rs` | `54904bfda28eb8d0b81910ef1f9de0c4cc306e84` | Opcode model; u64 stack words; checked arithmetic; gas table `GAS_TABLE_V1`; 65,536-op, 4,096-stack and 65,536-storage limits; V1/V2 generation behavior; verifier and execution gate. |
+| `a-townchain/components/vm/src/artifact.rs` | `122bf399f3c36db4a668d8f19187e6291bb11ac3` | ATCB container: magic, format, generation, LE op count, opcode stream, SHA-256 tail; error codes E-001..E-012 and byte offsets. |
+| `a-townchain/components/vm/src/envelope.rs` | `b253ffc3ad2b3b2e8bcc15bd2810119304d52f5d` | Separate ATCE/0x02 envelope and domain-separated artifact hash; outer and inner formats independently versioned. |
+| `a-townchain/components/vm/src/ops.rs` | `43e1ab6869b083a23c130e927ee043b3f49170ba` | Text assembler parser, accepted mnemonic set, fail-closed unknown-op handling. |
+
+These code facts are **implementation evidence only**, not normative authority. They expose the gap between the existing draft and the actual runtime surface. The draft does not define ATCB, ATCE, opcode encodings/operands, the full error taxonomy, gas values, generation compatibility or the execution-gate contract.
+
+### Required content before freeze
+
+ATC-VM-001 needs a reviewed, internally consistent normative definition of:
+
+1. Execution model: machine state, stack, frames/call convention, program counter, storage model, caller/context, host boundary and state-transition atomicity.
+2. Opcode catalogue: stable opcode IDs, operand widths, stack effects, preconditions, postconditions, errors, gas cost and version/generation availability.
+3. Artifact formats: ATCB and ATCE headers, byte order, length/count rules, digest domain, validation order, canonical encoding and malformed-input behavior.
+4. Determinism: integer widths, overflow/division behavior, ordering, host inputs, forbidden nondeterminism, and reproducibility conditions.
+5. Resource limits: code size, stack, storage, memory, call depth, execution budget and operator/consensus-supplied gas limits.
+6. Error model: stable error codes, offsets, error precedence, revert semantics and no-partial-state-effect guarantees.
+7. Compatibility: VM version, bytecode generation, protocol version, forward/backward compatibility and hard-fork behavior.
+8. Security model: verifier/executor boundary, untrusted bytecode, denial-of-service controls, host-call authorization and state isolation.
+9. Conformance package: positive/negative vectors, malformed artifact matrix, differential oracle independent from runtime implementation, property/fuzz tests, versioned fixtures and exact CI evidence.
+10. Requirement traceability: every MUST has an ID, implementation mapping, test mapping, security impact and evidence status.
+
+Do not fill these semantics by copying current Rust behavior blindly. Resolve design decisions first; otherwise the implementation becomes its own specification and oracle, contrary to ATC-VM-001's stated intent.
+
+### Freeze decision
+
+**Do not freeze ATC-VM-001 in this pass.** The current draft is an outline, not a complete normative contract. A freeze now would create a false governance milestone and lock unspecified protocol behavior. The correct next artifact is a structured spec-completion work package with owner decisions for unresolved semantics, followed by independent technical/security review and formal §18 approval.
+
+## 3. ShivaCore capability consumers and schema
+
+### Source evidence
+
+- Registry blob `81cb6898001804d9a1c774e302cf39248d7860fc` has broad `kernel -> atc-shivacore`; repository inventory marks `atc-shivacore` canonical.
+- `globus-os/modules/atc-shivacore/kernel/Cargo.toml` blob `9043f13a948d55e9e039524b6cdb97b7801d69c7` is the active runtime crate.
+- `atc-shivacore/STATUS.md` blob `9421f45a861e5e47eadc9eaaa4023d4932c37d77` explicitly names GlobusOS as implementation and CI owner.
+- `atc-shivacore/docs/specs/SHIVA-KERNEL-REUSE-001.md` blob `dfd8744dabda2d136a501851f94fbcf8c550701d` defines the OS-neutral reusable kernel contract.
+- `profiles/atc-shivacore.yaml` blob `8ddea2305311a87fac57296803c576c83e387ca7` currently classifies the support repository as `domain: kernel`. It does not distinguish runtime from contract/specification.
+- `profiles/globus-os.yaml` is present in the profile inventory; its exact content and all profile consumers must be included in the next full local validation.
+
+### Consumer-discovery result and limitation
+
+GitHub code search on the organization's default branches returned:
+- `vm_specification`: 9 results, primarily the canonical registry, SCR-0131, and repository/mirror copies.
+- `canonical_repo: atc-shivacore`: 4 results, primarily the canonical registry, monorepo/mirror copies, and audit evidence.
+- `kernel_runtime` and `kernel_contracts`: no matches for these proposed keys.
+- `capabilities.kernel`: no direct matches.
+- Search for `repo_registry_check.py` found the registry checker and its workflow invocation.
+
+This is not a complete zero-consumer proof. GitHub code search is index-dependent and does not prove coverage of every private, generated, vendored, workflow, branch or external consumer. A full checkout/org-scope scan is required before changing keys.
+
+### Schema/validator gap
+
+- `schemas/repository.schema.yaml` blob `2b983f10d986ef7b32bd62c74b4f381c83304289` describes per-repository `.atc/repository.yaml`; it is **not** a schema for the central `registry/repositories.yaml`.
+- No dedicated central repository-registry schema was found in the `schemas/` directory listing.
+- `tools/repo_registry_check.py` blob `0d0bbf69fe08f42ee696f5bc85d7c8c36eb59efb` explicitly treats the capability map as informative and validates repository inventory rows/counts/layers/evidence paths. It does not validate capability keys, referenced repositories, uniqueness, semantic roles, runtime paths or cross-capability conflicts.
+- `tools/consistency/registry_view_gate.py` blob `01571632b8088af5673e43fd384ad02d4977e6c3` pins generated views to `registry/standards.yaml`, not `registry/repositories.yaml`.
+- `tools/gen_views/generate_views.py` blob `c061ffda46a03776e2283e49922c014c50e290d3` generates standards counts, README/manifest/status and `registry.lock` from `registry/standards.yaml`. `tools/gen_views/gen_registry_records.py` blob `227fc3d8b927d6643e880e64926798019c416422` also generates per-standard records from `registry/standards.yaml`; neither is a repository capability view generator.
+- `tools/consistency/check_cross_registry.py` blob `f6c4420e143076d280ffaa41768409ce31d09720` checks standards registry, lock, taxonomy and generated views; it does not validate repository capability ownership.
+
+**Finding:** Existing green registry consistency gates do not establish that capability ownership is valid. The central repository registry currently lacks a dedicated schema and a fail-closed capability semantic validator.
+
+### Required schema and consumer remediation
+
+1. Define a versioned schema for `registry/repositories.yaml` covering capability keys, canonical repository references, role, optional canonical path, status compatibility, and repository inventory references.
+2. Define explicit capability semantics: exactly one runtime implementation owner; specification authority only when approved normative artifacts exist; support/contract ownership must not be conflated with implementation ownership.
+3. Add a fail-closed validator that rejects unknown repositories, archived/frozen runtime owners, invalid canonical paths, duplicate/overlapping owners, unresolved capability keys, and incompatible lifecycle states.
+4. Add repository-registry view generation with an exact Git blob SHA anchor for `registry/repositories.yaml`; do not reuse the standards-only `registry_view_gate.py` as proof.
+5. Add cross-registry checks for `registry/repositories.yaml`, repository profiles, .atc metadata, SCR/approval records, and canonical source path existence.
+6. Scan all active repositories, workflows, scripts, generated files, integration mirrors, and external consumers from a complete checkout; document every consumer before a key migration.
+7. Preserve backwards compatibility with a documented deprecation window or a single atomic migration if the schema/gates enforce no dual keys.
+
+## 4. Proposed registry target — pending approval
+
+The intended semantic split remains:
+
+```yaml
+capabilities:
+  vm_runtime:
+    canonical_repo: a-townchain
+    canonical_path: components/vm
+
+  vm_specification:
+    # unresolved until ATC-VM-001 is frozen and approved
+
+  kernel_runtime:
+    canonical_repo: globus-os
+    canonical_path: modules/atc-shivacore/kernel
+
+  kernel_contracts:
+    canonical_repo: atc-shivacore
+```
+
+This is an illustrative target only. Do not write it into the normative registry until the governance and validator work is approved and complete. In particular, do not introduce a null/empty canonical owner unless the new schema explicitly defines a pending/unassigned state.
+
+## 5. Gate status
+
+| Gate | Result |
+|---|---|
+| ATC-STD-202 / SCR-0131 conflict identified | PASS — correction proposal recorded |
+| SCR-0131 approval reference aligned to v1.3.1 | PASS on PR branch; not merged |
+| ATC-STD-202 amended via approved SCR | BLOCKED |
+| ATC-VM-001 complete normative content | BLOCKED |
+| ATC-VM-001 formal spec freeze | BLOCKED |
+| Full ShivaCore consumer scan | PARTIAL — GitHub index only |
+| Central repository-registry schema | GAP — not found |
+| Capability semantic validator | GAP — current checker explicitly does not validate capability map |
+| Repository-registry generated-view gate | GAP — existing gate anchors standards registry only |
+| Registry diffs | PREPARED AS PROPOSAL ONLY |
+| Owner approval / merge | NOT REQUESTED / NOT AUTHORIZED |
+
+## 6. Next implementation package
+
+1. Create a dedicated ATC-STD-202 change request resolving §3a against SCR-0127.
+2. Create an ATC-VM-001 completion matrix; do not author normative opcode/gas/serialization decisions without owner-approved semantics.
+3. Add the central repository-registry schema and capability validator as a separate implementation change with tests.
+4. Run full org checkout consumer scan and record exact commit/path/blob evidence.
+5. Produce registry-only proposed diffs after the new validator and consumer migration are in place.
+6. Run standards CI, repository registry validation, generated-view reproducibility, cross-registry and affected consumer CI on exact SHAs.
+7. Submit the approval package to the Owner under ATC-STD-000 §§14–18 and record the SCR decision under §20.
+
+No runtime source, approved standard, central registry, generated view, or repository lifecycle state was changed in this audit.
+
+## 7. SCR identifier allocation blocker
+
+Do not create a new SCR file using `SCR-0144`. Live governance evidence already records an SCR-0144 namespace collision:
+
+- `evidence/scr-reconciliation/GOV-02-conflict-SCR-0144.yaml` blob `b293a77a5974c4ae435b256bcc576709d48ea7d8` records a distinct KAI terminology change-request occurrence on a branch, an external technical-maturity report reference, and a third historical proposal reference that remains unbound.
+- `registry/scr-conflicts.yaml` blob `08b4ef1159814d28ce61aa6921f8ad034f4caa3d` records SCR-0144 as `MULTI_REPOSITORY_REFERENCE_CONFLICT`, evidence status PARTIAL.
+- `evidence/scr-reconciliation/GOV-01-main-inventory.yaml` blob `baf9bda923b338fbabfc545070f441f99bd3475a` explicitly records no canonical main SCR-0144 file and warns that absence from the scoped inventory does not prove global identifier availability.
+
+Therefore the ATC-STD-202 §3a reconciliation request must remain an **unallocated SCR draft** until the canonical SCR allocator/Owner resolves the SCR-0144 collision and assigns a fresh identifier. Do not silently reuse, renumber or infer an available SCR ID. This is an additional formal blocker to the ATC-STD-202 alignment gate.
