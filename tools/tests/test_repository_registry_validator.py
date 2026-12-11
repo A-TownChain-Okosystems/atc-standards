@@ -240,4 +240,5 @@ def test_exempt_noncanonical_inventory_entry_does_not_require_migration():
     data = valid_registry()
     data["repositories"][1]["canonical"] = False
     data["repositories"][1]["exempt"] = True
+    del data["capabilities"]["kernel_contracts"]
     assert MODULE.validate_registry(data) == []
