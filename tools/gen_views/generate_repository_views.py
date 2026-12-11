@@ -38,6 +38,12 @@ def source_evidence(registry_path: Path) -> dict[str, str]:
     except ValueError as exc:
         raise ValueError("registry path must be inside the repository root") from exc
 
+    shallow_state = git("rev-parse", "--is-shallow-repository")
+    if shallow_state == "true":
+        raise ValueError("full Git history is required to bind the registry source commit")
+    if shallow_state != "false":
+        raise ValueError("Git returned an invalid shallow-repository state")
+
     committed_blob = git("rev-parse", f"HEAD:{relative_path}")
     working_blob = git("hash-object", str(registry_path))
     if not SHA1_RE.fullmatch(committed_blob) or not SHA1_RE.fullmatch(working_blob):
