@@ -120,8 +120,14 @@ def validate_registry(registry: object) -> list[str]:
         if canonical_path is not None:
             if not isinstance(canonical_path, str) or not canonical_path.strip():
                 errors.append(f"{prefix}.canonical_path: expected non-empty relative path")
-            elif canonical_path.startswith("/") or ".." in Path(canonical_path).parts or "\\" in canonical_path:
-                errors.append(f"{prefix}.canonical_path: absolute paths, traversal and backslashes are forbidden")
+            elif (
+                canonical_path.startswith("/")
+                or ".." in Path(canonical_path).parts
+                or "\\" in canonical_path
+            ):
+                errors.append(
+                    f"{prefix}.canonical_path: absolute paths, traversal and backslashes are forbidden"
+                )
         if capability.get("note") is not None and not isinstance(capability["note"], str):
             errors.append(f"{prefix}.note: expected string")
 
