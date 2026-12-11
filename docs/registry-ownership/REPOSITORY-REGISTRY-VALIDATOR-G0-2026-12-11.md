@@ -51,7 +51,8 @@ This is intentional. The validator must expose pre-existing governance debt rath
 ## Verification
 
 - Exact PR head: `9535170d1f9aba2b2e2409c786312f52c50003cc`.
-- GitHub Actions: 21/21 checks completed successfully on this exact head; zero failed and zero pending.
+- Historical GitHub Actions result: 21/21 checks completed successfully on implementation head `9535170d1f9aba2b2e2409c786312f52c50003cc`; zero failed and zero pending on that head.
+- Subsequent hardening commits added strict schema closure, role-driven path requirements, malformed-input handling and exemption semantics. The historical green run does not verify those later commits; the current PR head must pass its own complete CI run before acceptance.
 - Focused tests cover valid runtime/contracts split, unknown owner, non-canonical runtime owner independent of key spelling, ambiguous legacy key, duplicate IDs/count drift, path traversal, non-canonical inventory migration requirements, exempt non-canonical inventory entries, non-canonical specification owner, required canonical paths for runtime/specification/contracts roles, JSON Schema validity, exact live-registry baseline conflict count (four findings), undeclared repository fields, invalid date formats and malformed YAML types.
 - The live production registry is not rewritten or normalized by the validator. The test suite asserts that known conflicts remain visible.
 - The validator CLI is not a mandatory main-branch gate yet. The gate rollout remains a separate owner-approved decision after normative registry reconciliation and generated-view integration.
