@@ -51,11 +51,17 @@ For every repository row, the gate requires exactly one profile file and compare
 
 It rejects missing profiles, orphan profiles, duplicate names/IDs, unsafe profile paths and any field drift. It does not infer or change a profile to make the gate pass.
 
+## Repository checkout metadata cross-check
+
+A read-only validator is added at `tools/consistency/repository_checkout_metadata_crosscheck.py`. It accepts an externally prepared checkout root (`--checkouts-root`) and resolves each checkout's exact `HEAD` SHA. It validates local repository identity, ownership metadata structure, registry-declared evidence path, exact `bound_commit`, and evidence `canonical_role` against the central registry. It emits machine-readable YAML findings and never repairs files. Regression tests cover exact-head success, stale evidence, canonical-role contradiction, missing repository metadata and missing ownership metadata.
+
+This validator is deliberately separate from the profile gate. It is not executed against the organization in the atc-standards runner because that runner does not contain 33 repository checkouts. A complete fleet run still requires a trusted checkout orchestration step and an exact-SHA manifest. The current PR CI only executes fixture-based regression tests for the validator.
+
 ## Deliberate non-goals
 
 - No changes to `registry/repositories.yaml`.
 - No reassignment of `kernel`, `vm_specification`, `consensus_algorithm` or `zero_knowledge_proofs`.
-- No claim that remote `.atc/repository.yaml` or `.atc/ownership.yaml` files have been scanned; that requires a separate exact-HEAD organization scan.
+- No claim that all remote `.atc/repository.yaml` or `.atc/ownership.yaml` files have been scanned; the new validator requires an externally prepared exact-HEAD checkout set for a fleet-wide run.
 - No replacement for the fail-closed semantic validator proposed in PR #145.
 - No automatic standard approval, SCR allocation, repository archive or merge.
 
