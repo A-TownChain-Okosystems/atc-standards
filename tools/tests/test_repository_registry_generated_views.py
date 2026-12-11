@@ -119,13 +119,17 @@ def test_projection_rejects_duplicate_repository_ids():
 
 def test_source_evidence_rejects_dirty_registry(monkeypatch, tmp_path):
     values = iter(["a" * 40, "b" * 40])
+    monkeypatch.setattr(GENERATOR, "ROOT", tmp_path)
     monkeypatch.setattr(GENERATOR, "git", lambda *args: next(values))
+    path = tmp_path / "repositories.yaml"
+    path.write_text("test: value\\n", encoding="utf-8")
     with pytest.raises(ValueError, match="differs from HEAD"):
-        GENERATOR.source_evidence(tmp_path / "repositories.yaml")
+        GENERATOR.source_evidence(path)
 
 
 def test_source_evidence_binds_commit_and_blob(monkeypatch, tmp_path):
     values = iter(["b" * 40, "b" * 40, "a" * 40, "b" * 40])
+    monkeypatch.setattr(GENERATOR, "ROOT", tmp_path)
     monkeypatch.setattr(GENERATOR, "git", lambda *args: next(values))
     path = tmp_path / "repositories.yaml"
     path.write_text("test: value\n", encoding="utf-8")
