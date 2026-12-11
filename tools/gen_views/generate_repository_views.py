@@ -8,7 +8,6 @@ reviewable projection pinned to the exact Git blob and source commit.
 from __future__ import annotations
 
 import argparse
-import hashlib
 import json
 import re
 import subprocess
@@ -57,7 +56,6 @@ def source_evidence(registry_path: Path) -> dict[str, str]:
         "path": relative_path,
         "source_commit_sha": source_commit,
         "git_blob_sha1": committed_blob,
-        "content_sha256": hashlib.sha256(registry_path.read_bytes()).hexdigest(),
     }
 
 
