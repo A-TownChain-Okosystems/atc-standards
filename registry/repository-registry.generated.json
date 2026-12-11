@@ -672,6 +672,7 @@
   "repository_count": 33,
   "schema_version": "1.0.0",
   "source": {
+    "content_sha256": "53c0153b4040d1bb59a8c32e0ce00cea7b7314a46242bfd30a65660ca2aa2ef7",
     "git_blob_sha1": "81cb6898001804d9a1c774e302cf39248d7860fc",
     "path": "registry/repositories.yaml",
     "source_commit_sha": "fefb38edc36fb3834904a20b020eb39e01775125"
