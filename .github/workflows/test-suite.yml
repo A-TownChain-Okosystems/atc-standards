@@ -13,6 +13,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
       - uses: actions/setup-python@v7
         with:
           python-version: "3.11"
@@ -20,6 +22,10 @@ jobs:
         run: |
           pip install pyyaml -q
           python3 tools/repo_registry_check.py
+      - name: Repository-Registry Generated-View and Profile Crosscheck
+        run: |
+          python3 tools/consistency/repository_registry_gate.py
+          python3 tools/tests/test_repository_registry_generated_views.py
       - name: Registry-Konsistenz (Validator-Teil, SCR-0082)
         run: |
           python3 - <<'PY'
