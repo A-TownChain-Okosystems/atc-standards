@@ -1,9 +1,10 @@
 """Regression tests for deterministic repository registry projections and profile gates."""
 
 import importlib.util
+import tempfile
+import unittest
 from pathlib import Path
-
-import pytest
+from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[2]
 
@@ -85,60 +86,6 @@ def source_evidence():
     }
 
 
-def test_projection_is_deterministic_and_sorted():
-    registry = sample_registry()
-    view = GENERATOR.project_registry(registry, source_evidence())
-    rendered = GENERATOR.render_view(view)
-
-    assert rendered == GENERATOR.render_view(view)
-    assert [item["key"] for item in view["capabilities"]] == [
-        "kernel_contracts",
-        "kernel_runtime",
-    ]
-    assert [item["name"] for item in view["repositories"]] == [
-        "atc-shivacore",
-        "globus-os",
-    ]
-    assert view["source"]["git_blob_sha1"] == "b" * 40
-    assert len(view["source"]["content_sha256"]) == 64
-
-
-def test_projection_rejects_inventory_count_drift():
-    registry = sample_registry()
-    registry["count"] = 3
-    with pytest.raises(ValueError, match="declared repository count"):
-        GENERATOR.project_registry(registry, source_evidence())
-
-
-def test_projection_rejects_duplicate_repository_ids():
-    registry = sample_registry()
-    registry["repositories"][1]["id"] = registry["repositories"][0]["id"]
-    with pytest.raises(ValueError, match="duplicate repository id"):
-        GENERATOR.project_registry(registry, source_evidence())
-
-
-def test_source_evidence_rejects_dirty_registry(monkeypatch, tmp_path):
-    values = iter(["false", "a" * 40, "b" * 40])
-    monkeypatch.setattr(GENERATOR, "ROOT", tmp_path)
-    monkeypatch.setattr(GENERATOR, "git", lambda *args: next(values))
-    path = tmp_path / "repositories.yaml"
-    path.write_text("test: value\\n", encoding="utf-8")
-    with pytest.raises(ValueError, match="differs from HEAD"):
-        GENERATOR.source_evidence(path)
-
-
-def test_source_evidence_binds_commit_and_blob(monkeypatch, tmp_path):
-    values = iter(["false", "b" * 40, "b" * 40, "a" * 40, "b" * 40])
-    monkeypatch.setattr(GENERATOR, "ROOT", tmp_path)
-    monkeypatch.setattr(GENERATOR, "git", lambda *args: next(values))
-    path = tmp_path / "repositories.yaml"
-    path.write_text("test: value\n", encoding="utf-8")
-    evidence = GENERATOR.source_evidence(path)
-    assert evidence["source_commit_sha"] == "a" * 40
-    assert evidence["git_blob_sha1"] == "b" * 40
-    assert len(evidence["content_sha256"]) == 64
-
-
 def write_profile(path: Path, **overrides):
     profile = {
         "repo": "globus-os",
@@ -174,31 +121,101 @@ def profile_registry():
     }
 
 
-def test_profile_crosscheck_passes_matching_profile(tmp_path):
-    write_profile(tmp_path / "globus-os.yaml")
-    assert CROSSCHECK.validate_profiles(profile_registry(), tmp_path) == []
+class RepositoryRegistryGeneratedViewTests(unittest.TestCase):
+    def test_projection_is_deterministic_and_sorted(self):
+        view = GENERATOR.project_registry(sample_registry(), source_evidence())
+        rendered = GENERATOR.render_view(view)
+
+        self.assertEqual(rendered, GENERATOR.render_view(view))
+        self.assertEqual(
+            [item["key"] for item in view["capabilities"]],
+            ["kernel_contracts", "kernel_runtime"],
+        )
+        self.assertEqual(
+            [item["name"] for item in view["repositories"]],
+            ["atc-shivacore", "globus-os"],
+        )
+        self.assertEqual(view["source"]["git_blob_sha1"], "b" * 40)
+        self.assertEqual(len(view["source"]["content_sha256"]), 64)
+
+    def test_projection_rejects_inventory_count_drift(self):
+        registry = sample_registry()
+        registry["count"] = 3
+        with self.assertRaisesRegex(ValueError, "declared repository count"):
+            GENERATOR.project_registry(registry, source_evidence())
+
+    def test_projection_rejects_duplicate_repository_ids(self):
+        registry = sample_registry()
+        registry["repositories"][1]["id"] = registry["repositories"][0]["id"]
+        with self.assertRaisesRegex(ValueError, "duplicate repository id"):
+            GENERATOR.project_registry(registry, source_evidence())
+
+    def test_source_evidence_rejects_dirty_registry(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            path = root / "repositories.yaml"
+            path.write_text("test: value\n", encoding="utf-8")
+            with (
+                patch.object(GENERATOR, "ROOT", root),
+                patch.object(GENERATOR, "git", side_effect=["false", "a" * 40, "b" * 40]),
+            ):
+                with self.assertRaisesRegex(ValueError, "differs from HEAD"):
+                    GENERATOR.source_evidence(path)
+
+    def test_source_evidence_binds_commit_and_blob(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            path = root / "repositories.yaml"
+            path.write_text("test: value\n", encoding="utf-8")
+            with (
+                patch.object(GENERATOR, "ROOT", root),
+                patch.object(
+                    GENERATOR,
+                    "git",
+                    side_effect=["false", "b" * 40, "b" * 40, "a" * 40, "b" * 40],
+                ),
+            ):
+                evidence = GENERATOR.source_evidence(path)
+            self.assertEqual(evidence["source_commit_sha"], "a" * 40)
+            self.assertEqual(evidence["git_blob_sha1"], "b" * 40)
+            self.assertEqual(len(evidence["content_sha256"]), 64)
+
+    def test_source_evidence_rejects_shallow_checkout(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            with (
+                patch.object(GENERATOR, "ROOT", root),
+                patch.object(GENERATOR, "git", return_value="true"),
+            ):
+                with self.assertRaisesRegex(ValueError, "full Git history is required"):
+                    GENERATOR.source_evidence(root / "repositories.yaml")
+
+    def test_profile_crosscheck_passes_matching_profile(self):
+        with tempfile.TemporaryDirectory() as directory:
+            profiles = Path(directory)
+            write_profile(profiles / "globus-os.yaml")
+            self.assertEqual(CROSSCHECK.validate_profiles(profile_registry(), profiles), [])
+
+    def test_profile_crosscheck_rejects_field_drift(self):
+        with tempfile.TemporaryDirectory() as directory:
+            profiles = Path(directory)
+            write_profile(profiles / "globus-os.yaml", layer="L3")
+            errors = CROSSCHECK.validate_profiles(profile_registry(), profiles)
+            self.assertTrue(any("layer='L3'" in error for error in errors))
+
+    def test_profile_crosscheck_rejects_missing_profile(self):
+        with tempfile.TemporaryDirectory() as directory:
+            errors = CROSSCHECK.validate_profiles(profile_registry(), Path(directory))
+            self.assertTrue(any("missing profile" in error for error in errors))
+
+    def test_profile_crosscheck_rejects_orphan_profile(self):
+        with tempfile.TemporaryDirectory() as directory:
+            profiles = Path(directory)
+            write_profile(profiles / "globus-os.yaml")
+            (profiles / "orphan.yaml").write_text("repo: orphan\n", encoding="utf-8")
+            errors = CROSSCHECK.validate_profiles(profile_registry(), profiles)
+            self.assertTrue(any("orphan profile" in error for error in errors))
 
 
-def test_profile_crosscheck_rejects_field_drift(tmp_path):
-    write_profile(tmp_path / "globus-os.yaml", layer="L3")
-    errors = CROSSCHECK.validate_profiles(profile_registry(), tmp_path)
-    assert any("layer='L3'" in error for error in errors)
-
-
-def test_profile_crosscheck_rejects_missing_profile(tmp_path):
-    errors = CROSSCHECK.validate_profiles(profile_registry(), tmp_path)
-    assert any("missing profile" in error for error in errors)
-
-
-def test_profile_crosscheck_rejects_orphan_profile(tmp_path):
-    write_profile(tmp_path / "globus-os.yaml")
-    (tmp_path / "orphan.yaml").write_text("repo: orphan\n", encoding="utf-8")
-    errors = CROSSCHECK.validate_profiles(profile_registry(), tmp_path)
-    assert any("orphan profile" in error for error in errors)
-
-
-def test_source_evidence_rejects_shallow_checkout(monkeypatch, tmp_path):
-    monkeypatch.setattr(GENERATOR, "ROOT", tmp_path)
-    monkeypatch.setattr(GENERATOR, "git", lambda *args: "true")
-    with pytest.raises(ValueError, match="full Git history is required"):
-        GENERATOR.source_evidence(tmp_path / "repositories.yaml")
+if __name__ == "__main__":
+    unittest.main()
