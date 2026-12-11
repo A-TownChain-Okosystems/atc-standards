@@ -25,8 +25,7 @@ jobs:
       - name: Repository-Registry Generated-View and Profile Crosscheck
         run: |
           python3 tools/consistency/repository_registry_gate.py
-          pip install pytest -q
-          pytest -q tools/tests/test_repository_registry_generated_views.py
+          python3 tools/tests/test_repository_registry_generated_views.py
       - name: Registry-Konsistenz (Validator-Teil, SCR-0082)
         run: |
           python3 - <<'PY'
