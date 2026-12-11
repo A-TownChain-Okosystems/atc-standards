@@ -20,6 +20,12 @@ jobs:
         run: |
           pip install pyyaml -q
           python3 tools/repo_registry_check.py
+      - name: Repository-Registry Generated-View and Profile Crosscheck
+        run: |
+          python3 tools/gen_views/generate_repository_views.py --check
+          python3 tools/consistency/repository_registry_crosscheck.py
+          pip install pytest -q
+          pytest -q tools/tests/test_repository_registry_generated_views.py
       - name: Registry-Konsistenz (Validator-Teil, SCR-0082)
         run: |
           python3 - <<'PY'
