@@ -152,12 +152,20 @@ This is not a complete zero-consumer proof. GitHub code search is index-dependen
 
 The linked GitHub installation exposes 33 repositories on their default `main` branches. The inventory was enumerated directly; targeted code searches were then scoped to each repository rather than relying only on one organization-wide query.
 
-**Exact proposed-key search results:**
-- `kernel_runtime`: no matches in 32 of 33 repositories; 8 matches in `a-townchain-ecosystem`, all in file registers, archived documentation and ATCLang reference/allowlist copies. No executable consumer was confirmed.
-- `kernel_contracts`: no indexed matches in the organization.
-- `capabilities.kernel`: no direct indexed matches in the organization.
-- `atc-shivacore`: references occur in 13 repositories, principally standards/governance, GlobusOS, the source/support repository, documentation, mirrors and audit material. The other 20 repositories returned no indexed hit for this exact term.
-- `canonical_repo: atc-shivacore`: 4 organization-wide matches, including the canonical registry and its mirror/audit copies.
+**Exact proposed-key and path search results (refreshed 2026-12-11):**
+
+The linked installation's 33 registry repositories were enumerated from the current `registry/repositories.yaml` (Git blob SHA-1 `81cb6898001804d9a1c774e302cf39248d7860fc`). The following searches were scoped to that 33-repository set and each repository's indexed default branch:
+
+| Search expression | Results | Classification |
+|---|---:|---|
+| `atc-shivacore` | 100 (result cap) | Broad references; result cap prevents a complete count. Includes support documentation, historical copies, file registers and audit material. |
+| `modules/atc-shivacore/kernel` | 38 | Mostly path references in documentation, architecture/audit records and file registers; not evidence of executable consumers by itself. |
+| `globus-os/modules/atc-shivacore/kernel` | 24 | Runtime ownership references in support docs, engineering/audit material and architecture documentation. |
+| `kernel_runtime` | 6 | Hits in `a-townchain-os-docs` (file registers/archive references) and `atclang` (runtime reference documentation and determinism allowlist); no consumer of the proposed registry capability key was confirmed. |
+| `kernel_contracts` | 0 | No indexed consumer found. |
+| `kernel/atc-shivacore` | 2 | References in `atc-shivacore` support-module README files (`atc-security` and `atc-shivacore-tools`); not a runtime dependency declaration. |
+
+The broad `atc-shivacore` query remains capped and cannot substantiate a complete repository count. Search results are index-dependent and are discovery evidence only; absence of a match does not prove absence of a consumer.
 
 **Source classification evidence:**
 
