@@ -182,6 +182,14 @@ The broad `atc-shivacore` query remains capped and cannot substantiate a complet
 
 **Result:** The semantic ownership split is supported by source evidence: `kernel_runtime -> globus-os/modules/atc-shivacore/kernel`; `kernel_contracts/support -> atc-shivacore`. The current broad `kernel -> atc-shivacore` registry key remains ambiguous and must be decomposed through an approved SCR.
 
+**Additional manifest-boundary checks (main):**
+- `globus-os/modules/atc-shivacore/kernel/Cargo.toml` exists (blob `9043f13a948d55e9e039524b6cdb97b7801d69c7`) and defines the active `shivacore` Rust kernel crate.
+- `atc-shivacore/Cargo.toml` and `atc-shivacore/modules/atc-shivacore-tools/Cargo.toml` return 404; the support repository is not a root Cargo workspace or a second kernel crate at those paths.
+- `atc-shivacore/modules/atc-security/Cargo.toml` exists (blob `9119a36969cbd22ecdc3adcb3154e49b2d5e06cc`) but declares a separate `atc_security` security-tools library, not the kernel runtime.
+- `a-townchain/kernel/atc-shivacore/Cargo.toml` returns 404; the monorepo path is not a second executable kernel crate.
+
+These checks strengthen the runtime-vs-support classification but do not replace the required full checkout scan of imports, scripts, workflows, vendored code and external consumers.
+
 **Important limitation:** This is a repository-by-repository default-branch code-search census, not a complete checkout scan. GitHub code search can omit unindexed, generated, vendored, binary, external, branch-only and dynamically referenced consumers. The 33-repository enumeration and zero-hit results do not prove zero consumers. Before changing the key, still run a complete local checkout scan across tracked files, workflow YAML, scripts, manifests, profile metadata, generated views and external integration references, recording each repository HEAD and the scan artifact SHA-256.
 
 ### Schema/validator gap
