@@ -29,7 +29,7 @@ source_registry_blob: 81cb6898001804d9a1c774e302cf39248d7860fc
 |---|---|---|
 | `registry/repositories.yaml` | blob `81cb6898001804d9a1c774e302cf39248d7860fc` | `vm_runtime` points to `a-townchain`; `vm_specification` points to `atc-vm`. |
 | Repository inventory row for `atc-vm` | Same registry blob | `canonical: false`, `status: frozen`, `migrated_to: a-townchain/components/vm`. |
-| `a-townchain/components/vm` | Runtime path declared in registry; prior exact path evidence `Cargo.toml` blob `bc8a85e40e01d5525ea35c08dc` is historical/path evidence only | Canonical runtime location. Reconfirm current tree SHA at implementation time. |
+| `a-townchain/components/vm/Cargo.toml` | blob `3bc54580a25d6295922d453d6426cdace0742fe8` | Canonical runtime crate path; current registry identifies `a-townchain/components/vm` as the runtime location. |
 | `atc-vm/docs/specs/SPEC-OVERVIEW.md` | blob `6a0714dbaf875192c7b8eb2a89346efd0e03b4e1` | Version `0.1.0-DRAFT`; explicitly points to `atclang/specs/vm` as normative source. |
 | `atclang/specs/vm/SPEC.md` | blob `1eea02ac3bdf1220bd761e3d50033619cd28577d` | `ATC-VM-001`, version `0.1.0-DRAFT`, status `SPEC-DRAFT`; spec freeze and implementation are pending. |
 | `atc-vm/README.md` | blob `2c2994b8a1ee71f766cd54af320c83023c738b73` | Main still claims `atc-vm` is the canonical execution environment; this conflicts with the migration registry and current runtime ownership. |
