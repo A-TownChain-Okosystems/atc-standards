@@ -59,7 +59,9 @@ def valid_registry():
 
 
 def test_valid_split_ownership_passes():
-    schema = yaml.safe_load((ROOT / "schemas" / "repository-registry.schema.yaml").read_text(encoding="utf-8"))
+    schema = yaml.safe_load(
+        (ROOT / "schemas" / "repository-registry.schema.yaml").read_text(encoding="utf-8")
+    )
     assert MODULE.validate_registry(valid_registry(), schema) == []
 
 
