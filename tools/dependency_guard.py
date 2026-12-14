@@ -6,6 +6,8 @@ import os
 import re
 from pathlib import Path
 
+from osv_event_schema import validate_events, validate_range
+
 ROOT = Path(__file__).resolve().parents[1]
 FILES = {
     "Cargo.lock": "cargo",
@@ -218,22 +220,8 @@ def validate_advisory_payload(payload):
             if not isinstance(x.get("ranges"), list) or not isinstance(x.get("versions"), list):
                 errors.append(f"advisory[{i}].affected[{j}] invalid range/version lists")
             for k, r in enumerate(x.get("ranges") or []):
-                if (
-                    not isinstance(r, dict)
-                    or not isinstance(r.get("type"), str)
-                    or not r.get("type")
-                    or not isinstance(r.get("events"), list)
-                    or not r.get("events")
-                ):
-                    errors.append(f"advisory[{i}].affected[{j}].ranges[{k}] invalid type/events")
-                    continue
-                for m, ev in enumerate(r["events"]):
-                    if not isinstance(ev, dict) or not any(
-                        t in ev for t in ("introduced", "fixed", "last_affected")
-                    ):
-                        errors.append(
-                            f"advisory[{i}].affected[{j}].ranges[{k}].events[{m}] invalid event"
-                        )
+                for range_error in validate_range(r):
+                    errors.append(f"advisory[{i}].affected[{j}].ranges[{k}] {range_error}")
     return errors
 
 
@@ -256,107 +244,104 @@ def validate_policy(policy):
 
 
 def semver(v):
-    m = re.fullmatch(r"v?(\d+)\.(\d+)\.(\d+)(?:-([0-9A-Za-z.-]+))?", v)
-    return (int(m.group(1)), int(m.group(2)), int(m.group(3)), m.group(4) or "") if m else None
-
-
-def pep440(v):
-    m = re.fullmatch(r"(\d+)(?:\.(\d+))?(?:\.(\d+))?(?:[-_.]?([A-Za-z]+)(\d+)?)?", v)
-    return (
-        (
-            int(m.group(1)),
-            int(m.group(2) or 0),
-            int(m.group(3) or 0),
-            (m.group(4) or "").lower(),
-            int(m.group(5) or 0),
-        )
-        if m
-        else None
+    """Parse strict SemVer 2.0.0; build metadata is validated but ignored for precedence."""
+    pattern = (
+        r"(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)"
+        r"(?:-([0-9A-Za-z-]+(?:\.[0-9A-Za-z-]+)*))?"
+        r"(?:\+[0-9A-Za-z-]+(?:\.[0-9A-Za-z-]+)*)?"
     )
+    match = re.fullmatch(pattern, v) if isinstance(v, str) else None
+    if not match:
+        return None
+    prerelease = match.group(4)
+    identifiers = tuple(prerelease.split(".")) if prerelease is not None else None
+    if identifiers is not None:
+        for identifier in identifiers:
+            if identifier.isdigit() and len(identifier) > 1 and identifier.startswith("0"):
+                return None
+    return (int(match.group(1)), int(match.group(2)), int(match.group(3)), identifiers)
 
 
-def version_cmp(a, b, eco):
-    x = pep440(a) if eco == "python" else semver(a)
-    y = pep440(b) if eco == "python" else semver(b)
-    return None if x is None or y is None else (x > y) - (x < y)
+def version_cmp(a, b):
+    """Return SemVer precedence comparison, ignoring build metadata."""
+    left, right = semver(a), semver(b)
+    if left is None or right is None:
+        return None
+    if left[:3] != right[:3]:
+        return (left[:3] > right[:3]) - (left[:3] < right[:3])
+    lp, rp = left[3], right[3]
+    if lp is None and rp is None:
+        return 0
+    if lp is None:
+        return 1
+    if rp is None:
+        return -1
+    for x, y in zip(lp, rp):
+        if x == y:
+            continue
+        xn, yn = x.isdigit(), y.isdigit()
+        if xn and yn:
+            return (int(x) > int(y)) - (int(x) < int(y))
+        if xn != yn:
+            return -1 if xn else 1
+        return (x > y) - (x < y)
+    return (len(lp) > len(rp)) - (len(lp) < len(rp))
 
 
-def event_range_match(version, events, ecosystem):
-    """OSV-Ereigniskette auswerten (zustandsbehaftet, Intervalle werden fortgeschrieben).
-
-    Ein Ereignis allein entscheidet nichts: erst die Reihenfolge introduced ->
-    fixed/last_affected ergibt ein Intervall. Die fruehere Fassung pruefte jedes
-    Ereignis isoliert und meldete deshalb Versionen als betroffen, die eine
-    Fix-Grenze bereits ueberschritten hatten.
-    """
-    if not events:
-        return False, "unknown"
-    if (pep440(version) if ecosystem == "python" else semver(version)) is None:
+def event_range_match(version, events):
+    """Evaluate only SemVer ranges; unsupported event forms never match."""
+    if validate_events(events):
+        return False, "unsupported"
+    if semver(version) is None:
         return False, "unsupported"
     affected = False
-    seen_introduced = False
     for ev in events:
-        if not isinstance(ev, dict):
-            return False, "unsupported"
         if "introduced" in ev:
-            seen_introduced = True
-            intro = ev.get("introduced")
-            if intro in (None, "0"):
+            intro = ev["introduced"]
+            if intro == "0":
                 affected = True
                 continue
-            c = version_cmp(version, intro, ecosystem)
-            if c is None:
+            comparison = version_cmp(version, intro)
+            if comparison is None:
                 return False, "unsupported"
-            if c >= 0:
+            if comparison >= 0:
                 affected = True
-            continue
-        if "fixed" in ev:
-            fixed = ev.get("fixed")
-            if not seen_introduced:
-                # Ereignisliste ohne introduced: untere Grenze ist offen (OSV: "0").
-                affected = True
-                seen_introduced = True
-            if not fixed:
-                continue
-            c = version_cmp(version, fixed, ecosystem)
-            if c is None:
+        elif "fixed" in ev:
+            comparison = version_cmp(version, ev["fixed"])
+            if comparison is None:
                 return False, "unsupported"
-            if c >= 0:
+            if comparison >= 0:
                 affected = False
-            continue
-        if "last_affected" in ev:
-            last = ev.get("last_affected")
-            if not seen_introduced:
-                affected = True
-                seen_introduced = True
-            if not last:
-                continue
-            c = version_cmp(version, last, ecosystem)
-            if c is None:
+        elif "last_affected" in ev:
+            comparison = version_cmp(version, ev["last_affected"])
+            if comparison is None:
                 return False, "unsupported"
-            if c > 0:
+            if comparison > 0:
                 affected = False
-            continue
-        return False, "unsupported"
+        elif "limit" in ev:
+            return False, "unsupported"
+        else:
+            return False, "unsupported"
     return (True, "range") if affected else (False, "range")
 
 
 def range_match(version, ranges, ecosystem):
-    if version is None or not ranges:
+    if version is None or not isinstance(ranges, list) or not ranges:
         return False, "unknown"
     if ecosystem not in ECOS:
         return False, "unsupported"
-    if all(
-        isinstance(x, dict) and any(k in x for k in ("introduced", "fixed", "last_affected"))
-        for x in ranges
-    ):
-        return event_range_match(version, ranges, ecosystem)
     unsupported = False
-    for r in ranges:
-        if not isinstance(r, dict) or not isinstance(r.get("events"), list):
+    for range_object in ranges:
+        if not isinstance(range_object, dict) or validate_range(range_object):
             unsupported = True
             continue
-        matched, mode = event_range_match(version, r["events"], ecosystem)
+        range_type = range_object["type"]
+        # ECOSYSTEM ordering is ecosystem-defined. No comparator is currently
+        # ratified for cargo/npm/python/go, so never substitute SemVer or PEP 440.
+        if range_type in {"ECOSYSTEM", "GIT"}:
+            unsupported = True
+            continue
+        matched, mode = event_range_match(version, range_object["events"])
         if matched:
             return True, mode
         if mode == "unsupported":
