@@ -453,6 +453,7 @@ def test_osv_event_schema_rejects_malformed_events():
         {"introduced": None},
         {"introduced": 1},
         {"fixed": []},
+        {"fixed": "0"},
         {"last_affected": {}},
     ]
     for events in invalid_events:
@@ -495,3 +496,17 @@ def test_osv_git_range_is_not_misinterpreted_as_semver():
     import dependency_guard as dg
 
     assert dg.range_match("1.0.0", [{"type": "GIT", "events": [{"introduced": "0"}]}], "npm") == (False, "unsupported")
+
+
+def test_osv_introduced_zero_and_limit_are_valid_schema_events_but_limit_is_unsupported():
+    import sys
+    sys.path.insert(0, str(ROOT / "tools"))
+    import dependency_guard as dg
+    import osv_snapshot
+
+    payload = _valid_osv_payload([{"introduced": "0"}, {"limit": "abc123"}], "GIT")
+    assert dg.validate_advisory_payload(payload) == []
+    assert osv_snapshot.validate(payload) == []
+    assert dg.range_match(
+        "1.0.0", [{"type": "GIT", "events": [{"introduced": "0"}, {"limit": "abc123"}]}], "npm"
+    ) == (False, "unsupported")
