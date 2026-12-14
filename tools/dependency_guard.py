@@ -304,7 +304,8 @@ def event_range_match(version, events):
             comparison = version_cmp(version, intro)
             if comparison is None:
                 return False, "unsupported"
-            affected = comparison >= 0
+            if comparison >= 0:
+                affected = True
         elif "fixed" in ev:
             comparison = version_cmp(version, ev["fixed"])
             if comparison is None:
