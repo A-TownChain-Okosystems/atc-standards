@@ -97,7 +97,9 @@ def test_advisory_range_structure_is_strict():
             }
         ],
     }
-    assert any("events must be a non-empty list" in x for x in dg.validate_advisory_payload(payload))
+    assert any(
+        "events must be a non-empty list" in x for x in dg.validate_advisory_payload(payload)
+    )
 
 
 def test_osv_snapshot_validation_rejects_invalid_range_type_and_event():
@@ -213,9 +215,13 @@ def test_osv_python_range():
     sys.path.insert(0, str(ROOT / "tools"))
     import dependency_guard as dg
 
-    semver_range = [{"type": "SEMVER", "events": [{"introduced": "1.0.0-alpha"}, {"fixed": "2.0.0"}]}]
+    semver_range = [
+        {"type": "SEMVER", "events": [{"introduced": "1.0.0-alpha"}, {"fixed": "2.0.0"}]}
+    ]
     assert dg.range_match("1.0.0", semver_range, "python") == (True, "range")
-    ecosystem_range = [{"type": "ECOSYSTEM", "events": [{"introduced": "1.0.0"}, {"fixed": "2.0.0"}]}]
+    ecosystem_range = [
+        {"type": "ECOSYSTEM", "events": [{"introduced": "1.0.0"}, {"fixed": "2.0.0"}]}
+    ]
     assert dg.range_match("1.9.9", ecosystem_range, "python") == (False, "unsupported")
 
 
@@ -426,12 +432,17 @@ def test_osv_multiple_intervals_in_single_event_list():
     sys.path.insert(0, str(ROOT / "tools"))
     import dependency_guard as dg
 
-    ranges = [{"type": "SEMVER", "events": [
-        {"introduced": "1.0.0"},
-        {"fixed": "2.0.0"},
-        {"introduced": "3.0.0"},
-        {"fixed": "4.0.0"},
-    ]}]
+    ranges = [
+        {
+            "type": "SEMVER",
+            "events": [
+                {"introduced": "1.0.0"},
+                {"fixed": "2.0.0"},
+                {"introduced": "3.0.0"},
+                {"fixed": "4.0.0"},
+            ],
+        }
+    ]
     assert dg.range_match("1.5.0", ranges, "npm") == (True, "range")
     assert dg.range_match("2.0.0", ranges, "npm") == (False, "range")
     assert dg.range_match("2.5.0", ranges, "npm") == (False, "range")
@@ -533,18 +544,28 @@ def test_osv_introduced_zero_and_limit_are_valid_schema_events_but_limit_is_unsu
     import dependency_guard as dg
     import osv_snapshot
 
-    payload = _valid_osv_payload([{"introduced": "0"}, {"limit": "abc123"}], "GIT", "https://github.com/example/project")
+    payload = _valid_osv_payload(
+        [{"introduced": "0"}, {"limit": "abc123"}], "GIT", "https://github.com/example/project"
+    )
     assert dg.validate_advisory_payload(payload) == []
     assert osv_snapshot.validate(payload) == []
     assert dg.range_match(
-        "1.0.0", [{"type": "GIT", "repo": "https://github.com/example/project",
-                   "events": [{"introduced": "0"}, {"limit": "abc123"}]}], "npm"
+        "1.0.0",
+        [
+            {
+                "type": "GIT",
+                "repo": "https://github.com/example/project",
+                "events": [{"introduced": "0"}, {"limit": "abc123"}],
+            }
+        ],
+        "npm",
     ) == (False, "unsupported")
 
 
 
 def test_osv_semver_precedence_and_build_metadata():
     import sys
+
     sys.path.insert(0, str(ROOT / "tools"))
     import dependency_guard as dg
 
@@ -556,6 +577,7 @@ def test_osv_semver_precedence_and_build_metadata():
 
 def test_ecosystem_ranges_fail_closed_for_all_current_ecosystems():
     import sys
+
     sys.path.insert(0, str(ROOT / "tools"))
     import dependency_guard as dg
 
@@ -566,6 +588,7 @@ def test_ecosystem_ranges_fail_closed_for_all_current_ecosystems():
 
 def test_event_sequence_requires_introduced_and_consistent_closures():
     import sys
+
     sys.path.insert(0, str(ROOT / "tools"))
     import dependency_guard as dg
     import osv_snapshot
@@ -584,6 +607,7 @@ def test_event_sequence_requires_introduced_and_consistent_closures():
 
 def test_git_range_requires_repo_and_normalizer_preserves_it():
     import sys
+
     sys.path.insert(0, str(ROOT / "tools"))
     import dependency_guard as dg
     import osv_snapshot
@@ -597,19 +621,24 @@ def test_git_range_requires_repo_and_normalizer_preserves_it():
     assert dg.validate_advisory_payload(payload) == []
     assert osv_snapshot.validate(payload) == []
 
-    raw = [{
-        "id": "GHSA-git-test",
-        "affected": [{
-            "package": {"ecosystem": "npm", "name": "fixture"},
-            "ranges": [{"type": "GIT", "repo": repo, "events": events}],
-        }],
-    }]
+    raw = [
+        {
+            "id": "GHSA-git-test",
+            "affected": [
+                {
+                    "package": {"ecosystem": "npm", "name": "fixture"},
+                    "ranges": [{"type": "GIT", "repo": repo, "events": events}],
+                }
+            ],
+        }
+    ]
     normalized = osv_snapshot.normalize(raw)
     assert normalized[0]["affected"][0]["ranges"][0]["repo"] == repo
 
 
 def test_snapshot_and_guard_range_validation_are_differentially_equal():
     import sys
+
     sys.path.insert(0, str(ROOT / "tools"))
     import dependency_guard as dg
     import osv_snapshot
@@ -617,8 +646,9 @@ def test_snapshot_and_guard_range_validation_are_differentially_equal():
     cases = [
         _valid_osv_payload([{"introduced": "0"}, {"fixed": "2.0.0"}]),
         _valid_osv_payload([{"fixed": "2.0.0"}]),
-        _valid_osv_payload([{"introduced": "1.0.0"}, {"fixed": "2.0.0"},
-                            {"last_affected": "3.0.0"}]),
+        _valid_osv_payload(
+            [{"introduced": "1.0.0"}, {"fixed": "2.0.0"}, {"last_affected": "3.0.0"}]
+        ),
         _valid_osv_payload([{"introduced": "0"}], "GIT"),
         _valid_osv_payload([{"introduced": "0"}], "GIT", "https://github.com/example/project"),
         _valid_osv_payload([{"introduced": "0"}], "ECOSYSTEM"),
