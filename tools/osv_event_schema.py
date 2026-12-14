@@ -30,7 +30,7 @@ def validate_events(events):
     for index, event in enumerate(events):
         error = validate_event(event)
         if error:
-            errors.append(f"events[{index}] {error}")
+            errors.append(f"events[{index}] invalid event: {error}")
     return errors
 
 
