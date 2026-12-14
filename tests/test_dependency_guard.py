@@ -437,6 +437,7 @@ def test_osv_multiple_intervals_in_single_event_list():
 
 def test_osv_last_affected_is_inclusive():
     import sys
+
     sys.path.insert(0, str(ROOT / "tools"))
     import dependency_guard as dg
 
@@ -447,6 +448,7 @@ def test_osv_last_affected_is_inclusive():
 
 def test_osv_event_schema_rejects_malformed_events():
     import sys
+
     sys.path.insert(0, str(ROOT / "tools"))
     import dependency_guard as dg
     import osv_snapshot
@@ -470,6 +472,7 @@ def test_osv_event_schema_rejects_malformed_events():
 
 def test_osv_event_normalizer_does_not_discard_invalid_fields():
     import sys
+
     sys.path.insert(0, str(ROOT / "tools"))
     import osv_snapshot
 
@@ -494,6 +497,7 @@ def test_osv_event_normalizer_does_not_discard_invalid_fields():
 
 def test_osv_unknown_range_type_fails_closed():
     import sys
+
     sys.path.insert(0, str(ROOT / "tools"))
     import dependency_guard as dg
     import osv_snapshot
@@ -508,6 +512,7 @@ def test_osv_unknown_range_type_fails_closed():
 
 def test_osv_git_range_is_not_misinterpreted_as_semver():
     import sys
+
     sys.path.insert(0, str(ROOT / "tools"))
     import dependency_guard as dg
 
@@ -518,6 +523,7 @@ def test_osv_git_range_is_not_misinterpreted_as_semver():
 
 def test_osv_introduced_zero_and_limit_are_valid_schema_events_but_limit_is_unsupported():
     import sys
+
     sys.path.insert(0, str(ROOT / "tools"))
     import dependency_guard as dg
     import osv_snapshot
