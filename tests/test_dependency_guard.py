@@ -97,7 +97,7 @@ def test_advisory_range_structure_is_strict():
             }
         ],
     }
-    assert any("invalid type/events" in x for x in dg.validate_advisory_payload(payload))
+    assert any("events must be a non-empty list" in x for x in dg.validate_advisory_payload(payload))
 
 
 def test_osv_snapshot_validation_rejects_invalid_range_type_and_event():
@@ -125,7 +125,7 @@ def test_osv_snapshot_validation_rejects_invalid_range_type_and_event():
         ],
     }
     errors = osv_snapshot.validate(base)
-    assert any("invalid type/events" in x for x in errors)
+    assert any("invalid range type" in x for x in errors)
     base["advisories"][0]["affected"][0]["ranges"][0] = {"type": "SEMVER", "events": [{}]}
     errors = osv_snapshot.validate(base)
     assert any("invalid event" in x for x in errors)
