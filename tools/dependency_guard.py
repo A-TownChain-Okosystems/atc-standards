@@ -6,6 +6,8 @@ import os
 import re
 from pathlib import Path
 
+from osv_event_schema import valid_range_type, validate_events
+
 ROOT = Path(__file__).resolve().parents[1]
 FILES = {
     "Cargo.lock": "cargo",
@@ -220,20 +222,14 @@ def validate_advisory_payload(payload):
             for k, r in enumerate(x.get("ranges") or []):
                 if (
                     not isinstance(r, dict)
-                    or not isinstance(r.get("type"), str)
-                    or not r.get("type")
+                    or not valid_range_type(r.get("type"))
                     or not isinstance(r.get("events"), list)
                     or not r.get("events")
                 ):
                     errors.append(f"advisory[{i}].affected[{j}].ranges[{k}] invalid type/events")
                     continue
-                for m, ev in enumerate(r["events"]):
-                    if not isinstance(ev, dict) or not any(
-                        t in ev for t in ("introduced", "fixed", "last_affected")
-                    ):
-                        errors.append(
-                            f"advisory[{i}].affected[{j}].ranges[{k}].events[{m}] invalid event"
-                        )
+                for event_error in validate_events(r["events"]):
+                    errors.append(f"advisory[{i}].affected[{j}].ranges[{k}] {event_error}")
     return errors
 
 
@@ -289,8 +285,8 @@ def event_range_match(version, events, ecosystem):
     Ereignis isoliert und meldete deshalb Versionen als betroffen, die eine
     Fix-Grenze bereits ueberschritten hatten.
     """
-    if not events:
-        return False, "unknown"
+    if validate_events(events):
+        return False, "unsupported"
     if (pep440(version) if ecosystem == "python" else semver(version)) is None:
         return False, "unsupported"
     affected = False
@@ -353,7 +349,12 @@ def range_match(version, ranges, ecosystem):
         return event_range_match(version, ranges, ecosystem)
     unsupported = False
     for r in ranges:
-        if not isinstance(r, dict) or not isinstance(r.get("events"), list):
+        if (
+            not isinstance(r, dict)
+            or not valid_range_type(r.get("type"))
+            or r.get("type") == "GIT"
+            or not isinstance(r.get("events"), list)
+        ):
             unsupported = True
             continue
         matched, mode = event_range_match(version, r["events"], ecosystem)
