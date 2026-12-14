@@ -1,6 +1,6 @@
 """Strict validation primitives for OSV range event payloads."""
 
-EVENT_KEYS = frozenset({"introduced", "fixed", "last_affected"})
+EVENT_KEYS = frozenset({"introduced", "fixed", "last_affected", "limit"})
 RANGE_TYPES = frozenset({"SEMVER", "ECOSYSTEM", "GIT"})
 
 
@@ -17,6 +17,8 @@ def validate_event(event):
         return "event boundary must be a non-empty string"
     if key == "introduced" and value == "0":
         return None
+    if key != "introduced" and value == "0":
+        return "only introduced may use the OSV zero sentinel"
     return None
 
 
