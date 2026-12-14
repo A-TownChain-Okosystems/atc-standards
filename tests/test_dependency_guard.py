@@ -399,27 +399,34 @@ def _valid_osv_payload(events, range_type="SEMVER"):
     return {
         "schema": "ATC-DEP-ADVISORY-1",
         "source": {"format": "OSV", "input_sha256": "0" * 64},
-        "advisories": [{
-            "id": "GHSA-p0-test",
-            "severity": "high",
-            "affected": [{
-                "ecosystem": "npm",
-                "package": "fixture",
-                "versions": [],
-                "ranges": [{"type": range_type, "events": events}],
-            }],
-        }],
+        "advisories": [
+            {
+                "id": "GHSA-p0-test",
+                "severity": "high",
+                "affected": [
+                    {
+                        "ecosystem": "npm",
+                        "package": "fixture",
+                        "versions": [],
+                        "ranges": [{"type": range_type, "events": events}],
+                    }
+                ],
+            }
+        ],
     }
 
 
 def test_osv_multiple_intervals_in_single_event_list():
     import sys
+
     sys.path.insert(0, str(ROOT / "tools"))
     import dependency_guard as dg
 
     events = [
-        {"introduced": "1.0.0"}, {"fixed": "2.0.0"},
-        {"introduced": "3.0.0"}, {"fixed": "4.0.0"},
+        {"introduced": "1.0.0"},
+        {"fixed": "2.0.0"},
+        {"introduced": "3.0.0"},
+        {"fixed": "4.0.0"},
     ]
     assert dg.range_match("1.5.0", events, "npm") == (True, "range")
     assert dg.range_match("2.0.0", events, "npm") == (False, "range")
@@ -466,14 +473,21 @@ def test_osv_event_normalizer_does_not_discard_invalid_fields():
     sys.path.insert(0, str(ROOT / "tools"))
     import osv_snapshot
 
-    raw = [{
-        "id": "GHSA-p0-test",
-        "affected": [{
-            "package": {"ecosystem": "npm", "name": "fixture"},
-            "ranges": [{"type": "SEMVER", "events": [{"introduced": "1.0.0", "unexpected": "x"}]}],
-        }],
-    }]
+    raw = [
+        {
+            "id": "GHSA-p0-test",
+            "affected": [
+                {
+                    "package": {"ecosystem": "npm", "name": "fixture"},
+                    "ranges": [
+                        {"type": "SEMVER", "events": [{"introduced": "1.0.0", "unexpected": "x"}]}
+                    ],
+                }
+            ],
+        }
+    ]
     import pytest
+
     with pytest.raises(ValueError, match="exactly one recognized key"):
         osv_snapshot.normalize(raw)
 
@@ -487,7 +501,9 @@ def test_osv_unknown_range_type_fails_closed():
     payload = _valid_osv_payload([{"introduced": "0"}], range_type="SEMVER_V2")
     assert dg.validate_advisory_payload(payload)
     assert osv_snapshot.validate(payload)
-    assert dg.range_match("1.0.0", [{"type": "SEMVER_V2", "events": [{"introduced": "0"}]}], "npm") == (False, "unsupported")
+    assert dg.range_match(
+        "1.0.0", [{"type": "SEMVER_V2", "events": [{"introduced": "0"}]}], "npm"
+    ) == (False, "unsupported")
 
 
 def test_osv_git_range_is_not_misinterpreted_as_semver():
@@ -495,7 +511,9 @@ def test_osv_git_range_is_not_misinterpreted_as_semver():
     sys.path.insert(0, str(ROOT / "tools"))
     import dependency_guard as dg
 
-    assert dg.range_match("1.0.0", [{"type": "GIT", "events": [{"introduced": "0"}]}], "npm") == (False, "unsupported")
+    assert dg.range_match(
+        "1.0.0", [{"type": "GIT", "events": [{"introduced": "0"}]}], "npm"
+    ) == (False, "unsupported")
 
 
 def test_osv_introduced_zero_and_limit_are_valid_schema_events_but_limit_is_unsupported():
