@@ -516,9 +516,10 @@ def test_osv_git_range_is_not_misinterpreted_as_semver():
     sys.path.insert(0, str(ROOT / "tools"))
     import dependency_guard as dg
 
-    assert dg.range_match(
-        "1.0.0", [{"type": "GIT", "events": [{"introduced": "0"}]}], "npm"
-    ) == (False, "unsupported")
+    assert dg.range_match("1.0.0", [{"type": "GIT", "events": [{"introduced": "0"}]}], "npm") == (
+        False,
+        "unsupported",
+    )
 
 
 def test_osv_introduced_zero_and_limit_are_valid_schema_events_but_limit_is_unsupported():
