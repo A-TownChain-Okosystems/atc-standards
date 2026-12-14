@@ -5,6 +5,8 @@ import json
 import re
 from pathlib import Path
 
+from osv_event_schema import validate_events, valid_range_type
+
 SCHEMA = "ATC-DEP-ADVISORY-1"
 SEVERITIES = {"critical", "high", "medium", "low", "unknown"}
 ECO_MAP = {
@@ -39,21 +41,21 @@ def normalize(raw):
             if not eco or not pkg:
                 continue
             ranges = []
-            for r in a.get("ranges") or []:
-                if not isinstance(r, dict):
-                    continue
-                events = []
-                for ev in r.get("events") or []:
-                    if isinstance(ev, dict):
-                        events.append(
-                            {
-                                "introduced": ev.get("introduced"),
-                                "fixed": ev.get("fixed"),
-                                "last_affected": ev.get("last_affected"),
-                            }
-                        )
-                if events:
-                    ranges.append({"type": r.get("type"), "events": events})
+            for range_index, r in enumerate(a.get("ranges") or []):
+                if not isinstance(r, dict) or not valid_range_type(r.get("type")):
+                    raise ValueError(
+                        f"affected[{len(affected)}].ranges[{range_index}] has invalid range type"
+                    )
+                raw_events = r.get("events")
+                event_errors = validate_events(raw_events)
+                if event_errors:
+                    raise ValueError(
+                        f"affected[{len(affected)}].ranges[{range_index}] invalid events: "
+                        + "; ".join(event_errors)
+                    )
+                # Validate before projection: never silently discard unknown/conflicting fields.
+                events = [{key: event[key] for key in event} for event in raw_events]
+                ranges.append({"type": r["type"], "events": events})
             affected.append(
                 {
                     "ecosystem": eco,
@@ -120,21 +122,14 @@ def validate(payload):
             for k, r in enumerate(x.get("ranges") or []):
                 if (
                     not isinstance(r, dict)
-                    or not isinstance(r.get("type"), str)
-                    or not r.get("type")
+                    or not valid_range_type(r.get("type"))
                     or not isinstance(r.get("events"), list)
                     or not r.get("events")
                 ):
                     errors.append(f"advisory[{i}].affected[{j}].ranges[{k}] invalid type/events")
                     continue
-                for e, ev in enumerate(r["events"]):
-                    if not isinstance(ev, dict) or not any(
-                        ev.get(name) is not None
-                        for name in ("introduced", "fixed", "last_affected")
-                    ):
-                        errors.append(
-                            f"advisory[{i}].affected[{j}].ranges[{k}].events[{e}] invalid event"
-                        )
+                for event_error in validate_events(r["events"]):
+                    errors.append(f"advisory[{i}].affected[{j}].ranges[{k}] {event_error}")
     return errors
 
 
