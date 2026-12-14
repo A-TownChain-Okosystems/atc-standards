@@ -186,10 +186,10 @@ def test_osv_semver_range_is_conservative():
     sys.path.insert(0, str(ROOT / "tools"))
     import dependency_guard as dg
 
-    events = [{"introduced": "0"}, {"fixed": "1.2.0"}]
-    assert dg.range_match("1.1.9", events, "cargo") == (True, "range")
-    assert dg.range_match("1.2.0", events, "cargo") == (False, "range")
-    assert dg.range_match("not-semver", events, "cargo")[1] == "unsupported"
+    ranges = [{"type": "SEMVER", "events": [{"introduced": "0"}, {"fixed": "1.2.0"}]}]
+    assert dg.range_match("1.1.9", ranges, "cargo") == (True, "range")
+    assert dg.range_match("1.2.0", ranges, "cargo") == (False, "range")
+    assert dg.range_match("not-semver", ranges, "cargo")[1] == "unsupported"
 
 
 def test_osv_multiple_ranges_are_not_flattened():
@@ -213,9 +213,10 @@ def test_osv_python_range():
     sys.path.insert(0, str(ROOT / "tools"))
     import dependency_guard as dg
 
-    events = [{"introduced": "1.0.0"}, {"fixed": "2.0.0"}]
-    assert dg.range_match("1.9.9", events, "python") == (True, "range")
-    assert dg.range_match("2.0.0", events, "python") == (False, "range")
+    semver_range = [{"type": "SEMVER", "events": [{"introduced": "1.0.0-alpha"}, {"fixed": "2.0.0"}]}]
+    assert dg.range_match("1.0.0", semver_range, "python") == (True, "range")
+    ecosystem_range = [{"type": "ECOSYSTEM", "events": [{"introduced": "1.0.0"}, {"fixed": "2.0.0"}]}]
+    assert dg.range_match("1.9.9", ecosystem_range, "python") == (False, "unsupported")
 
 
 def test_osv_advisory_exact_match():
@@ -393,3 +394,236 @@ def test_base_graph_classification_rejects_malformed_blocked_result():
     assert (
         dg.classify_base_graph_result({"status": "BLOCKED", "errors": []}) == "UNEXPECTED_FAILURE"
     )
+
+
+def _valid_osv_payload(events, range_type="SEMVER", repo=None):
+    range_object = {"type": range_type, "events": events}
+    if repo is not None:
+        range_object["repo"] = repo
+    return {
+        "schema": "ATC-DEP-ADVISORY-1",
+        "source": {"format": "OSV", "input_sha256": "0" * 64},
+        "advisories": [
+            {
+                "id": "GHSA-p0-test",
+                "severity": "high",
+                "affected": [
+                    {
+                        "ecosystem": "npm",
+                        "package": "fixture",
+                        "versions": [],
+                        "ranges": [range_object],
+                    }
+                ],
+            }
+        ],
+    }
+
+
+def test_osv_multiple_intervals_in_single_event_list():
+    import sys
+
+    sys.path.insert(0, str(ROOT / "tools"))
+    import dependency_guard as dg
+
+    ranges = [{"type": "SEMVER", "events": [
+        {"introduced": "1.0.0"},
+        {"fixed": "2.0.0"},
+        {"introduced": "3.0.0"},
+        {"fixed": "4.0.0"},
+    ]}]
+    assert dg.range_match("1.5.0", ranges, "npm") == (True, "range")
+    assert dg.range_match("2.0.0", ranges, "npm") == (False, "range")
+    assert dg.range_match("2.5.0", ranges, "npm") == (False, "range")
+    assert dg.range_match("3.5.0", ranges, "npm") == (True, "range")
+    assert dg.range_match("4.0.0", ranges, "npm") == (False, "range")
+
+
+def test_osv_last_affected_is_inclusive():
+    import sys
+
+    sys.path.insert(0, str(ROOT / "tools"))
+    import dependency_guard as dg
+
+    ranges = [{"type": "SEMVER", "events": [{"introduced": "1.0.0"}, {"last_affected": "1.4.0"}]}]
+    assert dg.range_match("1.4.0", ranges, "npm") == (True, "range")
+    assert dg.range_match("1.4.1", ranges, "npm") == (False, "range")
+
+
+def test_osv_event_schema_rejects_malformed_events():
+    import sys
+
+    sys.path.insert(0, str(ROOT / "tools"))
+    import dependency_guard as dg
+    import osv_snapshot
+
+    invalid_events = [
+        {},
+        {"unknown": "1.0.0"},
+        {"introduced": "1.0.0", "fixed": "2.0.0"},
+        {"introduced": "1.0.0", "extra": "metadata"},
+        {"introduced": ""},
+        {"introduced": None},
+        {"introduced": 1},
+        {"fixed": []},
+        {"fixed": "0"},
+        {"last_affected": {}},
+    ]
+    for events in invalid_events:
+        assert dg.validate_advisory_payload(_valid_osv_payload(events))
+        assert osv_snapshot.validate(_valid_osv_payload(events))
+
+
+def test_osv_event_normalizer_does_not_discard_invalid_fields():
+    import sys
+
+    sys.path.insert(0, str(ROOT / "tools"))
+    import osv_snapshot
+
+    raw = [
+        {
+            "id": "GHSA-p0-test",
+            "affected": [
+                {
+                    "package": {"ecosystem": "npm", "name": "fixture"},
+                    "ranges": [
+                        {"type": "SEMVER", "events": [{"introduced": "1.0.0", "unexpected": "x"}]}
+                    ],
+                }
+            ],
+        }
+    ]
+    import pytest
+
+    with pytest.raises(ValueError, match="exactly one recognized key"):
+        osv_snapshot.normalize(raw)
+
+
+def test_osv_unknown_range_type_fails_closed():
+    import sys
+
+    sys.path.insert(0, str(ROOT / "tools"))
+    import dependency_guard as dg
+    import osv_snapshot
+
+    payload = _valid_osv_payload([{"introduced": "0"}], range_type="SEMVER_V2")
+    assert dg.validate_advisory_payload(payload)
+    assert osv_snapshot.validate(payload)
+    assert dg.range_match(
+        "1.0.0", [{"type": "SEMVER_V2", "events": [{"introduced": "0"}]}], "npm"
+    ) == (False, "unsupported")
+
+
+def test_osv_git_range_is_not_misinterpreted_as_semver():
+    import sys
+
+    sys.path.insert(0, str(ROOT / "tools"))
+    import dependency_guard as dg
+
+    assert dg.range_match("1.0.0", [{"type": "GIT", "events": [{"introduced": "0"}]}], "npm") == (
+        False,
+        "unsupported",
+    )
+
+
+def test_osv_introduced_zero_and_limit_are_valid_schema_events_but_limit_is_unsupported():
+    import sys
+
+    sys.path.insert(0, str(ROOT / "tools"))
+    import dependency_guard as dg
+    import osv_snapshot
+
+    payload = _valid_osv_payload([{"introduced": "0"}, {"limit": "abc123"}], "GIT", "https://github.com/example/project")
+    assert dg.validate_advisory_payload(payload) == []
+    assert osv_snapshot.validate(payload) == []
+    assert dg.range_match(
+        "1.0.0", [{"type": "GIT", "repo": "https://github.com/example/project",
+                   "events": [{"introduced": "0"}, {"limit": "abc123"}]}], "npm"
+    ) == (False, "unsupported")
+
+
+
+def test_osv_semver_precedence_and_build_metadata():
+    import sys
+    sys.path.insert(0, str(ROOT / "tools"))
+    import dependency_guard as dg
+
+    assert dg.version_cmp("1.0.0-alpha.2", "1.0.0-alpha.10") == -1
+    assert dg.version_cmp("1.0.0-rc.1", "1.0.0") == -1
+    assert dg.version_cmp("1.0.0+build.1", "1.0.0+build.2") == 0
+    assert dg.version_cmp("01.0.0", "1.0.0") is None
+
+
+def test_ecosystem_ranges_fail_closed_for_all_current_ecosystems():
+    import sys
+    sys.path.insert(0, str(ROOT / "tools"))
+    import dependency_guard as dg
+
+    ranges = [{"type": "ECOSYSTEM", "events": [{"introduced": "0"}, {"fixed": "2.0.0"}]}]
+    for ecosystem in ("cargo", "npm", "python", "go"):
+        assert dg.range_match("1.0.0", ranges, ecosystem) == (False, "unsupported")
+
+
+def test_event_sequence_requires_introduced_and_consistent_closures():
+    import sys
+    sys.path.insert(0, str(ROOT / "tools"))
+    import dependency_guard as dg
+    import osv_snapshot
+
+    invalid = [
+        [{"fixed": "2.0.0"}],
+        [{"introduced": "1.0.0"}, {"fixed": "2.0.0"}, {"last_affected": "3.0.0"}],
+        [{"introduced": "1.0.0"}, {"introduced": "2.0.0"}],
+        [{"introduced": "1.0.0"}, {"fixed": "2.0.0"}, {"fixed": "3.0.0"}],
+    ]
+    for events in invalid:
+        payload = _valid_osv_payload(events)
+        assert dg.validate_advisory_payload(payload)
+        assert osv_snapshot.validate(payload)
+
+
+def test_git_range_requires_repo_and_normalizer_preserves_it():
+    import sys
+    sys.path.insert(0, str(ROOT / "tools"))
+    import dependency_guard as dg
+    import osv_snapshot
+
+    events = [{"introduced": "0"}, {"fixed": "abc123"}]
+    assert dg.validate_advisory_payload(_valid_osv_payload(events, "GIT"))
+    assert osv_snapshot.validate(_valid_osv_payload(events, "GIT"))
+
+    repo = "https://github.com/example/project"
+    payload = _valid_osv_payload(events, "GIT", repo)
+    assert dg.validate_advisory_payload(payload) == []
+    assert osv_snapshot.validate(payload) == []
+
+    raw = [{
+        "id": "GHSA-git-test",
+        "affected": [{
+            "package": {"ecosystem": "npm", "name": "fixture"},
+            "ranges": [{"type": "GIT", "repo": repo, "events": events}],
+        }],
+    }]
+    normalized = osv_snapshot.normalize(raw)
+    assert normalized[0]["affected"][0]["ranges"][0]["repo"] == repo
+
+
+def test_snapshot_and_guard_range_validation_are_differentially_equal():
+    import sys
+    sys.path.insert(0, str(ROOT / "tools"))
+    import dependency_guard as dg
+    import osv_snapshot
+
+    cases = [
+        _valid_osv_payload([{"introduced": "0"}, {"fixed": "2.0.0"}]),
+        _valid_osv_payload([{"fixed": "2.0.0"}]),
+        _valid_osv_payload([{"introduced": "1.0.0"}, {"fixed": "2.0.0"},
+                            {"last_affected": "3.0.0"}]),
+        _valid_osv_payload([{"introduced": "0"}], "GIT"),
+        _valid_osv_payload([{"introduced": "0"}], "GIT", "https://github.com/example/project"),
+        _valid_osv_payload([{"introduced": "0"}], "ECOSYSTEM"),
+    ]
+    for payload in cases:
+        guard_errors = dg.validate_advisory_payload(payload)
+        snapshot_errors = osv_snapshot.validate(payload)
+        assert bool(guard_errors) == bool(snapshot_errors)
