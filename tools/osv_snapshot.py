@@ -5,7 +5,7 @@ import json
 import re
 from pathlib import Path
 
-from osv_event_schema import validate_events, valid_range_type
+from osv_event_schema import valid_range_type, validate_events
 
 SCHEMA = "ATC-DEP-ADVISORY-1"
 SEVERITIES = {"critical", "high", "medium", "low", "unknown"}
