@@ -43,7 +43,9 @@ def normalize(raw):
             ranges = []
             for range_index, r in enumerate(a.get("ranges") or []):
                 if not isinstance(r, dict) or not valid_range_type(r.get("type")):
-                    raise ValueError(f"affected[{len(affected)}].ranges[{range_index}] has invalid range type")
+                    raise ValueError(
+                        f"affected[{len(affected)}].ranges[{range_index}] has invalid range type"
+                    )
                 raw_events = r.get("events")
                 event_errors = validate_events(raw_events)
                 if event_errors:
