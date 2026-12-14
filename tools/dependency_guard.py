@@ -6,7 +6,7 @@ import os
 import re
 from pathlib import Path
 
-from osv_event_schema import validate_events, valid_range_type
+from osv_event_schema import valid_range_type, validate_events
 
 ROOT = Path(__file__).resolve().parents[1]
 FILES = {
