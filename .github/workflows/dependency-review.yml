@@ -21,8 +21,10 @@ jobs:
           check-latest: false
       - name: Install validator runtime dependencies
         run: python3 -m pip install -r requirements.txt
+      - name: Install pinned test dependencies
+        run: python3 -m pip install -r requirements-dev.txt
       - name: Run dependency security unit tests
-        run: python3 -m unittest discover -s tests -p "test_dependency_guard.py" -v
+        run: python3 -m pytest -q --no-header tests/test_dependency_guard.py
       - name: Build current dependency graph
         run: python3 tools/dependency_guard.py graph --out artifacts/dependency
       - name: Fetch authoritative OSV snapshot
