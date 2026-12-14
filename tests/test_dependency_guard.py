@@ -562,7 +562,6 @@ def test_osv_introduced_zero_and_limit_are_valid_schema_events_but_limit_is_unsu
     ) == (False, "unsupported")
 
 
-
 def test_osv_semver_precedence_and_build_metadata():
     import sys
 
