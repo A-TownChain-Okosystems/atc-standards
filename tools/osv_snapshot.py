@@ -5,6 +5,8 @@ import json
 import re
 from pathlib import Path
 
+from osv_event_schema import validate_range
+
 SCHEMA = "ATC-DEP-ADVISORY-1"
 SEVERITIES = {"critical", "high", "medium", "low", "unknown"}
 ECO_MAP = {
@@ -39,21 +41,21 @@ def normalize(raw):
             if not eco or not pkg:
                 continue
             ranges = []
-            for r in a.get("ranges") or []:
-                if not isinstance(r, dict):
-                    continue
-                events = []
-                for ev in r.get("events") or []:
-                    if isinstance(ev, dict):
-                        events.append(
-                            {
-                                "introduced": ev.get("introduced"),
-                                "fixed": ev.get("fixed"),
-                                "last_affected": ev.get("last_affected"),
-                            }
-                        )
-                if events:
-                    ranges.append({"type": r.get("type"), "events": events})
+            for range_index, r in enumerate(a.get("ranges") or []):
+                range_errors = validate_range(r)
+                if range_errors:
+                    raise ValueError(
+                        f"affected[{len(affected)}].ranges[{range_index}] invalid range: "
+                        + "; ".join(range_errors)
+                    )
+                # Preserve the repository identity required for GIT ranges.
+                normalized_range = {
+                    "type": r["type"],
+                    "events": [{key: event[key] for key in event} for event in r["events"]],
+                }
+                if r["type"] == "GIT":
+                    normalized_range["repo"] = r["repo"]
+                ranges.append(normalized_range)
             affected.append(
                 {
                     "ecosystem": eco,
@@ -118,23 +120,8 @@ def validate(payload):
             if not isinstance(x.get("ranges"), list) or not isinstance(x.get("versions"), list):
                 errors.append(f"advisory[{i}].affected[{j}] invalid range/version lists")
             for k, r in enumerate(x.get("ranges") or []):
-                if (
-                    not isinstance(r, dict)
-                    or not isinstance(r.get("type"), str)
-                    or not r.get("type")
-                    or not isinstance(r.get("events"), list)
-                    or not r.get("events")
-                ):
-                    errors.append(f"advisory[{i}].affected[{j}].ranges[{k}] invalid type/events")
-                    continue
-                for e, ev in enumerate(r["events"]):
-                    if not isinstance(ev, dict) or not any(
-                        ev.get(name) is not None
-                        for name in ("introduced", "fixed", "last_affected")
-                    ):
-                        errors.append(
-                            f"advisory[{i}].affected[{j}].ranges[{k}].events[{e}] invalid event"
-                        )
+                for range_error in validate_range(r):
+                    errors.append(f"advisory[{i}].affected[{j}].ranges[{k}] {range_error}")
     return errors
 
 
