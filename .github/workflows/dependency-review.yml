@@ -24,7 +24,7 @@ jobs:
       - name: Install pinned test dependencies
         run: python3 -m pip install -r requirements-dev.txt
       - name: Run dependency security unit tests
-        run: python3 -m pytest -q --no-header tests/test_dependency_guard.py
+        run: python3 -m pytest -q --no-header tests/test_dependency_guard.py tests/test_osv_git_events.py tests/test_osv_semver_ranges.py tests/test_dependency_security_fail_closed.py
       - name: Build current dependency graph
         run: python3 tools/dependency_guard.py graph --out artifacts/dependency
       - name: Fetch authoritative OSV snapshot
