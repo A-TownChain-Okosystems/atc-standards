@@ -28,9 +28,9 @@ def test_git_002_multiple_limits_share_one_introduced_event():
     assert osv_event_schema.validate_range(git_range(events)) == []
 
 
-def test_git_003_multiple_limits_remain_unevaluated_without_commit_graph():
-    events = [{"introduced": "abc123"}, {"limit": "def456"}, {"limit": "789abc"}]
-    assert osv_event_schema.validate_range(git_range(events)) == []
+def test_git_003_structural_acceptance_does_not_claim_commit_graph_evaluation():
+    events = [{"introduced": "abc123"}, {"limit": "def456"}]
+    assert git_errors(events) == []
     assert dependency_guard.event_range_match("1.0.0", events) == (False, "unsupported")
 
 
