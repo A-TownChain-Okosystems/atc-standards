@@ -14,7 +14,9 @@ def semver_range(events):
 
 
 def test_sem_001_valid_exclusive_fixed_interval():
-    assert osv_event_schema.validate_range(semver_range([{"introduced": "1.0.0"}, {"fixed": "2.0.0"}])) == []
+    assert osv_event_schema.validate_range(
+        semver_range([{"introduced": "1.0.0"}, {"fixed": "2.0.0"}])
+    ) == []
 
 
 def test_sem_002_reversed_boundaries_are_rejected():

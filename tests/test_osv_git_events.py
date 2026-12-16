@@ -16,7 +16,9 @@ def git_range(events):
 
 
 def test_git_001_single_limit_is_structurally_valid():
-    assert osv_event_schema.validate_range(git_range([{"introduced": "abc123"}, {"limit": "def456"}])) == []
+    assert osv_event_schema.validate_range(
+        git_range([{"introduced": "abc123"}, {"limit": "def456"}])
+    ) == []
 
 
 def test_git_002_multiple_limits_share_one_introduced_event():
