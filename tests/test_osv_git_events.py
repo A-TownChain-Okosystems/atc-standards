@@ -15,11 +15,12 @@ def git_range(events):
     return {"type": "GIT", "repo": REPO, "events": events}
 
 
+def git_errors(events):
+    return git_errors(events)
+
+
 def test_git_001_single_limit_is_structurally_valid():
-    result = osv_event_schema.validate_range(
-        git_range([{"introduced": "abc123"}, {"limit": "def456"}])
-    )
-    assert result == []
+    assert git_errors([{"introduced": "abc123"}, {"limit": "def456"}]) == []
 
 
 def test_git_002_multiple_limits_share_one_introduced_event():
@@ -34,24 +35,24 @@ def test_git_003_multiple_limits_remain_unevaluated_without_commit_graph():
 
 
 def test_git_004_limit_without_introduced_is_invalid():
-    assert osv_event_schema.validate_range(git_range([{"limit": "def456"}]))
+    assert git_errors([{"limit": "def456"}])
 
 
 def test_git_005_empty_event_list_is_invalid():
-    assert osv_event_schema.validate_range(git_range([]))
+    assert git_errors([])
 
 
 def test_git_006_combined_event_keys_are_invalid():
-    assert osv_event_schema.validate_range(git_range([{"introduced": "abc123", "limit": "def456"}]))
+    assert git_errors([{"introduced": "abc123", "limit": "def456"}])
 
 
 def test_git_007_empty_commit_boundary_is_invalid():
-    assert osv_event_schema.validate_range(git_range([{"introduced": "abc123"}, {"limit": ""}]))
+    assert git_errors([{"introduced": "abc123"}, {"limit": ""}])
 
 
 def test_git_008_unknown_event_key_is_invalid():
-    assert osv_event_schema.validate_range(git_range([{"introduced": "abc123"}, {"branch": "main"}]))
+    assert git_errors([{"introduced": "abc123"}, {"branch": "main"}])
 
 
 def test_git_009_zero_sentinel_is_not_a_valid_limit():
-    assert osv_event_schema.validate_range(git_range([{"introduced": "abc123"}, {"limit": "0"}]))
+    assert git_errors([{"introduced": "abc123"}, {"limit": "0"}])
