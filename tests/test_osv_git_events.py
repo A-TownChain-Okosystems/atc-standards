@@ -16,7 +16,7 @@ def git_range(events):
 
 
 def git_errors(events):
-    return git_errors(events)
+    return osv_event_schema.validate_range(git_range(events))
 
 
 def test_git_001_single_limit_is_structurally_valid():

@@ -14,7 +14,7 @@ def semver_range(events):
 
 
 def semver_errors(events):
-    return semver_errors(events)
+    return osv_event_schema.validate_range(semver_range(events))
 
 
 def test_sem_001_valid_exclusive_fixed_interval():
