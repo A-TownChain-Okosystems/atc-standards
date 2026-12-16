@@ -75,8 +75,9 @@ def test_sec_006_unknown_ecosystem_is_blocked():
     assert dependency_guard.validate_advisory_payload(payload([item]))
 
 
-def test_sec_007_empty_advisory_payload_is_blocked():
-    assert dependency_guard.validate_advisory_payload(payload([]))
+def test_sec_007_empty_payload_is_blocked_but_valid_zero_advisory_snapshot_is_allowed():
+    assert dependency_guard.validate_advisory_payload({})
+    assert dependency_guard.validate_advisory_payload(payload([])) == []
 
 
 def test_sec_008_multiple_valid_ranges_are_accepted():
