@@ -1,0 +1,112 @@
+$schema: https://json-schema.org/draft/2020-12/schema
+title: ATC central repository registry
+type: object
+additionalProperties: false
+required:
+  - schema_version
+  - organization
+  - count
+  - capabilities
+  - repositories
+properties:
+  schema_version:
+    type: string
+    const: "1.0.0"
+  generated:
+    type: string
+    format: date
+  organization:
+    type: string
+    minLength: 1
+  count:
+    type: integer
+    minimum: 1
+  layer_taxonomy_draft:
+    type: object
+    additionalProperties:
+      type: string
+  capabilities:
+    type: object
+    minProperties: 1
+    propertyNames:
+      pattern: "^[a-z][a-z0-9_]*$"
+    additionalProperties:
+      type: object
+      additionalProperties: false
+      required: [canonical_repo, role]
+      properties:
+        canonical_repo:
+          type: string
+          minLength: 1
+        role:
+          type: string
+          enum: [canonical, runtime, specification, contracts, support]
+        canonical_path:
+          type: string
+          pattern: "^[A-Za-z0-9._/-]+$"
+        note:
+          type: string
+      allOf:
+        - if:
+            properties:
+              role:
+                enum: [runtime, specification, contracts]
+            required: [role]
+          then:
+            required: [canonical_path]
+  repositories:
+    type: array
+    minItems: 1
+    items:
+      type: object
+      required:
+        - name
+        - id
+        - domain
+        - layer
+        - criticality
+        - security_class
+        - maturity_class
+        - canonical
+        - evidence
+        - exempt
+      properties:
+        name:
+          type: string
+          minLength: 1
+        id:
+          type: string
+          pattern: "^ATC-REPO-[A-Z0-9-]+$"
+        tier:
+          type: string
+        profile:
+          type: string
+        domain:
+          type: string
+          minLength: 1
+        layer:
+          type: string
+          pattern: "^L[0-7]$"
+        criticality:
+          type: string
+          enum: [C1, C2, C3]
+        security_class:
+          type: string
+          enum: [S1, S2, S3, S4]
+        maturity_class:
+          type: string
+        canonical:
+          type: boolean
+        status:
+          type: string
+          enum: [active, frozen, archived, deprecated]
+        migrated_to:
+          type: string
+        evidence:
+          type: string
+          minLength: 1
+        exempt:
+          type: boolean
+        note:
+          type: string
+      additionalProperties: false
