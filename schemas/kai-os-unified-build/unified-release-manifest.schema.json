@@ -1,0 +1,405 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:atc:kai-os:scr-0145:unified-release-manifest:0.1.0",
+  "title": "KAI-OS Unified Release Manifest",
+  "description": "DRAFT; non-normative pending SCR-0145 approval. Describes one release identity and binds the six target manifests and seven canonical components. Signature verification is external evidence, not a producer-asserted boolean.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "product",
+    "product_version",
+    "build_version",
+    "release_channel",
+    "build_date_utc",
+    "daily_build_counter",
+    "release_id",
+    "release_tag",
+    "source_set_id",
+    "source_set_sha256",
+    "target_manifests",
+    "component_bindings",
+    "signature"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "0.1.0"
+    },
+    "product": {
+      "const": "KAI-OS"
+    },
+    "product_version": {
+      "type": "string",
+      "pattern": "^(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)(?:-[0-9A-Za-z.-]+)?(?:\\+[0-9A-Za-z.-]+)?$"
+    },
+    "build_version": {
+      "type": "string",
+      "pattern": "^KAI-OS-(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)(?:-[0-9A-Za-z.-]+)?(?:\\+[0-9A-Za-z.-]+)?-[0-9]{8}$"
+    },
+    "release_channel": {
+      "enum": [
+        "dev",
+        "rc",
+        "stable"
+      ]
+    },
+    "build_date_utc": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "daily_build_counter": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "release_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "release_tag": {
+      "type": "string",
+      "pattern": "^v(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)(?:-[0-9A-Za-z.-]+)?(?:\\+[0-9A-Za-z.-]+)?$"
+    },
+    "source_set_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "source_set_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "target_manifests": {
+      "type": "array",
+      "minItems": 6,
+      "maxItems": 6,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "target_id",
+          "manifest_uri",
+          "manifest_sha256",
+          "build_id",
+          "source_set_sha256",
+          "artifact_sha256",
+          "sbom_sha256"
+        ],
+        "properties": {
+          "target_id": {
+            "enum": [
+              "native-x86_64",
+              "native-aarch64",
+              "linux-x86_64",
+              "linux-aarch64",
+              "windows-x86_64",
+              "windows-aarch64"
+            ]
+          },
+          "manifest_uri": {
+            "type": "string",
+            "format": "uri"
+          },
+          "manifest_sha256": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "build_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "source_set_sha256": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "artifact_sha256": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "sbom_sha256": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          }
+        }
+      },
+      "allOf": [
+        {
+          "contains": {
+            "type": "object",
+            "properties": {
+              "target_id": {
+                "const": "native-x86_64"
+              }
+            },
+            "required": [
+              "target_id"
+            ]
+          },
+          "minContains": 1,
+          "maxContains": 1
+        },
+        {
+          "contains": {
+            "type": "object",
+            "properties": {
+              "target_id": {
+                "const": "native-aarch64"
+              }
+            },
+            "required": [
+              "target_id"
+            ]
+          },
+          "minContains": 1,
+          "maxContains": 1
+        },
+        {
+          "contains": {
+            "type": "object",
+            "properties": {
+              "target_id": {
+                "const": "linux-x86_64"
+              }
+            },
+            "required": [
+              "target_id"
+            ]
+          },
+          "minContains": 1,
+          "maxContains": 1
+        },
+        {
+          "contains": {
+            "type": "object",
+            "properties": {
+              "target_id": {
+                "const": "linux-aarch64"
+              }
+            },
+            "required": [
+              "target_id"
+            ]
+          },
+          "minContains": 1,
+          "maxContains": 1
+        },
+        {
+          "contains": {
+            "type": "object",
+            "properties": {
+              "target_id": {
+                "const": "windows-x86_64"
+              }
+            },
+            "required": [
+              "target_id"
+            ]
+          },
+          "minContains": 1,
+          "maxContains": 1
+        },
+        {
+          "contains": {
+            "type": "object",
+            "properties": {
+              "target_id": {
+                "const": "windows-aarch64"
+              }
+            },
+            "required": [
+              "target_id"
+            ]
+          },
+          "minContains": 1,
+          "maxContains": 1
+        }
+      ]
+    },
+    "component_bindings": {
+      "type": "array",
+      "minItems": 7,
+      "maxItems": 7,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "component_id",
+          "repository_full_name",
+          "canonical_path",
+          "commit_sha"
+        ],
+        "properties": {
+          "component_id": {
+            "enum": [
+              "ShivaCore",
+              "GlobusOS",
+              "A-TownChain",
+              "ATC-VM",
+              "ATCLang",
+              "Aurora-AI",
+              "Genesis Engine"
+            ]
+          },
+          "repository_full_name": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$"
+          },
+          "canonical_path": {
+            "type": "string",
+            "minLength": 1
+          },
+          "commit_sha": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{40,64}$"
+          },
+          "tree_sha": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{40,64}$"
+          },
+          "blob_sha": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{40,64}$"
+          }
+        }
+      },
+      "allOf": [
+        {
+          "contains": {
+            "type": "object",
+            "properties": {
+              "component_id": {
+                "const": "ShivaCore"
+              }
+            },
+            "required": [
+              "component_id"
+            ]
+          },
+          "minContains": 1,
+          "maxContains": 1
+        },
+        {
+          "contains": {
+            "type": "object",
+            "properties": {
+              "component_id": {
+                "const": "GlobusOS"
+              }
+            },
+            "required": [
+              "component_id"
+            ]
+          },
+          "minContains": 1,
+          "maxContains": 1
+        },
+        {
+          "contains": {
+            "type": "object",
+            "properties": {
+              "component_id": {
+                "const": "A-TownChain"
+              }
+            },
+            "required": [
+              "component_id"
+            ]
+          },
+          "minContains": 1,
+          "maxContains": 1
+        },
+        {
+          "contains": {
+            "type": "object",
+            "properties": {
+              "component_id": {
+                "const": "ATC-VM"
+              }
+            },
+            "required": [
+              "component_id"
+            ]
+          },
+          "minContains": 1,
+          "maxContains": 1
+        },
+        {
+          "contains": {
+            "type": "object",
+            "properties": {
+              "component_id": {
+                "const": "ATCLang"
+              }
+            },
+            "required": [
+              "component_id"
+            ]
+          },
+          "minContains": 1,
+          "maxContains": 1
+        },
+        {
+          "contains": {
+            "type": "object",
+            "properties": {
+              "component_id": {
+                "const": "Aurora-AI"
+              }
+            },
+            "required": [
+              "component_id"
+            ]
+          },
+          "minContains": 1,
+          "maxContains": 1
+        },
+        {
+          "contains": {
+            "type": "object",
+            "properties": {
+              "component_id": {
+                "const": "Genesis Engine"
+              }
+            },
+            "required": [
+              "component_id"
+            ]
+          },
+          "minContains": 1,
+          "maxContains": 1
+        }
+      ]
+    },
+    "signature": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "signature_uri",
+        "signature_sha256",
+        "key_id",
+        "algorithm",
+        "signed_payload_sha256"
+      ],
+      "properties": {
+        "signature_uri": {
+          "type": "string",
+          "format": "uri"
+        },
+        "signature_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "key_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "algorithm": {
+          "type": "string",
+          "minLength": 1
+        },
+        "signed_payload_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        }
+      }
+    }
+  }
+}
