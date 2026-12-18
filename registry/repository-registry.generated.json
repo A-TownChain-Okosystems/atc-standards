@@ -1,0 +1,682 @@
+{
+  "capabilities": [
+    {
+      "canonical_repo": ".github",
+      "key": "agent_governance",
+      "role": "canonical"
+    },
+    {
+      "canonical_repo": "aurora-ai",
+      "key": "ai",
+      "role": "canonical"
+    },
+    {
+      "canonical_repo": "a-townchain-os-docs",
+      "key": "architecture_docs",
+      "role": "canonical"
+    },
+    {
+      "canonical_repo": "a-townchain",
+      "key": "blockchain_orchestration",
+      "role": "canonical"
+    },
+    {
+      "canonical_repo": "atc-compute",
+      "key": "compute",
+      "role": "canonical"
+    },
+    {
+      "canonical_repo": "a-townchain",
+      "key": "consensus",
+      "role": "canonical"
+    },
+    {
+      "canonical_repo": "atc-algorithm",
+      "key": "consensus_algorithm",
+      "role": "canonical"
+    },
+    {
+      "canonical_repo": "a-townchain",
+      "key": "contracts",
+      "role": "canonical"
+    },
+    {
+      "canonical_repo": "atc-ide",
+      "key": "developer_tooling",
+      "role": "canonical"
+    },
+    {
+      "canonical_repo": "a-townchain-ecosystem",
+      "key": "ecosystem_integration",
+      "role": "canonical"
+    },
+    {
+      "canonical_repo": "atc-engineering",
+      "key": "engineering_governance",
+      "role": "canonical"
+    },
+    {
+      "canonical_repo": "a-townchain",
+      "key": "explorer",
+      "role": "canonical"
+    },
+    {
+      "canonical_repo": "genesis-chronicles",
+      "key": "game",
+      "role": "canonical"
+    },
+    {
+      "canonical_repo": "genesis-engine",
+      "key": "game_engine",
+      "role": "canonical"
+    },
+    {
+      "canonical_repo": "genesis-franchise-factory",
+      "key": "genesis_content_factory",
+      "role": "canonical"
+    },
+    {
+      "canonical_repo": "a-townchain",
+      "key": "indexer",
+      "role": "canonical"
+    },
+    {
+      "canonical_repo": "a-townchain-os",
+      "key": "integration",
+      "role": "canonical"
+    },
+    {
+      "canonical_repo": "a-townchain",
+      "key": "interoperability",
+      "role": "canonical"
+    },
+    {
+      "canonical_repo": "atc-shivacore",
+      "key": "kernel",
+      "role": "canonical"
+    },
+    {
+      "canonical_repo": "atclang",
+      "key": "language",
+      "role": "canonical"
+    },
+    {
+      "canonical_repo": "atc-launchpad",
+      "key": "launchpad",
+      "role": "canonical"
+    },
+    {
+      "canonical_repo": "atc-marketplace",
+      "key": "marketplace",
+      "role": "canonical"
+    },
+    {
+      "canonical_repo": "a-townchain",
+      "key": "mining_execution",
+      "role": "canonical"
+    },
+    {
+      "canonical_repo": "a-townchain",
+      "key": "node_runtime",
+      "role": "canonical"
+    },
+    {
+      "canonical_repo": "a-townchain",
+      "key": "oracle",
+      "role": "canonical"
+    },
+    {
+      "canonical_repo": "globus-os",
+      "key": "os",
+      "role": "canonical"
+    },
+    {
+      "canonical_repo": "a-townchain",
+      "key": "sdk",
+      "role": "canonical"
+    },
+    {
+      "canonical_repo": "atc-standards",
+      "key": "standards",
+      "role": "canonical"
+    },
+    {
+      "canonical_repo": "a-townchain",
+      "key": "storage",
+      "role": "canonical"
+    },
+    {
+      "canonical_repo": "atc-toolchain",
+      "key": "verification_tooling",
+      "role": "canonical"
+    },
+    {
+      "canonical_repo": "a-townchain",
+      "key": "vm_runtime",
+      "role": "canonical"
+    },
+    {
+      "canonical_repo": "atc-vm",
+      "key": "vm_specification",
+      "role": "canonical"
+    },
+    {
+      "canonical_repo": "a-townchain",
+      "key": "wallet",
+      "role": "canonical"
+    },
+    {
+      "canonical_repo": "atc-zkp",
+      "key": "zero_knowledge_proofs",
+      "role": "canonical"
+    },
+    {
+      "canonical_repo": "a-townchain",
+      "key": "zkp",
+      "role": "canonical"
+    }
+  ],
+  "capability_count": 35,
+  "declared_repository_count": 33,
+  "organization": "A-TownChain-Okosystems",
+  "repositories": [
+    {
+      "canonical": true,
+      "criticality": "C1",
+      "domain": "governance_hub",
+      "evidence": ".atc/evidence/evidence.yaml",
+      "exempt": true,
+      "id": "ATC-REPO-HUB-001",
+      "layer": "L7",
+      "maturity_class": "A",
+      "name": ".github",
+      "profile": ".github",
+      "security_class": "S3",
+      "tier": "T0"
+    },
+    {
+      "canonical": true,
+      "criticality": "C1",
+      "domain": "blockchain",
+      "evidence": ".atc/evidence/evidence.yaml",
+      "exempt": false,
+      "id": "ATC-REPO-CHAIN-001",
+      "layer": "L3",
+      "maturity_class": "A",
+      "name": "a-townchain",
+      "profile": "a-townchain",
+      "security_class": "S4",
+      "tier": "T1"
+    },
+    {
+      "canonical": true,
+      "criticality": "C1",
+      "domain": "ecosystem",
+      "evidence": ".atc/evidence/evidence.yaml",
+      "exempt": false,
+      "id": "ATC-REPO-ECOSYS-001",
+      "layer": "L7",
+      "maturity_class": "C",
+      "name": "a-townchain-ecosystem",
+      "profile": "a-townchain-ecosystem",
+      "security_class": "S3",
+      "tier": "T3"
+    },
+    {
+      "canonical": true,
+      "criticality": "C1",
+      "domain": "integration",
+      "evidence": ".atc/evidence/evidence.yaml",
+      "exempt": false,
+      "id": "ATC-REPO-INT-001",
+      "layer": "L7",
+      "maturity_class": "A",
+      "name": "a-townchain-os",
+      "profile": "a-townchain-os",
+      "security_class": "S3",
+      "tier": "T2"
+    },
+    {
+      "canonical": true,
+      "criticality": "C1",
+      "domain": "architecture_docs",
+      "evidence": ".atc/evidence/evidence.yaml",
+      "exempt": false,
+      "id": "ATC-REPO-ARCH-001",
+      "layer": "L7",
+      "maturity_class": "A",
+      "name": "a-townchain-os-docs",
+      "profile": "a-townchain-os-docs",
+      "security_class": "S3",
+      "tier": "T2"
+    },
+    {
+      "canonical": false,
+      "criticality": "C1",
+      "domain": "consensus",
+      "evidence": ".atc/evidence/evidence.yaml",
+      "exempt": false,
+      "id": "ATC-REPO-CONS-001",
+      "layer": "L3",
+      "maturity_class": "B",
+      "migrated_to": "a-townchain/components/algorithm",
+      "name": "atc-algorithm",
+      "profile": "atc-algorithm",
+      "security_class": "S4",
+      "status": "frozen",
+      "tier": "T1"
+    },
+    {
+      "canonical": true,
+      "criticality": "C2",
+      "domain": "compute",
+      "evidence": ".atc/evidence/evidence.yaml",
+      "exempt": false,
+      "id": "ATC-REPO-COMP-001",
+      "layer": "L5",
+      "maturity_class": "B",
+      "name": "atc-compute",
+      "profile": "atc-compute",
+      "security_class": "S3",
+      "tier": "T2"
+    },
+    {
+      "canonical": false,
+      "criticality": "C1",
+      "domain": "contracts",
+      "evidence": ".atc/evidence/evidence.yaml",
+      "exempt": false,
+      "id": "ATC-REPO-CONTR-001",
+      "layer": "L5",
+      "maturity_class": "B",
+      "migrated_to": "a-townchain/components/contracts",
+      "name": "atc-contracts",
+      "profile": "atc-contracts",
+      "security_class": "S4",
+      "status": "frozen",
+      "tier": "T1"
+    },
+    {
+      "canonical": true,
+      "criticality": "C2",
+      "domain": "engineering_governance",
+      "evidence": ".atc/evidence/evidence.yaml",
+      "exempt": false,
+      "id": "ATC-REPO-ENG-001",
+      "layer": "L7",
+      "maturity_class": "C",
+      "name": "atc-engineering",
+      "profile": "atc-engineering",
+      "security_class": "S2",
+      "tier": "T0"
+    },
+    {
+      "canonical": false,
+      "criticality": "C3",
+      "domain": "explorer",
+      "evidence": ".atc/evidence/evidence.yaml",
+      "exempt": false,
+      "id": "ATC-REPO-EXPL-001",
+      "layer": "L5",
+      "maturity_class": "B",
+      "migrated_to": "a-townchain/components/explorer",
+      "name": "atc-explorer",
+      "profile": "atc-explorer",
+      "security_class": "S2",
+      "status": "archived",
+      "tier": "T3"
+    },
+    {
+      "canonical": true,
+      "criticality": "C3",
+      "domain": "developer_tools",
+      "evidence": ".atc/evidence/evidence.yaml",
+      "exempt": false,
+      "id": "ATC-REPO-IDE-001",
+      "layer": "L6",
+      "maturity_class": "C",
+      "name": "atc-ide",
+      "profile": "atc-ide",
+      "security_class": "S2",
+      "tier": "T3"
+    },
+    {
+      "canonical": false,
+      "criticality": "C2",
+      "domain": "indexing",
+      "evidence": ".atc/evidence/evidence.yaml",
+      "exempt": false,
+      "id": "ATC-REPO-IDX-001",
+      "layer": "L5",
+      "maturity_class": "B",
+      "migrated_to": "a-townchain/components/indexer",
+      "name": "atc-indexer",
+      "profile": "atc-indexer",
+      "security_class": "S3",
+      "status": "archived",
+      "tier": "T2"
+    },
+    {
+      "canonical": false,
+      "criticality": "C1",
+      "domain": "interoperability",
+      "evidence": ".atc/evidence/evidence.yaml",
+      "exempt": false,
+      "id": "ATC-REPO-INTOP-001",
+      "layer": "L3",
+      "maturity_class": "B",
+      "migrated_to": "a-townchain/components/interop",
+      "name": "atc-interop",
+      "profile": "atc-interop",
+      "security_class": "S4",
+      "status": "archived",
+      "tier": "T1"
+    },
+    {
+      "canonical": true,
+      "criticality": "C2",
+      "domain": "launchpad",
+      "evidence": ".atc/evidence/evidence.yaml",
+      "exempt": false,
+      "id": "ATC-REPO-LP-001",
+      "layer": "L6",
+      "maturity_class": "B",
+      "name": "atc-launchpad",
+      "profile": "atc-launchpad",
+      "security_class": "S3",
+      "tier": "T3"
+    },
+    {
+      "canonical": true,
+      "criticality": "C2",
+      "domain": "marketplace",
+      "evidence": ".atc/evidence/evidence.yaml",
+      "exempt": false,
+      "id": "ATC-REPO-MKT-001",
+      "layer": "L6",
+      "maturity_class": "B",
+      "name": "atc-marketplace",
+      "profile": "atc-marketplace",
+      "security_class": "S3",
+      "tier": "T3"
+    },
+    {
+      "canonical": false,
+      "criticality": "C2",
+      "domain": "mining",
+      "evidence": ".atc/evidence/evidence.yaml",
+      "exempt": false,
+      "id": "ATC-REPO-MINE-001",
+      "layer": "L3",
+      "maturity_class": "B",
+      "migrated_to": "a-townchain/components/mining",
+      "name": "atc-mining",
+      "profile": "atc-mining",
+      "security_class": "S4",
+      "status": "archived",
+      "tier": "T2"
+    },
+    {
+      "canonical": false,
+      "criticality": "C1",
+      "domain": "node_runtime",
+      "evidence": ".atc/evidence/evidence.yaml",
+      "exempt": false,
+      "id": "ATC-REPO-NODE-001",
+      "layer": "L3",
+      "maturity_class": "B",
+      "migrated_to": "a-townchain/components/node",
+      "name": "atc-node",
+      "profile": "atc-node",
+      "security_class": "S4",
+      "status": "frozen",
+      "tier": "T1"
+    },
+    {
+      "canonical": false,
+      "criticality": "C1",
+      "domain": "oracle",
+      "evidence": ".atc/evidence/evidence.yaml",
+      "exempt": false,
+      "id": "ATC-REPO-ORAC-001",
+      "layer": "L3",
+      "maturity_class": "B",
+      "migrated_to": "a-townchain/components/oracle",
+      "name": "atc-oracle",
+      "profile": "atc-oracle",
+      "security_class": "S4",
+      "status": "archived",
+      "tier": "T1"
+    },
+    {
+      "canonical": false,
+      "criticality": "C2",
+      "domain": "sdk",
+      "evidence": ".atc/evidence/evidence.yaml",
+      "exempt": false,
+      "id": "ATC-REPO-SDK-001",
+      "layer": "L5",
+      "maturity_class": "B",
+      "migrated_to": "a-townchain/components/sdk",
+      "name": "atc-sdk",
+      "profile": "atc-sdk",
+      "security_class": "S3",
+      "status": "frozen",
+      "tier": "T3"
+    },
+    {
+      "canonical": true,
+      "criticality": "C1",
+      "domain": "kernel",
+      "evidence": ".atc/evidence/evidence.yaml",
+      "exempt": false,
+      "id": "ATC-REPO-KERN-001",
+      "layer": "L1",
+      "maturity_class": "A",
+      "name": "atc-shivacore",
+      "profile": "atc-shivacore",
+      "security_class": "S4",
+      "tier": "T1"
+    },
+    {
+      "canonical": true,
+      "criticality": "C1",
+      "domain": "governance",
+      "evidence": ".atc/evidence/evidence.yaml",
+      "exempt": false,
+      "id": "ATC-REPO-GOV-001",
+      "layer": "L7",
+      "maturity_class": "A",
+      "name": "atc-standards",
+      "profile": "atc-standards",
+      "security_class": "S3",
+      "tier": "T0"
+    },
+    {
+      "canonical": false,
+      "criticality": "C2",
+      "domain": "storage",
+      "evidence": ".atc/evidence/evidence.yaml",
+      "exempt": false,
+      "id": "ATC-REPO-STOR-001",
+      "layer": "L5",
+      "maturity_class": "B",
+      "migrated_to": "a-townchain/components/storage",
+      "name": "atc-storage",
+      "profile": "atc-storage",
+      "security_class": "S4",
+      "status": "archived",
+      "tier": "T2"
+    },
+    {
+      "canonical": true,
+      "criticality": "C3",
+      "domain": "developer_tools",
+      "evidence": ".atc/evidence/evidence.yaml",
+      "exempt": false,
+      "id": "ATC-REPO-TOOL-001",
+      "layer": "L6",
+      "maturity_class": "C",
+      "name": "atc-toolchain",
+      "profile": "atc-toolchain",
+      "security_class": "S2",
+      "tier": "T3"
+    },
+    {
+      "canonical": false,
+      "criticality": "C1",
+      "domain": "runtime",
+      "evidence": ".atc/evidence/evidence.yaml",
+      "exempt": false,
+      "id": "ATC-REPO-VM-001",
+      "layer": "L5",
+      "maturity_class": "B",
+      "migrated_to": "a-townchain/components/vm",
+      "name": "atc-vm",
+      "profile": "atc-vm",
+      "security_class": "S4",
+      "status": "frozen",
+      "tier": "T1"
+    },
+    {
+      "canonical": false,
+      "criticality": "C1",
+      "domain": "wallet",
+      "evidence": ".atc/evidence/evidence.yaml",
+      "exempt": false,
+      "id": "ATC-REPO-WALL-001",
+      "layer": "L5",
+      "maturity_class": "B",
+      "migrated_to": "a-townchain/components/wallet",
+      "name": "atc-wallet",
+      "profile": "atc-wallet",
+      "security_class": "S4",
+      "status": "archived",
+      "tier": "T1"
+    },
+    {
+      "canonical": false,
+      "criticality": "C1",
+      "domain": "zkp",
+      "evidence": ".atc/evidence/evidence.yaml",
+      "exempt": false,
+      "id": "ATC-REPO-ZKP-001",
+      "layer": "L3",
+      "maturity_class": "B",
+      "migrated_to": "a-townchain/components/zkp",
+      "name": "atc-zkp",
+      "profile": "atc-zkp",
+      "security_class": "S4",
+      "status": "frozen",
+      "tier": "T1"
+    },
+    {
+      "canonical": true,
+      "criticality": "C1",
+      "domain": "language",
+      "evidence": ".atc/evidence/evidence.yaml",
+      "exempt": false,
+      "id": "ATC-REPO-LANG-001",
+      "layer": "L0",
+      "maturity_class": "A",
+      "name": "atclang",
+      "profile": "atclang",
+      "security_class": "S4",
+      "tier": "T1"
+    },
+    {
+      "canonical": true,
+      "criticality": "C1",
+      "domain": "ai_platform",
+      "evidence": ".atc/evidence/evidence.yaml",
+      "exempt": false,
+      "id": "ATC-REPO-AI-001",
+      "layer": "L2",
+      "maturity_class": "A",
+      "name": "aurora-ai",
+      "profile": "aurora-ai",
+      "security_class": "S3",
+      "tier": "T3"
+    },
+    {
+      "canonical": false,
+      "criticality": "C3",
+      "domain": "demo",
+      "evidence": ".atc/evidence/evidence.yaml",
+      "exempt": true,
+      "id": "ATC-REPO-DEMO-001",
+      "layer": "L7",
+      "maturity_class": "C",
+      "name": "demo-repository",
+      "profile": "demo-repository",
+      "security_class": "S1",
+      "tier": "T3"
+    },
+    {
+      "canonical": true,
+      "criticality": "C3",
+      "domain": "game",
+      "evidence": ".atc/evidence/evidence.yaml",
+      "exempt": false,
+      "id": "ATC-REPO-GAME-001",
+      "layer": "L6",
+      "maturity_class": "C",
+      "name": "genesis-chronicles",
+      "profile": "genesis-chronicles",
+      "security_class": "S2",
+      "tier": "T3"
+    },
+    {
+      "canonical": true,
+      "criticality": "C3",
+      "domain": "game_engine",
+      "evidence": ".atc/evidence/evidence.yaml",
+      "exempt": false,
+      "id": "ATC-REPO-GEN-001",
+      "layer": "L6",
+      "maturity_class": "C",
+      "name": "genesis-engine",
+      "profile": "genesis-engine",
+      "security_class": "S2",
+      "tier": "T3"
+    },
+    {
+      "canonical": true,
+      "criticality": "C3",
+      "domain": "franchise_factory",
+      "evidence": ".atc/evidence/evidence.yaml",
+      "exempt": false,
+      "id": "ATC-REPO-GFF-001",
+      "layer": "L6",
+      "maturity_class": "C",
+      "name": "genesis-franchise-factory",
+      "profile": "genesis-franchise-factory",
+      "security_class": "S2",
+      "tier": "T3"
+    },
+    {
+      "canonical": true,
+      "criticality": "C1",
+      "domain": "operating_system",
+      "evidence": ".atc/evidence/evidence.yaml",
+      "exempt": false,
+      "id": "ATC-REPO-OS-001",
+      "layer": "L4",
+      "maturity_class": "C",
+      "name": "globus-os",
+      "profile": "globus-os",
+      "security_class": "S4",
+      "tier": "T1"
+    }
+  ],
+  "repository_count": 33,
+  "schema_version": "1.0.0",
+  "source": {
+    "content_sha256": "53c0153b4040d1bb59a8c32e0ce00cea7b7314a46242bfd30a65660ca2aa2ef7",
+    "git_blob_sha1": "81cb6898001804d9a1c774e302cf39248d7860fc",
+    "path": "registry/repositories.yaml",
+    "source_commit_sha": "fefb38edc36fb3834904a20b020eb39e01775125"
+  },
+  "view_kind": "ATC-REPOSITORY-REGISTRY-VIEW",
+  "view_version": "1.0.0"
+}
