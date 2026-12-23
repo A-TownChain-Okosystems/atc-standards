@@ -29,6 +29,11 @@ jobs:
           assert n >= 446, f"Registry-Anzahl {n} unerwartet geschrumpft (< 446, Kollaps-Schutz SCR-0087); Wachstum deckt der Views-Drift-Gate ab (kein statischer Pin mehr)"
           print(f"Registry OK: {n} Standards")
           PY
+      - name: KAI Acceptance 2027 schema and profile tests
+        run: |
+          python3 -m pip install jsonschema==4.26.0
+          python3 -m unittest discover -s tools/kai-acceptance/tests -v
+          python3 tools/kai-acceptance/validate_profiles.py
       - name: Determinism-Checker Regressionstests (SCR-0131, W2-MECH-01)
         run: |
           python3 tools/tests/test_determinism_check.py

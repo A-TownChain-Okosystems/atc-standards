@@ -357,11 +357,29 @@ def validate_tree(root: Path):
 
     schema_path = root / "schemas" / "kai-acceptance-profile.schema.json"
     try:
+        import jsonschema
+
         schema = json.loads(schema_path.read_text(encoding="utf-8"))
         if schema.get("$schema") != "https://json-schema.org/draft/2020-12/schema":
             errors.append("schema must declare JSON Schema 2020-12")
-    except (OSError, json.JSONDecodeError) as exc:
-        errors.append("schema invalid: " + str(exc))
+        jsonschema.Draft202012Validator.check_schema(schema)
+        schema_validator = jsonschema.Draft202012Validator(schema)
+        for path in files:
+            try:
+                profile = json.loads(path.read_text(encoding="utf-8"))
+            except (OSError, json.JSONDecodeError):
+                continue
+            for error in schema_validator.iter_errors(profile):
+                errors.append(
+                    "%s: JSON Schema: %s"
+                    % (path.relative_to(root), error.message)
+                )
+    except ImportError:
+        errors.append(
+            "jsonschema is required; install the pinned repository requirements"
+        )
+    except Exception as exc:
+        errors.append("schema validation failed: " + str(exc))
 
     return errors, len(registry), len(files), len(domain_files)
 

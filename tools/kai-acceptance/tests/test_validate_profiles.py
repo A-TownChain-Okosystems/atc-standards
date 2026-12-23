@@ -1,3 +1,5 @@
+import json
+import jsonschema
 import sys
 import unittest
 from pathlib import Path
@@ -51,6 +53,11 @@ class AcceptanceProfileTests(unittest.TestCase):
             [],
             validator.validate_profile(sample_profile(), REGISTRY_ENTRY),
         )
+
+    def test_sample_profile_matches_json_schema(self):
+        schema_path = ROOT / "schemas" / "kai-acceptance-profile.schema.json"
+        schema = json.loads(schema_path.read_text(encoding="utf-8"))
+        jsonschema.Draft202012Validator(schema).validate(sample_profile())
 
     def test_unknown_domain_rejected(self):
         profile = sample_profile()
