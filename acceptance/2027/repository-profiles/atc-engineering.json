@@ -1,0 +1,81 @@
+{
+  "profile_version": "0.1.0-DRAFT",
+  "profile_key": "atc-engineering",
+  "repository": "atc-engineering",
+  "source_registry": "registry/repositories.yaml",
+  "registry_blob_sha": "81cb6898001804d9a1c774e302cf39248d7860fc",
+  "registry_metadata": {
+    "repository_id": "ATC-REPO-ENG-001",
+    "tier": "T0",
+    "profile": "atc-engineering",
+    "domain": "engineering_governance",
+    "layer": "L7",
+    "criticality": "C2",
+    "security_class": "S2",
+    "maturity_class": "C",
+    "canonical": true,
+    "registry_exempt": false,
+    "registry_status": null,
+    "migrated_to": null
+  },
+  "applicability": "MANDATORY",
+  "applicability_reason": "Canonical repository; final applicability remains subject to SCR-0127 approval and domain review.",
+  "domain_profiles": [
+    "governance_release_docs",
+    "ci_test_quality",
+    "operations_recovery"
+  ],
+  "delivery_status": "UNRESOLVED",
+  "verification_level": "PLANNED",
+  "gates": {
+    "G0": {
+      "state": "PENDING",
+      "evidence_refs": []
+    },
+    "G1": {
+      "state": "PENDING",
+      "evidence_refs": []
+    },
+    "G2": {
+      "state": "PENDING",
+      "evidence_refs": []
+    },
+    "G3": {
+      "state": "PENDING",
+      "evidence_refs": []
+    },
+    "G4": {
+      "state": "PENDING",
+      "evidence_refs": []
+    },
+    "G5": {
+      "state": "PENDING",
+      "evidence_refs": []
+    },
+    "G6": {
+      "state": "PENDING",
+      "evidence_refs": []
+    },
+    "G7": {
+      "state": "PENDING",
+      "evidence_refs": []
+    },
+    "G8": {
+      "state": "PENDING",
+      "evidence_refs": []
+    },
+    "G9": {
+      "state": "PENDING",
+      "evidence_refs": []
+    }
+  },
+  "evidence_contract_ref": "ATC-EVIDENCE-CONTRACT-001 (PR #149; draft, not approved)",
+  "acceptance_basis": "SCR-0127 (PROPOSED; owner decision pending)",
+  "findings": [],
+  "verification_attestation": null,
+  "notes": [
+    "Generated from the repository registry; no implementation or verification claim.",
+    "No status is promoted by profile generation.",
+    "Domain assignment is a draft mapping requiring architecture review."
+  ]
+}

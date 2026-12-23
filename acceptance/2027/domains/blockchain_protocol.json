@@ -1,0 +1,33 @@
+{
+  "domain_id": "blockchain_protocol",
+  "title": "Blockchain, consensus and cryptographic protocol",
+  "status": "DRAFT",
+  "normative": false,
+  "source_scr": "SCR-0127",
+  "evidence_contract": "ATC-EVIDENCE-CONTRACT-001 (PR #149; draft)",
+  "scope": "Consensus, transaction semantics, VM execution, state transitions and protocol security.",
+  "acceptance_criteria": [
+    "Protocol rules map to normative standards and one canonical implementation.",
+    "Consensus, transaction, VM and state-transition tests cover valid, invalid, boundary and adversarial inputs.",
+    "Determinism, replay protection, cryptographic parameters and upgrades are evidenced."
+  ],
+  "evidence_kinds": [
+    "protocol-conformance",
+    "consensus-test",
+    "vm-test-report",
+    "cryptographic-review"
+  ],
+  "related_gates": [
+    "G1",
+    "G3",
+    "G5",
+    "G6",
+    "G7"
+  ],
+  "constraints": [
+    "No automatic status promotion.",
+    "Applicability must be justified per repository.",
+    "Evidence binds to exact source and workflow-run identity.",
+    "Additional thresholds require domain-owner review unless already specified by PR #149."
+  ]
+}
