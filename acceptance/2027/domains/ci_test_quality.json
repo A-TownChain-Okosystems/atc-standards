@@ -1,0 +1,32 @@
+{
+  "domain_id": "ci_test_quality",
+  "title": "CI, automated testing and test stability",
+  "status": "DRAFT",
+  "normative": false,
+  "source_scr": "SCR-0127",
+  "evidence_contract": "ATC-EVIDENCE-CONTRACT-001 (PR #149; draft)",
+  "scope": "Required workflows, regression coverage, flaky behavior, fuzz/property tests and provenance.",
+  "acceptance_criteria": [
+    "Required workflows run against exact source SHA; skipped, pending or missing checks are not PASS.",
+    "Known flaky failures target is zero; concurrency-sensitive sampling follows PR #149.",
+    "Fuzz/property durations, invariant cases, seeds and corpus binding follow PR #149."
+  ],
+  "evidence_kinds": [
+    "workflow-run",
+    "test-report",
+    "fuzz-manifest",
+    "seed-manifest",
+    "artifact-digest"
+  ],
+  "related_gates": [
+    "G4",
+    "G5",
+    "G7"
+  ],
+  "constraints": [
+    "No automatic status promotion.",
+    "Applicability must be justified per repository.",
+    "Evidence binds to exact source and workflow-run identity.",
+    "Additional thresholds require domain-owner review unless already specified by PR #149."
+  ]
+}
