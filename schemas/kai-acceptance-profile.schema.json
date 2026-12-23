@@ -1,0 +1,598 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://a-townchain-okosystems/standards/schemas/kai-acceptance-profile.schema.json",
+  "title": "KAI 2027 Repository Acceptance Profile (draft)",
+  "description": "Non-normative SCR-0127 implementation prototype; reuses existing repository registry and PR #149 run identity. Does not activate gates.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "profile_version",
+    "profile_key",
+    "repository",
+    "source_registry",
+    "registry_blob_sha",
+    "registry_metadata",
+    "applicability",
+    "applicability_reason",
+    "domain_profiles",
+    "delivery_status",
+    "verification_level",
+    "gates",
+    "acceptance_basis",
+    "findings",
+    "verification_attestation"
+  ],
+  "properties": {
+    "profile_version": {
+      "const": "0.1.0-DRAFT"
+    },
+    "profile_key": {
+      "type": "string",
+      "minLength": 1
+    },
+    "repository": {
+      "type": "string",
+      "minLength": 1
+    },
+    "source_registry": {
+      "const": "registry/repositories.yaml"
+    },
+    "registry_blob_sha": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{40}$"
+    },
+    "registry_metadata": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "repository_id",
+        "tier",
+        "profile",
+        "domain",
+        "layer",
+        "criticality",
+        "security_class",
+        "maturity_class",
+        "canonical",
+        "registry_exempt",
+        "registry_status",
+        "migrated_to"
+      ],
+      "properties": {
+        "repository_id": {
+          "type": "string"
+        },
+        "tier": {
+          "type": "string"
+        },
+        "profile": {
+          "type": "string"
+        },
+        "domain": {
+          "type": "string"
+        },
+        "layer": {
+          "type": "string"
+        },
+        "criticality": {
+          "type": "string"
+        },
+        "security_class": {
+          "type": "string"
+        },
+        "maturity_class": {
+          "type": "string"
+        },
+        "canonical": {
+          "type": "boolean"
+        },
+        "registry_exempt": {
+          "type": "boolean"
+        },
+        "registry_status": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "migrated_to": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    },
+    "applicability": {
+      "enum": [
+        "MANDATORY",
+        "CONDITIONAL",
+        "REFERENCE",
+        "NOT_APPLICABLE"
+      ]
+    },
+    "applicability_reason": {
+      "type": "string",
+      "minLength": 1
+    },
+    "domain_profiles": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "enum": [
+          "architecture_ssot",
+          "implementation_code",
+          "build_supply_chain",
+          "ci_test_quality",
+          "security_privacy",
+          "interfaces_contracts",
+          "performance_resources",
+          "platform_hardware",
+          "blockchain_protocol",
+          "ai_data_models",
+          "operations_recovery",
+          "governance_release_docs"
+        ]
+      }
+    },
+    "delivery_status": {
+      "enum": [
+        "PROPOSED",
+        "MAPPED",
+        "IMPLEMENTED",
+        "RESIDUAL",
+        "BLOCKED",
+        "UNRESOLVED",
+        "EXCLUDED"
+      ]
+    },
+    "verification_level": {
+      "enum": [
+        "PLANNED",
+        "TESTED",
+        "CI_VERIFIED",
+        "E2E_VERIFIED",
+        "VERIFIED"
+      ]
+    },
+    "gates": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "G0",
+        "G1",
+        "G2",
+        "G3",
+        "G4",
+        "G5",
+        "G6",
+        "G7",
+        "G8",
+        "G9"
+      ],
+      "properties": {
+        "G0": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "state",
+            "evidence_refs"
+          ],
+          "properties": {
+            "state": {
+              "enum": [
+                "PENDING",
+                "PASS",
+                "FAIL",
+                "BLOCKED",
+                "NOT_APPLICABLE"
+              ]
+            },
+            "evidence_refs": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/evidenceRunRef"
+              }
+            },
+            "not_applicable_reason": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        },
+        "G1": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "state",
+            "evidence_refs"
+          ],
+          "properties": {
+            "state": {
+              "enum": [
+                "PENDING",
+                "PASS",
+                "FAIL",
+                "BLOCKED",
+                "NOT_APPLICABLE"
+              ]
+            },
+            "evidence_refs": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/evidenceRunRef"
+              }
+            },
+            "not_applicable_reason": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        },
+        "G2": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "state",
+            "evidence_refs"
+          ],
+          "properties": {
+            "state": {
+              "enum": [
+                "PENDING",
+                "PASS",
+                "FAIL",
+                "BLOCKED",
+                "NOT_APPLICABLE"
+              ]
+            },
+            "evidence_refs": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/evidenceRunRef"
+              }
+            },
+            "not_applicable_reason": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        },
+        "G3": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "state",
+            "evidence_refs"
+          ],
+          "properties": {
+            "state": {
+              "enum": [
+                "PENDING",
+                "PASS",
+                "FAIL",
+                "BLOCKED",
+                "NOT_APPLICABLE"
+              ]
+            },
+            "evidence_refs": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/evidenceRunRef"
+              }
+            },
+            "not_applicable_reason": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        },
+        "G4": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "state",
+            "evidence_refs"
+          ],
+          "properties": {
+            "state": {
+              "enum": [
+                "PENDING",
+                "PASS",
+                "FAIL",
+                "BLOCKED",
+                "NOT_APPLICABLE"
+              ]
+            },
+            "evidence_refs": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/evidenceRunRef"
+              }
+            },
+            "not_applicable_reason": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        },
+        "G5": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "state",
+            "evidence_refs"
+          ],
+          "properties": {
+            "state": {
+              "enum": [
+                "PENDING",
+                "PASS",
+                "FAIL",
+                "BLOCKED",
+                "NOT_APPLICABLE"
+              ]
+            },
+            "evidence_refs": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/evidenceRunRef"
+              }
+            },
+            "not_applicable_reason": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        },
+        "G6": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "state",
+            "evidence_refs"
+          ],
+          "properties": {
+            "state": {
+              "enum": [
+                "PENDING",
+                "PASS",
+                "FAIL",
+                "BLOCKED",
+                "NOT_APPLICABLE"
+              ]
+            },
+            "evidence_refs": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/evidenceRunRef"
+              }
+            },
+            "not_applicable_reason": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        },
+        "G7": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "state",
+            "evidence_refs"
+          ],
+          "properties": {
+            "state": {
+              "enum": [
+                "PENDING",
+                "PASS",
+                "FAIL",
+                "BLOCKED",
+                "NOT_APPLICABLE"
+              ]
+            },
+            "evidence_refs": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/evidenceRunRef"
+              }
+            },
+            "not_applicable_reason": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        },
+        "G8": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "state",
+            "evidence_refs"
+          ],
+          "properties": {
+            "state": {
+              "enum": [
+                "PENDING",
+                "PASS",
+                "FAIL",
+                "BLOCKED",
+                "NOT_APPLICABLE"
+              ]
+            },
+            "evidence_refs": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/evidenceRunRef"
+              }
+            },
+            "not_applicable_reason": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        },
+        "G9": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "state",
+            "evidence_refs"
+          ],
+          "properties": {
+            "state": {
+              "enum": [
+                "PENDING",
+                "PASS",
+                "FAIL",
+                "BLOCKED",
+                "NOT_APPLICABLE"
+              ]
+            },
+            "evidence_refs": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/evidenceRunRef"
+              }
+            },
+            "not_applicable_reason": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        }
+      }
+    },
+    "evidence_contract_ref": {
+      "type": "string"
+    },
+    "acceptance_basis": {
+      "const": "SCR-0127 (PROPOSED; owner decision pending)"
+    },
+    "findings": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "severity",
+          "state",
+          "reference"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "severity": {
+            "enum": [
+              "S0",
+              "S1",
+              "S2",
+              "S3",
+              "S4"
+            ]
+          },
+          "state": {
+            "enum": [
+              "OPEN",
+              "RESOLVED",
+              "ACCEPTED_RISK"
+            ]
+          },
+          "reference": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "verification_attestation": {
+      "oneOf": [
+        {
+          "type": "null"
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "attestation_ref",
+            "sha256",
+            "verified_at",
+            "verifier_run"
+          ],
+          "properties": {
+            "attestation_ref": {
+              "type": "string"
+            },
+            "sha256": {
+              "type": "string",
+              "pattern": "^[a-f0-9]{64}$"
+            },
+            "verified_at": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "verifier_run": {
+              "$ref": "#/$defs/evidenceRunRef"
+            }
+          }
+        }
+      ]
+    },
+    "notes": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    }
+  },
+  "$defs": {
+    "evidenceRunRef": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "repository",
+        "workflow",
+        "workflow_id",
+        "run_id",
+        "run_attempt",
+        "tested_sha",
+        "source_commit_sha",
+        "source_tree_sha"
+      ],
+      "properties": {
+        "repository": {
+          "type": "string"
+        },
+        "workflow": {
+          "type": "string"
+        },
+        "workflow_id": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "run_id": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "run_attempt": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "tested_sha": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{40}$"
+        },
+        "source_commit_sha": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{40}$"
+        },
+        "source_tree_sha": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{40}$"
+        }
+      }
+    }
+  }
+}

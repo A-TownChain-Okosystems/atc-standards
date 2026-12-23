@@ -1,0 +1,12 @@
+id: AUD-015
+agent_id: ATC-AI-ARCH-001
+task_id: ATC-TASK-0161
+repository: atc-standards
+corrects: AUD-014
+action: "Append-only supplement: records CI execution integration for the KAI acceptance schema/profile tests, JSON Schema 2020-12 validation, exact Git blob SHA binding and the inventory consistency finding (registry count/rows=33 versus stale secondary metadata=31). No generated governance views or main-branch files were changed."
+files_changed: ".github/workflows/test-suite.yml, tools/kai-acceptance/validate_profiles.py, tools/kai-acceptance/tests/test_validate_profiles.py, docs/kai-acceptance-2027/IMPLEMENTATION-NOTE.md, tools/kai-acceptance/README.md, .github/ai/audit/AUD-015.yaml"
+result: IN_PROGRESS
+tests: {unit_tests: PENDING, schema_validation: PENDING, registry_binding: PENDING, ci: PENDING}
+commit: "PENDING"
+timestamp: "2026-12-23T21:54:21.070Z"
+human_approval: "Same limited user authorization as AUD-014: separate feature-branch implementation only; SCR-0127 remains PENDING and normative activation is excluded."

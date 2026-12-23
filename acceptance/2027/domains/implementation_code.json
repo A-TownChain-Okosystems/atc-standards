@@ -1,0 +1,31 @@
+{
+  "domain_id": "implementation_code",
+  "title": "Implementation integrity and code quality",
+  "status": "DRAFT",
+  "normative": false,
+  "source_scr": "SCR-0127",
+  "evidence_contract": "ATC-EVIDENCE-CONTRACT-001 (PR #149; draft)",
+  "scope": "Native implementation, completeness, correctness and code quality.",
+  "acceptance_criteria": [
+    "Required functionality is implemented in the canonical repository; placeholders are disclosed as residuals or blockers.",
+    "Formatting, lint, static analysis and language-specific checks pass on the exact tested source SHA.",
+    "Critical invariants and error paths have positive and negative tests."
+  ],
+  "evidence_kinds": [
+    "source-commit",
+    "static-analysis",
+    "unit-test-report",
+    "code-review"
+  ],
+  "related_gates": [
+    "G2",
+    "G4",
+    "G5"
+  ],
+  "constraints": [
+    "No automatic status promotion.",
+    "Applicability must be justified per repository.",
+    "Evidence binds to exact source and workflow-run identity.",
+    "Additional thresholds require domain-owner review unless already specified by PR #149."
+  ]
+}
