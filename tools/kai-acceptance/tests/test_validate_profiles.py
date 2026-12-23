@@ -16,6 +16,8 @@ class ProfileTests(unittest.TestCase):
   p=sample();p["verification_level"]="VERIFIED"
   for g in p["gates"].values():g["state"]="PASS";g["evidence_refs"]=[{"repository":"A-TownChain-Okosystems/test-repo","workflow":"ci.yml","workflow_id":1,"run_id":2,"run_attempt":1,"tested_sha":"b"*40,"source_commit_sha":"b"*40,"source_tree_sha":"c"*40}]
   self.assertTrue(any("verification_attestation" in x for x in v.validate_profile(p,ENTRY)))
+ def test_registry_blob_sha_mismatch(self):
+  p=sample();self.assertTrue(any("exact registry blob" in x for x in v.validate_profile(p,ENTRY,expected_registry_sha="d"*40)))
  def test_registry_mismatch(self):
   p=sample();p["registry_metadata"]["canonical"]=False;self.assertTrue(any("metadata mismatch" in x for x in v.validate_profile(p,ENTRY)))
  def test_na_reason_required(self):

@@ -84,7 +84,7 @@ def validate_profile(p,entry,filename="<memory>",expected_registry_sha=None):
    if isinstance(g,dict) and g.get("state") not in {"PASS","NOT_APPLICABLE"}:e.append(filename+": VERIFIED requires all gates PASS or N/A")
  return e
 def validate_tree(root):
- regpath=root/"registry"/"repositories.yaml"; reg=load_registry(regpath); raw=regpath.read_bytes(); regsha=hashlib.sha1(b"blob "+str(len(raw)).encode()+b"\\0"+raw).hexdigest(); pdir=root/"acceptance"/"2027"/"repository-profiles"; ddir=root/"acceptance"/"2027"/"domains"
+ regpath=root/"registry"/"repositories.yaml"; reg=load_registry(regpath); raw=regpath.read_bytes(); regsha=hashlib.sha1(b"blob "+str(len(raw)).encode()+b"\x00"+raw).hexdigest(); pdir=root/"acceptance"/"2027"/"repository-profiles"; ddir=root/"acceptance"/"2027"/"domains"
  errors=[]; files=sorted(pdir.glob("*.json")); seen={}
  for f in files:
   try:p=json.loads(f.read_text(encoding="utf-8"))
@@ -94,7 +94,7 @@ def validate_tree(root):
   if n in seen:errors.append("duplicate profile: "+n);continue
   seen[n]=f
   if n not in reg:errors.append("profile absent from registry: "+n);continue
-  errors.extend(validate_profile(p,reg[n],str(f.relative_to(root))))
+  errors.extend(validate_profile(p,reg[n],str(f.relative_to(root)),regsha))
  if set(reg)!=set(seen):errors.append("profile inventory mismatch; missing="+str(sorted(set(reg)-set(seen)))+" extra="+str(sorted(set(seen)-set(reg))))
  domains=sorted(ddir.glob("*.json"))
  if {f.stem for f in domains}!=DOMAINS:errors.append("domain profile set must contain exactly 12 declared domains")
