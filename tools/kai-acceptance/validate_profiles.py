@@ -139,7 +139,12 @@ def validate_run_ref(reference, repository):
     return errors
 
 
-def validate_profile(profile, registry_entry, filename="<memory>", expected_registry_sha=None):
+def validate_profile(
+    profile,
+    registry_entry,
+    filename="<memory>",
+    expected_registry_sha=None,
+):
     """Validate one profile against its authoritative repository registry row."""
     errors = []
     required = (
@@ -178,7 +183,9 @@ def validate_profile(profile, registry_entry, filename="<memory>", expected_regi
     if not isinstance(registry_sha, str) or not SHA40.fullmatch(registry_sha):
         errors.append(filename + ": registry_blob_sha must be 40-hex")
     if expected_registry_sha and registry_sha != expected_registry_sha:
-        errors.append(filename + ": registry_blob_sha does not bind the exact registry blob")
+        errors.append(
+            filename + ": registry_blob_sha does not bind the exact registry blob"
+        )
     if profile["acceptance_basis"] != "SCR-0127 (PROPOSED; owner decision pending)":
         errors.append(filename + ": SCR-0127 pending state must be preserved")
     if profile["applicability"] not in APPLICABILITY:
@@ -196,11 +203,16 @@ def validate_profile(profile, registry_entry, filename="<memory>", expected_regi
         metadata.get("registry_exempt") or not metadata.get("canonical")
     ) and profile["applicability"] == "MANDATORY":
         errors.append(
-            filename + ": non-canonical or exempt repository cannot be silently marked MANDATORY"
+            filename
+            + ": non-canonical or exempt repository cannot be silently marked MANDATORY"
         )
 
     domains = profile["domain_profiles"]
-    if not isinstance(domains, list) or not domains or len(domains) != len(set(domains)):
+    if (
+        not isinstance(domains, list)
+        or not domains
+        or len(domains) != len(set(domains))
+    ):
         errors.append(filename + ": domain_profiles must be non-empty and unique")
     elif any(domain not in DOMAINS for domain in domains):
         errors.append(filename + ": unknown domain profile")
@@ -233,13 +245,18 @@ def validate_profile(profile, registry_entry, filename="<memory>", expected_regi
                 )
 
         if gate["state"] == "PASS" and not references:
-            errors.append(filename + ": " + gate_id + " PASS requires exact run evidence")
+            errors.append(
+                filename + ": " + gate_id + " PASS requires exact run evidence"
+            )
         if gate["state"] == "NOT_APPLICABLE" and not (
             isinstance(gate.get("not_applicable_reason"), str)
             and gate["not_applicable_reason"].strip()
         ):
             errors.append(
-                filename + ": " + gate_id + " NOT_APPLICABLE requires not_applicable_reason"
+                filename
+                + ": "
+                + gate_id
+                + " NOT_APPLICABLE requires not_applicable_reason"
             )
 
     attestation = profile["verification_attestation"]
@@ -332,7 +349,9 @@ def validate_tree(root: Path):
                 or domain.get("status") != "DRAFT"
                 or domain.get("normative") is not False
             ):
-                errors.append(str(path) + ": domain must remain explicitly DRAFT/non-normative")
+                errors.append(
+                    str(path) + ": domain must remain explicitly DRAFT/non-normative"
+                )
         except (OSError, json.JSONDecodeError) as exc:
             errors.append(str(path) + ": invalid domain JSON: " + str(exc))
 
@@ -360,7 +379,8 @@ def main():
         "KAI Acceptance 2027: %d/%d repository profiles; %d/12 domain profiles"
         % (actual, expected, domains)
     )
-    print("Scope: structural + registry binding only; no GitHub API or artifact verification.")
+    print("Scope: local structure and registry binding only.")
+    print("API/artifact verification is not performed.")
     for error in errors:
         print("FAIL: " + error)
     if errors:
