@@ -1,3 +1,4 @@
+import importlib.util
 import json
 import tempfile
 import unittest
@@ -5,9 +6,16 @@ from pathlib import Path
 
 import jsonschema
 
-from tools.kai_acceptance import validate_profiles as validator
-
 ROOT = Path(__file__).resolve().parents[3]
+MODULE_PATH = ROOT / "tools" / "kai-acceptance" / "validate_profiles.py"
+MODULE_SPEC = importlib.util.spec_from_file_location(
+    "kai_acceptance_validator",
+    MODULE_PATH,
+)
+if MODULE_SPEC is None or MODULE_SPEC.loader is None:
+    raise RuntimeError("Unable to load KAI acceptance validator")
+validator = importlib.util.module_from_spec(MODULE_SPEC)
+MODULE_SPEC.loader.exec_module(validator)
 
 REGISTRY_ENTRY = {
     "repository_id": "ATC-REPO-TEST-001",
