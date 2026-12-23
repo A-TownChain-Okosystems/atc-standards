@@ -64,14 +64,14 @@ The observed flaky rate is calculated from the outcome sequence:
 
 A deterministic failure may have a zero flaky rate but still fails acceptance. Timeouts and crashes are non-PASS outcomes.
 
-Quarantine is not a PASS. A quarantine record requires owner, issue URL, reason, compensating coverage, creation time, and expiry. Expired or incomplete quarantine records fail validation.
+Quarantine is not a PASS. A quarantine record requires owner, issue URL, reason, compensating coverage, creation time, and expiry. Expired quarantine records are rejected. Expired or incomplete quarantine records fail validation.
 
 ### 5.2 Fuzzing and property testing
 
 For each changed fuzz target:
 - PR run: at least 1,800 seconds (30 minutes).
 - Nightly run: at least 14,400 seconds (4 hours).
-- Each changed invariant: at least 10,000 generated property cases.
+- Each changed invariant: at least 10,000 generated property cases, recorded as an explicit `invariant_id` to `generated_cases` mapping. The manifest also binds the version and SHA-256 digest of the target catalog.
 - Seeds, seed manifest, corpus version, corpus digest, coverage summary, and source SHA are retained.
 - Every crash, hang, sanitizer finding, or invariant violation is retained with a reproducer and minimized input when reproducible.
 
