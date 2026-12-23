@@ -194,6 +194,10 @@
               "items": {
                 "$ref": "#/$defs/evidenceRunRef"
               }
+            },
+            "not_applicable_reason": {
+              "type": "string",
+              "minLength": 1
             }
           }
         },
@@ -219,6 +223,10 @@
               "items": {
                 "$ref": "#/$defs/evidenceRunRef"
               }
+            },
+            "not_applicable_reason": {
+              "type": "string",
+              "minLength": 1
             }
           }
         },
@@ -244,6 +252,10 @@
               "items": {
                 "$ref": "#/$defs/evidenceRunRef"
               }
+            },
+            "not_applicable_reason": {
+              "type": "string",
+              "minLength": 1
             }
           }
         },
@@ -269,6 +281,10 @@
               "items": {
                 "$ref": "#/$defs/evidenceRunRef"
               }
+            },
+            "not_applicable_reason": {
+              "type": "string",
+              "minLength": 1
             }
           }
         },
@@ -294,6 +310,10 @@
               "items": {
                 "$ref": "#/$defs/evidenceRunRef"
               }
+            },
+            "not_applicable_reason": {
+              "type": "string",
+              "minLength": 1
             }
           }
         },
@@ -319,6 +339,10 @@
               "items": {
                 "$ref": "#/$defs/evidenceRunRef"
               }
+            },
+            "not_applicable_reason": {
+              "type": "string",
+              "minLength": 1
             }
           }
         },
@@ -344,6 +368,10 @@
               "items": {
                 "$ref": "#/$defs/evidenceRunRef"
               }
+            },
+            "not_applicable_reason": {
+              "type": "string",
+              "minLength": 1
             }
           }
         },
@@ -369,6 +397,10 @@
               "items": {
                 "$ref": "#/$defs/evidenceRunRef"
               }
+            },
+            "not_applicable_reason": {
+              "type": "string",
+              "minLength": 1
             }
           }
         },
@@ -394,6 +426,10 @@
               "items": {
                 "$ref": "#/$defs/evidenceRunRef"
               }
+            },
+            "not_applicable_reason": {
+              "type": "string",
+              "minLength": 1
             }
           }
         },
@@ -419,6 +455,10 @@
               "items": {
                 "$ref": "#/$defs/evidenceRunRef"
               }
+            },
+            "not_applicable_reason": {
+              "type": "string",
+              "minLength": 1
             }
           }
         }

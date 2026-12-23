@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """KAI Acceptance 2027 draft validator: local structure and registry binding only."""
-import argparse, json, re, sys
+import argparse, hashlib, json, re, sys
 from pathlib import Path
 DOMAINS={"architecture_ssot","implementation_code","build_supply_chain","ci_test_quality","security_privacy","interfaces_contracts","performance_resources","platform_hardware","blockchain_protocol","ai_data_models","operations_recovery","governance_release_docs"}
 GATES=tuple("G%d"%i for i in range(10))
@@ -40,7 +40,7 @@ def validate_run_ref(ref,repo):
   if k in ref and (not isinstance(ref[k],str) or not SHA40.fullmatch(ref[k])):errors.append(k+" must be full 40-hex SHA")
  if ref.get("tested_sha") and ref.get("source_commit_sha") and ref["tested_sha"]!=ref["source_commit_sha"]:errors.append("source_commit_sha must equal tested_sha (PR #149)")
  return errors
-def validate_profile(p,entry,filename="<memory>"):
+def validate_profile(p,entry,filename="<memory>",expected_registry_sha=None):
  e=[]; required=("profile_version","profile_key","repository","source_registry","registry_blob_sha","registry_metadata","applicability","applicability_reason","domain_profiles","delivery_status","verification_level","gates","acceptance_basis","findings","verification_attestation")
  for k in required:
   if k not in p:e.append(filename+": missing "+k)
@@ -50,6 +50,8 @@ def validate_profile(p,entry,filename="<memory>"):
  if p["source_registry"]!="registry/repositories.yaml":e.append(filename+": invalid source_registry")
  if not isinstance(p["registry_blob_sha"],str) or not SHA40.fullmatch(p["registry_blob_sha"]):e.append(filename+": registry_blob_sha must be 40-hex")
  if p["acceptance_basis"]!="SCR-0127 (PROPOSED; owner decision pending)":e.append(filename+": SCR-0127 pending state must be preserved")
+ if expected_registry_sha and p["registry_blob_sha"]!=expected_registry_sha:e.append(filename+": registry_blob_sha does not bind the exact registry blob")
+ if (p["registry_metadata"].get("registry_exempt") or not p["registry_metadata"].get("canonical")) and p["applicability"]=="MANDATORY":e.append(filename+": non-canonical or exempt repository cannot be silently marked MANDATORY")
  if p["applicability"] not in APPLICABILITY:e.append(filename+": invalid applicability")
  if not isinstance(p["applicability_reason"],str) or not p["applicability_reason"].strip():e.append(filename+": applicability_reason required")
  if p["delivery_status"] not in DELIVERY:e.append(filename+": invalid delivery_status")
@@ -69,7 +71,7 @@ def validate_profile(p,entry,filename="<memory>"):
    if not isinstance(r,dict):e.append(filename+": evidence ref must be object "+gid)
    else:e.extend(filename+": "+gid+": "+x for x in validate_run_ref(r,name))
   if g["state"]=="PASS" and not refs:e.append(filename+": "+gid+" PASS requires exact run evidence")
-  if g["state"]=="NOT_APPLICABLE" and p["applicability"]!="NOT_APPLICABLE":e.append(filename+": "+gid+" N/A requires profile N/A")
+  if g["state"]=="NOT_APPLICABLE" and not (isinstance(g.get("not_applicable_reason"),str) and g["not_applicable_reason"].strip()):e.append(filename+": "+gid+" NOT_APPLICABLE requires not_applicable_reason")
  a=p["verification_attestation"]
  if p["verification_level"]=="VERIFIED":
   if not isinstance(a,dict):e.append(filename+": VERIFIED requires verification_attestation")
@@ -82,7 +84,7 @@ def validate_profile(p,entry,filename="<memory>"):
    if isinstance(g,dict) and g.get("state") not in {"PASS","NOT_APPLICABLE"}:e.append(filename+": VERIFIED requires all gates PASS or N/A")
  return e
 def validate_tree(root):
- reg=load_registry(root/"registry"/"repositories.yaml"); pdir=root/"acceptance"/"2027"/"repository-profiles"; ddir=root/"acceptance"/"2027"/"domains"
+ regpath=root/"registry"/"repositories.yaml"; reg=load_registry(regpath); raw=regpath.read_bytes(); regsha=hashlib.sha1(b"blob "+str(len(raw)).encode()+b"\\0"+raw).hexdigest(); pdir=root/"acceptance"/"2027"/"repository-profiles"; ddir=root/"acceptance"/"2027"/"domains"
  errors=[]; files=sorted(pdir.glob("*.json")); seen={}
  for f in files:
   try:p=json.loads(f.read_text(encoding="utf-8"))
