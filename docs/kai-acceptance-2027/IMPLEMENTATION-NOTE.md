@@ -33,3 +33,8 @@ Test-stability, fuzzing, QEMU and physical-hardware criteria defer to PR #149; t
 
 ## Governance and rollout
 This prototype remains non-normative until SCR decision and review chain are complete. Registry allocation/activation, normative status changes, generated-view updates, CI enforcement and required merge gates are excluded. Existing PR #149 is untouched. Any later activation requires owner-approved reconciliation with the approved SCR and merged evidence contract.
+
+
+## 8. Inventory consistency finding
+
+The repository registry declares `count: 33` and contains 33 repository rows. However, the registry header comment and the current `AGENT_MANIFEST.md` / `GOVERNANCE.md` metadata still describe 31 repositories. This is a stale secondary-metadata inconsistency. This branch uses the 33 authoritative registry rows and binds every profile to the registry blob SHA; it intentionally does not rewrite generated manifests, governance summaries or the repository registry. Reconcile those secondary counts through their existing generation/change-control process before normative activation.

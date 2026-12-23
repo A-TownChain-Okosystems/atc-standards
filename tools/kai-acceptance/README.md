@@ -24,3 +24,8 @@ python3 tools/kai-acceptance/validate_profiles.py
 The validator does not call GitHub APIs, download artifacts, verify artifact digests or issue trusted attestations. It cannot promote profiles to VERIFIED. Those checks require the API-backed verifier proposed in PR #149.
 
 Domain mappings are derived from the existing repository registry and remain review inputs, not normative applicability decisions. Non-canonical, frozen, archived and registry-exempt entries remain CONDITIONAL pending explicit scope review.
+
+
+## Inventory reconciliation finding
+
+The authoritative repository registry currently declares 33 entries and contains 33 rows, while secondary header/manifest/governance text still says 31. This branch profiles all 33 registry rows and records the exact registry blob SHA. Generated summaries are not edited here; reconcile them through their existing governance process before normative activation.

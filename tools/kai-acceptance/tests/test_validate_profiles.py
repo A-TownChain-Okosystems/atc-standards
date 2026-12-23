@@ -1,6 +1,7 @@
 import json
 import jsonschema
 import sys
+import tempfile
 import unittest
 from pathlib import Path
 
@@ -48,6 +49,18 @@ def sample_profile():
 
 
 class AcceptanceProfileTests(unittest.TestCase):
+    def test_registry_declared_count_mismatch_rejected(self):
+        registry_text = (
+            "count: 2\\n"
+            "repositories:\\n"
+            "  - {name: test-repo, tier: T1, profile: test-repo}\\n"
+        )
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "repositories.yaml"
+            path.write_text(registry_text, encoding="utf-8")
+            with self.assertRaisesRegex(ValueError, "declared repository count"):
+                validator.load_registry(path)
+
     def test_valid_unverified_profile(self):
         self.assertEqual(
             [],
