@@ -1,0 +1,32 @@
+{
+  "domain_id": "interfaces_contracts",
+  "title": "Interfaces, APIs, schemas and compatibility",
+  "status": "DRAFT",
+  "normative": false,
+  "source_scr": "SCR-0127",
+  "evidence_contract": "ATC-EVIDENCE-CONTRACT-001 (PR #149; draft)",
+  "scope": "Versioned contracts, ABI/API, schemas, errors and compatibility.",
+  "acceptance_criteria": [
+    "Interfaces specify inputs, outputs, errors, invariants and compatibility behavior.",
+    "Schemas and contract validators include positive and negative tests.",
+    "Breaking changes have migration and compatibility evidence."
+  ],
+  "evidence_kinds": [
+    "interface-spec",
+    "schema-validation",
+    "contract-tests",
+    "compatibility-report"
+  ],
+  "related_gates": [
+    "G1",
+    "G3",
+    "G5",
+    "G7"
+  ],
+  "constraints": [
+    "No automatic status promotion.",
+    "Applicability must be justified per repository.",
+    "Evidence binds to exact source and workflow-run identity.",
+    "Additional thresholds require domain-owner review unless already specified by PR #149."
+  ]
+}
