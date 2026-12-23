@@ -1,0 +1,11 @@
+id: AUD-014
+agent_id: ATC-AI-ARCH-001
+task_id: ATC-TASK-0161
+repository: atc-standards
+action: "User authorization 'Freigabe' received for a separate-branch KAI Acceptance 2027 prototype: schema, validator, tests, 12 draft domain profiles and 33 registry-bound repository profiles. SCR-0127 remains PROPOSED/PENDING; PR #149 untouched; no registry activation, required-check changes, merge or release."
+files_changed: "acceptance/2027/, schemas/kai-acceptance-profile.schema.json, tools/kai-acceptance/, docs/kai-acceptance-2027/IMPLEMENTATION-NOTE.md, .github/ai/audit/AUD-014.yaml"
+result: IN_PROGRESS
+tests: {unit_tests: PENDING, schema_validation: PENDING, registry_binding: PENDING, ci: PENDING}
+commit: "PENDING"
+timestamp: "2026-12-23T21:49:10.381Z"
+human_approval: "User authorization 'Freigabe' in current conversation; authorizes separate-branch implementation only, not §18 approval of SCR-0127 or normative activation."

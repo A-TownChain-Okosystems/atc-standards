@@ -1,0 +1,31 @@
+{
+  "domain_id": "performance_resources",
+  "title": "Performance, capacity and resource budgets",
+  "status": "DRAFT",
+  "normative": false,
+  "source_scr": "SCR-0127",
+  "evidence_contract": "ATC-EVIDENCE-CONTRACT-001 (PR #149; draft)",
+  "scope": "Latency, throughput, CPU/memory/storage/network budgets and scalability.",
+  "acceptance_criteria": [
+    "Component-specific targets and resource budgets are explicit; no universal numeric threshold is invented.",
+    "Benchmarks bind source SHA, environment and workload profile.",
+    "Budget regressions block acceptance or require a time-bounded approved exception."
+  ],
+  "evidence_kinds": [
+    "benchmark",
+    "resource-profile",
+    "load-test",
+    "regression-report"
+  ],
+  "related_gates": [
+    "G5",
+    "G7",
+    "G8"
+  ],
+  "constraints": [
+    "No automatic status promotion.",
+    "Applicability must be justified per repository.",
+    "Evidence binds to exact source and workflow-run identity.",
+    "Additional thresholds require domain-owner review unless already specified by PR #149."
+  ]
+}
