@@ -1,0 +1,32 @@
+{
+  "domain_id": "build_supply_chain",
+  "title": "Build reproducibility and software supply chain",
+  "status": "DRAFT",
+  "normative": false,
+  "source_scr": "SCR-0127",
+  "evidence_contract": "ATC-EVIDENCE-CONTRACT-001 (PR #149; draft)",
+  "scope": "Pinned toolchains, dependency resolution, SBOM, artifact provenance and integrity.",
+  "acceptance_criteria": [
+    "Build inputs and dependency resolutions are reproducibly identified.",
+    "Artifacts bind to exact source commit/tree SHAs and verifiable digests.",
+    "Critical supply-chain findings block acceptance."
+  ],
+  "evidence_kinds": [
+    "build-manifest",
+    "sbom",
+    "dependency-audit",
+    "artifact-digest"
+  ],
+  "related_gates": [
+    "G3",
+    "G5",
+    "G6",
+    "G9"
+  ],
+  "constraints": [
+    "No automatic status promotion.",
+    "Applicability must be justified per repository.",
+    "Evidence binds to exact source and workflow-run identity.",
+    "Additional thresholds require domain-owner review unless already specified by PR #149."
+  ]
+}
