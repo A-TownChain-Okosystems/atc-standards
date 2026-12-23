@@ -124,16 +124,12 @@ def validate_run_ref(reference, repository):
         errors.append("evidence repository mismatch")
 
     for key in ("workflow_id", "run_id", "run_attempt"):
-        if key in reference and (
-            not isinstance(reference[key], int) or reference[key] <= 0
-        ):
+        if key in reference and (not isinstance(reference[key], int) or reference[key] <= 0):
             errors.append(key + " must be positive integer")
 
     for key in ("tested_sha", "source_commit_sha", "source_tree_sha"):
         value = reference.get(key)
-        if key in reference and (
-            not isinstance(value, str) or not SHA40.fullmatch(value)
-        ):
+        if key in reference and (not isinstance(value, str) or not SHA40.fullmatch(value)):
             errors.append(key + " must be full 40-hex SHA")
 
     if (
@@ -189,36 +185,30 @@ def validate_profile(
     if not isinstance(registry_sha, str) or not SHA40.fullmatch(registry_sha):
         errors.append(filename + ": registry_blob_sha must be 40-hex")
     if expected_registry_sha and registry_sha != expected_registry_sha:
-        errors.append(
-            filename + ": registry_blob_sha does not bind the exact registry blob"
-        )
+        errors.append(filename + ": registry_blob_sha does not bind the exact registry blob")
     if profile["acceptance_basis"] != "SCR-0127 (PROPOSED; owner decision pending)":
         errors.append(filename + ": SCR-0127 pending state must be preserved")
     if profile["applicability"] not in APPLICABILITY:
         errors.append(filename + ": invalid applicability")
-    if not isinstance(profile["applicability_reason"], str) or not profile[
-        "applicability_reason"
-    ].strip():
+    if (
+        not isinstance(profile["applicability_reason"], str)
+        or not profile["applicability_reason"].strip()
+    ):
         errors.append(filename + ": applicability_reason required")
     if profile["delivery_status"] not in DELIVERY:
         errors.append(filename + ": invalid delivery_status")
     if profile["verification_level"] not in VERIFICATION:
         errors.append(filename + ": invalid verification_level")
 
-    if (
-        metadata.get("registry_exempt") or not metadata.get("canonical")
-    ) and profile["applicability"] == "MANDATORY":
+    if (metadata.get("registry_exempt") or not metadata.get("canonical")) and profile[
+        "applicability"
+    ] == "MANDATORY":
         errors.append(
-            filename
-            + ": non-canonical or exempt repository cannot be silently marked MANDATORY"
+            filename + ": non-canonical or exempt repository cannot be silently marked MANDATORY"
         )
 
     domains = profile["domain_profiles"]
-    if (
-        not isinstance(domains, list)
-        or not domains
-        or len(domains) != len(set(domains))
-    ):
+    if not isinstance(domains, list) or not domains or len(domains) != len(set(domains)):
         errors.append(filename + ": domain_profiles must be non-empty and unique")
     elif any(domain not in DOMAINS for domain in domains):
         errors.append(filename + ": unknown domain profile")
@@ -251,18 +241,13 @@ def validate_profile(
                 )
 
         if gate["state"] == "PASS" and not references:
-            errors.append(
-                filename + ": " + gate_id + " PASS requires exact run evidence"
-            )
+            errors.append(filename + ": " + gate_id + " PASS requires exact run evidence")
         if gate["state"] == "NOT_APPLICABLE" and not (
             isinstance(gate.get("not_applicable_reason"), str)
             and gate["not_applicable_reason"].strip()
         ):
             errors.append(
-                filename
-                + ": "
-                + gate_id
-                + " NOT_APPLICABLE requires not_applicable_reason"
+                filename + ": " + gate_id + " NOT_APPLICABLE requires not_applicable_reason"
             )
 
     attestation = profile["verification_attestation"]
@@ -355,9 +340,7 @@ def validate_tree(root: Path):
                 or domain.get("status") != "DRAFT"
                 or domain.get("normative") is not False
             ):
-                errors.append(
-                    str(path) + ": domain must remain explicitly DRAFT/non-normative"
-                )
+                errors.append(str(path) + ": domain must remain explicitly DRAFT/non-normative")
         except (OSError, json.JSONDecodeError) as exc:
             errors.append(str(path) + ": invalid domain JSON: " + str(exc))
 
@@ -376,14 +359,9 @@ def validate_tree(root: Path):
             except (OSError, json.JSONDecodeError):
                 continue
             for error in schema_validator.iter_errors(profile):
-                errors.append(
-                    "%s: JSON Schema: %s"
-                    % (path.relative_to(root), error.message)
-                )
+                errors.append("%s: JSON Schema: %s" % (path.relative_to(root), error.message))
     except ImportError:
-        errors.append(
-            "jsonschema is required; install the pinned repository requirements"
-        )
+        errors.append("jsonschema is required; install the pinned repository requirements")
     except Exception as exc:
         errors.append("schema validation failed: " + str(exc))
 

@@ -46,10 +46,7 @@ def sample_profile():
         "domain_profiles": ["blockchain_protocol"],
         "delivery_status": "UNRESOLVED",
         "verification_level": "PLANNED",
-        "gates": {
-            gate: {"state": "PENDING", "evidence_refs": []}
-            for gate in validator.GATES
-        },
+        "gates": {gate: {"state": "PENDING", "evidence_refs": []} for gate in validator.GATES},
         "acceptance_basis": "SCR-0127 (PROPOSED; owner decision pending)",
         "findings": [],
         "verification_attestation": None,
