@@ -1,13 +1,13 @@
 import json
-import jsonschema
-import sys
 import tempfile
 import unittest
 from pathlib import Path
 
+import jsonschema
+
+from tools.kai_acceptance import validate_profiles as validator
+
 ROOT = Path(__file__).resolve().parents[3]
-sys.path.insert(0, str(ROOT / "tools" / "kai-acceptance"))
-import validate_profiles as validator
 
 REGISTRY_ENTRY = {
     "repository_id": "ATC-REPO-TEST-001",
