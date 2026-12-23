@@ -1,0 +1,32 @@
+{
+  "domain_id": "governance_release_docs",
+  "title": "Governance, documentation and release readiness",
+  "status": "DRAFT",
+  "normative": false,
+  "source_scr": "SCR-0127",
+  "evidence_contract": "ATC-EVIDENCE-CONTRACT-001 (PR #149; draft)",
+  "scope": "Ownership, approvals, change control, documentation, release packaging and aggregation.",
+  "acceptance_criteria": [
+    "Requirements, owners, applicability and change authority trace to existing governance SSOTs.",
+    "Release decisions bind exact source/evidence references, findings and approved exceptions.",
+    "Ecosystem aggregates component evidence; it does not fabricate or upgrade component claims."
+  ],
+  "evidence_kinds": [
+    "audit-record",
+    "approval-record",
+    "release-manifest",
+    "requirements-traceability"
+  ],
+  "related_gates": [
+    "G0",
+    "G1",
+    "G8",
+    "G9"
+  ],
+  "constraints": [
+    "No automatic status promotion.",
+    "Applicability must be justified per repository.",
+    "Evidence binds to exact source and workflow-run identity.",
+    "Additional thresholds require domain-owner review unless already specified by PR #149."
+  ]
+}
