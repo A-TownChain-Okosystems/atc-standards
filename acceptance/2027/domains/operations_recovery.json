@@ -1,0 +1,31 @@
+{
+  "domain_id": "operations_recovery",
+  "title": "Operations, observability and recovery",
+  "status": "DRAFT",
+  "normative": false,
+  "source_scr": "SCR-0127",
+  "evidence_contract": "ATC-EVIDENCE-CONTRACT-001 (PR #149; draft)",
+  "scope": "Health signals, logs, metrics, incidents, backup/restore and rollback.",
+  "acceptance_criteria": [
+    "Production-relevant components expose health signals, logs and actionable alerts.",
+    "Backup/restore, rollback and recovery are tested where persistent state or continuity applies.",
+    "Failure modes, owners and escalation paths are documented."
+  ],
+  "evidence_kinds": [
+    "observability-report",
+    "incident-drill",
+    "restore-test",
+    "rollback-test"
+  ],
+  "related_gates": [
+    "G5",
+    "G8",
+    "G9"
+  ],
+  "constraints": [
+    "No automatic status promotion.",
+    "Applicability must be justified per repository.",
+    "Evidence binds to exact source and workflow-run identity.",
+    "Additional thresholds require domain-owner review unless already specified by PR #149."
+  ]
+}
