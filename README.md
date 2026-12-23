@@ -138,6 +138,7 @@ Governance-Hardening: Registry-Integritäts-Gate, Discovery→Audit→SCR-Kopplu
 
 ```text
 ├── approval/
+├── acceptance/
 ├── atc/
 ├── ats/
 ├── audits/
