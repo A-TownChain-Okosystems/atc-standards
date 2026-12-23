@@ -43,12 +43,13 @@ Each evidence record MUST bind:
 - `source.tree_sha`: exact source tree.
 - `run.tested_sha`: commit actually tested by the workflow.
 - `artifacts[].artifact_id`: GitHub artifact identity.
-- `artifacts[].sha256`: SHA-256 of the downloaded artifact bytes.
+- `artifacts[].sha256`: SHA-256 of the downloaded artifact ZIP bytes.
+- `artifacts[].binding_manifest_path`: path inside the ZIP to the JSON binding manifest. The manifest MUST bind repository, workflow ID/path, run ID/attempt, tested SHA, source commit SHA, and source tree SHA; PR evidence additionally binds head, base, and merge SHAs.
 - `produced_at`: RFC 3339 timestamp.
 
 `source.commit_sha` MUST equal `run.tested_sha`, and `source.tree_sha` MUST equal the tree SHA returned by GitHub for that exact commit. For `pull_request` runs, `source.head_sha` and `source.base_sha` are mandatory and MUST remain distinct from `run.tested_sha`. The GitHub workflow-run `head_sha` MUST equal `source.head_sha`. If the tested SHA is a synthetic merge commit rather than the PR head, `source.merge_commit_sha` MUST equal `run.tested_sha`; the GitHub commit object MUST have exactly the recorded base and head SHAs as its two parents. The PR ref MUST resolve to `refs/pull/<number>/merge`. For non-PR runs, `run.tested_sha` MUST equal the GitHub workflow-run `head_sha`. A PR merge SHA MUST NOT be mislabeled as the PR head SHA.
 
-Artifact existence and digest verification require an API-backed verifier that resolves the artifact and hashes its bytes. JSON Schema validation alone is not proof of artifact integrity. If API verification is unavailable, the evidence remains unverified and cannot support `VERIFIED`.
+Artifact existence and digest verification require an API-backed verifier that resolves the artifact, compares GitHub's API digest, hashes the downloaded ZIP bytes, and validates the attempt-binding manifest inside the ZIP. This manifest is required because GitHub's artifact metadata binds to a workflow run ID but does not independently distinguish a rerun attempt. JSON Schema validation alone is not proof of artifact integrity. If API verification is unavailable, the evidence remains unverified and cannot support `VERIFIED`.
 
 Corrections are append-only. A new measurement creates a new run attempt or a new run; a corrected record references the superseded run. Existing records are never silently overwritten.
 
