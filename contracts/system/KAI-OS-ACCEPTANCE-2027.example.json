@@ -1,0 +1,24 @@
+{
+  "contract_id": "KAI-AC-2027",
+  "metric_id": "AC-HW-001",
+  "target": 3,
+  "observed": 0,
+  "unit": "profiles",
+  "status": "BLOCKED",
+  "measured_at": "2026-12-23T00:00:00Z",
+  "repository": "A-TownChain-Okosystems/globus-os",
+  "source_sha": "249cf66ed273eae84991ebc7238068f2c0f04f87",
+  "test_command": "physical E2E qualification procedure",
+  "environment": "physical x86-64 qualification ledger",
+  "evidence": [
+    {
+      "uri": "https://github.com/A-TownChain-Okosystems/globus-os/tree/249cf66ed273eae84991ebc7238068f2c0f04f87",
+      "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+      "kind": "report"
+    }
+  ],
+  "owner": "A-TownChain-Okosystems",
+  "limitations": [
+    "No physical configuration is asserted as qualified by this draft; observed=0 is a placeholder requiring evidence-backed update."
+  ]
+}
