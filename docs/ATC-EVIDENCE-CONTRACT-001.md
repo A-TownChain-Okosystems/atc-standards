@@ -34,7 +34,7 @@ This is inherited from `ATC-EVIDENCE-RUN-LEDGER-001`. Do not introduce `evidence
 
 A measurement is identified within its run by its domain and local target key, such as `test_id`, `target_id`, `profile_id`, or `platform_id`. These local keys do not replace the run identity.
 
-Required run facts include repository, workflow, run_id, run_attempt, tested_sha, and GitHub conclusion. `workflow_id` and workflow path are additional provenance when available. `run_number` MUST NOT be used as identity.
+Required run facts include repository, workflow name, `workflow_id`, `workflow_path`, `run_id`, `run_attempt`, `ref`, `event`, `tested_sha`, and GitHub conclusion. `workflow_id` and workflow path are mandatory provenance, not optional decoration. `run_number` MUST NOT be used as identity.
 
 ## 4. Source and artifact binding
 
@@ -46,7 +46,7 @@ Each evidence record MUST bind:
 - `artifacts[].sha256`: SHA-256 of the downloaded artifact bytes.
 - `produced_at`: RFC 3339 timestamp.
 
-`source.commit_sha` MUST equal `run.tested_sha`. Pull-request head and synthetic merge SHAs are distinct facts and MUST be stored separately when applicable. A PR merge SHA MUST NOT be mislabeled as the PR head SHA.
+`source.commit_sha` MUST equal `run.tested_sha`, and `source.tree_sha` MUST equal the tree SHA returned by GitHub for that exact commit. For `pull_request` runs, `source.head_sha` and `source.base_sha` are mandatory and MUST remain distinct from `run.tested_sha`. The GitHub workflow-run `head_sha` MUST equal `source.head_sha`. If the tested SHA is a synthetic merge commit rather than the PR head, `source.merge_commit_sha` MUST equal `run.tested_sha`; the GitHub commit object MUST have exactly the recorded base and head SHAs as its two parents. The PR ref MUST resolve to `refs/pull/<number>/merge`. For non-PR runs, `run.tested_sha` MUST equal the GitHub workflow-run `head_sha`. A PR merge SHA MUST NOT be mislabeled as the PR head SHA.
 
 Artifact existence and digest verification require an API-backed verifier that resolves the artifact and hashes its bytes. JSON Schema validation alone is not proof of artifact integrity. If API verification is unavailable, the evidence remains unverified and cannot support `VERIFIED`.
 
