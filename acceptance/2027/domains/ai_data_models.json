@@ -1,0 +1,34 @@
+{
+  "domain_id": "ai_data_models",
+  "title": "AI, data, model and training integrity",
+  "status": "DRAFT",
+  "normative": false,
+  "source_scr": "SCR-0127",
+  "evidence_contract": "ATC-EVIDENCE-CONTRACT-001 (PR #149; draft)",
+  "scope": "Dataset provenance, model architecture, training reproducibility, evaluation and safety.",
+  "acceptance_criteria": [
+    "Datasets, preprocessing, tokenizer, training configuration and checkpoints are versioned and digest-bound.",
+    "Evaluation includes task-specific quality, robustness and safety measurements.",
+    "Model claims distinguish implementation, test, CI, E2E and independent verification."
+  ],
+  "evidence_kinds": [
+    "dataset-manifest",
+    "training-config",
+    "checkpoint-digest",
+    "evaluation-report",
+    "safety-report"
+  ],
+  "related_gates": [
+    "G2",
+    "G3",
+    "G5",
+    "G6",
+    "G9"
+  ],
+  "constraints": [
+    "No automatic status promotion.",
+    "Applicability must be justified per repository.",
+    "Evidence binds to exact source and workflow-run identity.",
+    "Additional thresholds require domain-owner review unless already specified by PR #149."
+  ]
+}

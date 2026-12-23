@@ -1,0 +1,31 @@
+{
+  "domain_id": "security_privacy",
+  "title": "Security, privacy and trust boundaries",
+  "status": "DRAFT",
+  "normative": false,
+  "source_scr": "SCR-0127",
+  "evidence_contract": "ATC-EVIDENCE-CONTRACT-001 (PR #149; draft)",
+  "scope": "Threat models, secrets, access control, cryptography and privacy.",
+  "acceptance_criteria": [
+    "Threat model and trust boundaries are documented for security-relevant components.",
+    "Secrets, permissions, cryptographic assumptions and sensitive-data handling are checked.",
+    "Unresolved blocking security findings prevent acceptance; exceptions require authority, scope and expiry."
+  ],
+  "evidence_kinds": [
+    "threat-model",
+    "security-scan",
+    "dependency-audit",
+    "security-review"
+  ],
+  "related_gates": [
+    "G3",
+    "G6",
+    "G9"
+  ],
+  "constraints": [
+    "No automatic status promotion.",
+    "Applicability must be justified per repository.",
+    "Evidence binds to exact source and workflow-run identity.",
+    "Additional thresholds require domain-owner review unless already specified by PR #149."
+  ]
+}

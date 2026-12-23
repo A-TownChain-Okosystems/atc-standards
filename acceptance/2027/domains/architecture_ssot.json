@@ -1,0 +1,32 @@
+{
+  "domain_id": "architecture_ssot",
+  "title": "Architecture, boundaries and canonical SSOT",
+  "status": "DRAFT",
+  "normative": false,
+  "source_scr": "SCR-0127",
+  "evidence_contract": "ATC-EVIDENCE-CONTRACT-001 (PR #149; draft)",
+  "scope": "Canonical implementation, layer boundaries, ownership, dependency direction and duplicate implementation prevention.",
+  "acceptance_criteria": [
+    "One canonical implementation and owner per capability.",
+    "Architecture boundaries, dependencies and exclusions are traceable to authoritative registries.",
+    "Catalog entries, symbol matches and documentation alone never prove implementation."
+  ],
+  "evidence_kinds": [
+    "architecture-map",
+    "ownership-registry",
+    "source-tree-sha",
+    "dependency-graph"
+  ],
+  "related_gates": [
+    "G0",
+    "G1",
+    "G2",
+    "G3"
+  ],
+  "constraints": [
+    "No automatic status promotion.",
+    "Applicability must be justified per repository.",
+    "Evidence binds to exact source and workflow-run identity.",
+    "Additional thresholds require domain-owner review unless already specified by PR #149."
+  ]
+}
