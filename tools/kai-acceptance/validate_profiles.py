@@ -93,7 +93,7 @@ def load_registry(path: Path):
 
     if not result:
         raise ValueError("no repository rows parsed")
-    declared_count = re.search(r"^count:\\s*(\\d+)\\s*$", text, re.M)
+    declared_count = re.search(r"^count:\s*(\d+)\s*$", text, re.M)
     if declared_count and int(declared_count.group(1)) != len(result):
         raise ValueError(
             "declared repository count %s does not match %d registry rows"

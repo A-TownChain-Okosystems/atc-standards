@@ -51,8 +51,8 @@ def sample_profile():
 class AcceptanceProfileTests(unittest.TestCase):
     def test_registry_declared_count_mismatch_rejected(self):
         registry_text = (
-            "count: 2\\n"
-            "repositories:\\n"
+            "count: 2\n"
+            "repositories:\n"
             "  - {name: test-repo, tier: T1, profile: test-repo}\\n"
         )
         with tempfile.TemporaryDirectory() as directory:
