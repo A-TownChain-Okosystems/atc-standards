@@ -1,0 +1,178 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://a-townchain.org/schemas/kai-os-acceptance-2027.schema.json",
+  "title": "KAI-OS Technical Acceptance Evidence Record 2027",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "contract_id",
+    "metric_id",
+    "target",
+    "observed",
+    "unit",
+    "status",
+    "measured_at",
+    "repository",
+    "source_sha",
+    "evidence"
+  ],
+  "properties": {
+    "contract_id": {
+      "const": "KAI-AC-2027"
+    },
+    "metric_id": {
+      "enum": [
+        "AC-REL-001",
+        "AC-REL-002",
+        "AC-REL-003",
+        "AC-REL-004",
+        "AC-SEC-001",
+        "AC-HW-001",
+        "AC-DMA-001",
+        "AC-STO-001",
+        "AC-E2E-001"
+      ]
+    },
+    "target": {
+      "type": "number",
+      "minimum": 0
+    },
+    "observed": {
+      "type": "number",
+      "minimum": 0
+    },
+    "unit": {
+      "enum": [
+        "count",
+        "percent",
+        "profiles",
+        "cases",
+        "paths"
+      ]
+    },
+    "status": {
+      "enum": [
+        "IMPLEMENTED",
+        "TESTED",
+        "CI_VERIFIED",
+        "E2E_VERIFIED",
+        "VERIFIED",
+        "BLOCKED",
+        "RESIDUAL"
+      ]
+    },
+    "measured_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "repository": {
+      "type": "string",
+      "minLength": 3
+    },
+    "source_sha": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{40}$"
+    },
+    "workflow_run_id": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "job_id": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "step_name": {
+      "type": "string",
+      "minLength": 1
+    },
+    "test_command": {
+      "type": "string",
+      "minLength": 1
+    },
+    "environment": {
+      "type": "string",
+      "minLength": 1
+    },
+    "evidence": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "uri",
+          "sha256"
+        ],
+        "properties": {
+          "uri": {
+            "type": "string",
+            "format": "uri"
+          },
+          "sha256": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "kind": {
+            "enum": [
+              "log",
+              "artifact",
+              "report",
+              "hardware-profile",
+              "review"
+            ]
+          }
+        }
+      }
+    },
+    "owner": {
+      "type": "string",
+      "minLength": 1
+    },
+    "reviewer": {
+      "type": "string",
+      "minLength": 1
+    },
+    "limitations": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "status": {
+            "const": "BLOCKED"
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "limitations"
+        ]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "status": {
+            "enum": [
+              "CI_VERIFIED",
+              "E2E_VERIFIED",
+              "VERIFIED"
+            ]
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "workflow_run_id",
+          "job_id",
+          "step_name"
+        ]
+      }
+    }
+  ]
+}
