@@ -51,6 +51,28 @@ Each evidence record MUST bind:
 
 Artifact existence and digest verification require an API-backed verifier that resolves the artifact, compares GitHub's API digest, hashes the downloaded ZIP bytes, and validates the attempt-binding manifest inside the ZIP. This manifest is required because GitHub's artifact metadata binds to a workflow run ID but does not independently distinguish a rerun attempt. JSON Schema validation alone is not proof of artifact integrity. If API verification is unavailable, the evidence remains unverified and cannot support `VERIFIED`.
 
+The binding manifest uses these exact JSON keys:
+
+```json
+{
+  "manifest_version": "1.0.0",
+  "repository": "A-TownChain-Okosystems/<repo>",
+  "workflow_id": 123456,
+  "workflow_path": ".github/workflows/ci.yml",
+  "run_id": 987654,
+  "run_attempt": 1,
+  "tested_sha": "<40-hex>",
+  "source_commit_sha": "<40-hex>",
+  "source_tree_sha": "<40-hex>"
+}
+```
+
+For `pull_request` events it MUST additionally contain `source_head_sha`,
+`source_base_sha`, and `source_merge_commit_sha` (use JSON `null` when the
+tested commit is the PR head rather than a synthetic merge commit). These fields
+are checked against the registry record and, for synthetic merges, the GitHub
+commit object's exact two-parent relationship.
+
 Corrections are append-only. A new measurement creates a new run attempt or a new run; a corrected record references the superseded run. Existing records are never silently overwritten.
 
 ## 5. Evidence domains and minimum acceptance
