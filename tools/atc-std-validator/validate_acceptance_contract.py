@@ -53,7 +53,7 @@ def main() -> int:
             print(f"FAIL KAI-AC-2027: front matter {key!r} must equal {value!r}")
             return 1
 
-    contract_ids = set(re.findall(r"\|\s*(AC-[A-Z]+-\d{3})\s*\|", contract_text))
+    contract_ids = set(re.findall(r"\|\s*(AC-[A-Z]+(?:-[A-Z]+)*-\d{3})\s*\|", contract_text))
     schema_ids = set(schema["properties"]["metric_id"]["enum"])
     if contract_ids != schema_ids:
         print(
