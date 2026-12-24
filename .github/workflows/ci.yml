@@ -25,7 +25,8 @@ jobs:
         run: |
           pip install jsonschema==4.26.0 -q
           python3 tools/atc-std-validator/validate_acceptance_contract.py
-      \n      - name: ATC Repository Audit (self-compliance, Level R3)
+
+      - name: ATC Repository Audit (self-compliance, Level R3)
         run: python3 tools/atc-repo-audit/atc_repo_audit.py . --level R3
       
       - name: ATC Standards Validation — Registry-Driven (all 431 standards)
