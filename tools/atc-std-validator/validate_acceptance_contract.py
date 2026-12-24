@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Validate KAI-AC-2027 contract, schema and example evidence record."""
+
 from __future__ import annotations
 
 import json
