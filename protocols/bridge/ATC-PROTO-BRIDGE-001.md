@@ -460,7 +460,43 @@ For every negative vector, the test MUST assert that no unauthorized spendable s
 
 Rust and any other supported implementation MUST consume the same versioned golden vectors and produce byte-identical envelopes, message IDs, signing digests, replay keys and state-transition outcomes. Test vectors MUST be stored as versioned artifacts and bound to exact source and test commit SHAs.
 
-## §18. Requirement-to-evidence matrix
+## §18. Normative requirement catalogue
+
+Every requirement below is independently identifiable and has an observable acceptance criterion. The implementation owner is the canonical `a-townchain/components/interop` component owner unless the requirement explicitly belongs to an existing authority (identity, capability, cryptography, validator set, storage or destination execution). No requirement authorizes a duplicate implementation.
+
+| Requirement ID | Normative requirement | Validation / acceptance criterion | Primary evidence owner |
+|---|---|---|---|
+| REQ-BRIDGE-001 | Every participating domain MUST have one stable 32-byte domain identity and canonical chain reference. | Unknown, duplicate, malformed and ambiguous identities are rejected. | Domain registry / interop |
+| REQ-BRIDGE-002 | Every message MUST bind source, destination, chain references, channel and profile version. | Wrong direction, domain, chain or channel negative vectors reject without state change. | Interop |
+| REQ-BRIDGE-003 | A-TownChain chain ID MUST be 658467 and MUST be encoded as unsigned 64-bit in its profile. | Golden vector verifies exact chain-ID bytes; remote IDs are never inferred from this value. | A-TownChain profile |
+| REQ-BRIDGE-004 | The v1 message envelope MUST contain every required field in §5.1 and no ambiguous consensus field. | Schema validation rejects missing, duplicate, malformed and unsupported critical fields. | Interop |
+| REQ-BRIDGE-005 | Envelope encoding MUST be deterministic CBOR under §5.2. | Cross-language golden bytes match; non-canonical encodings reject. | Interop |
+| REQ-BRIDGE-006 | Message IDs MUST be computed exactly under §5.3. | Positive and mutation vectors reproduce the same 32-byte identifier; tampering changes/rejects it. | Interop |
+| REQ-BRIDGE-007 | Validator signing digests MUST use the exact domain-separated preimage in §5.3. | Signing-digest vectors match byte-for-byte; wrong-domain signatures fail. | Canonical crypto authority / interop |
+| REQ-BRIDGE-008 | An activated domain MUST have an approved Domain Profile and real proof verifier. | Missing, mock, permissive or revoked verifier profiles are rejected; unsupported domains remain disabled. | Domain profile owner |
+| REQ-BRIDGE-009 | State-changing messages MUST prove source inclusion and profile-defined finality. | Invalid proof, wrong trust root, insufficient finality and reorganization vectors fail closed. | Domain verifier |
+| REQ-BRIDGE-010 | Validator membership and voting weight MUST come from one immutable, content-addressed validator-set snapshot. | Submitter-supplied denominator, unknown/revoked validator and set mismatch are rejected. | Canonical validator authority |
+| REQ-BRIDGE-011 | Validator signatures MUST be cryptographically verified using the specified profile and existing canonical crypto implementation. | Empty, malformed, tampered, high-S, wrong-key and wrong-digest signatures fail. | Canonical crypto authority / interop |
+| REQ-BRIDGE-012 | Accepted voting weight MUST satisfy `3 × signed_weight > 2 × total_active_weight` using checked integer arithmetic. | Boundary vectors below, at and above threshold; overflow and duplicate-weight tests. | Validator authority / interop |
+| REQ-BRIDGE-013 | Every accepted message MUST have a persistent unique replay key. | Duplicate delivery after process restart and snapshot restore is rejected without state mutation. | Canonical storage authority / interop |
+| REQ-BRIDGE-014 | Nonce scope and channel ordering MUST follow the activated profile. | Repeated nonce, rollback, gap, stale-window and out-of-order vectors follow the declared mode. | Interop |
+| REQ-BRIDGE-015 | Expiry and clock-skew limits MUST be finite and profile-defined. | Expired, future-issued and overlong-lifetime messages reject deterministically. | Domain profile / interop |
+| REQ-BRIDGE-016 | Every asset MUST use one approved, unique and versioned mapping. | Unknown, duplicate, retired, wrong-domain and wrong-decimal mappings reject. | Asset authority / interop |
+| REQ-BRIDGE-017 | Asset transfers MUST preserve the conservation invariant in §9.3. | Property tests prove minted outstanding never exceeds backing; burn/unlock cannot exceed finalized unconsumed burns. | Asset authority / interop |
+| REQ-BRIDGE-018 | Replay consumption, message state and asset accounting MUST commit atomically or use the defined non-spendable pending state. | Failure injection at every transition proves no partial spendable credit or duplicate release. | Destination execution / storage |
+| REQ-BRIDGE-019 | Message lifecycle transitions MUST be monotonic, authorized and idempotent. | Illegal-transition and duplicate-retry vectors return prior durable result and do not re-execute. | Interop |
+| REQ-BRIDGE-020 | Relayers MUST authenticate and be authorized through existing identity/capability authorities. | Unauthorized, revoked and overprivileged relayer tests fail; no parallel authority is created. | Canonical identity/capability authority |
+| REQ-BRIDGE-021 | Required message, proof, validator, replay, state and accounting evidence MUST persist across restart and failover. | Crash/restart, snapshot/restore and failover tests reproduce exact durable outcomes. | Canonical storage authority / interop |
+| REQ-BRIDGE-022 | Bridge, channel and asset mapping MUST support fail-closed halt and governed unhalt. | Halt blocks state changes; unauthorized unhalt is rejected; audit remains readable. | Governance / interop |
+| REQ-BRIDGE-023 | Every activated profile MUST define finite resource bounds. | Boundary and over-limit tests reject before state mutation; no unbounded retry/allocation. | Domain profile / interop |
+| REQ-BRIDGE-024 | Critical operations MUST emit auditable records without secrets or sensitive payload leakage. | Audit schema tests verify required fields and secret-redaction tests pass. | Audit authority / interop |
+| REQ-BRIDGE-025 | Unsupported versions, downgrade attempts and unknown critical fields MUST be rejected. | Compatibility and downgrade vectors reject deterministically. | Interop |
+| REQ-BRIDGE-026 | Positive and negative conformance vectors MUST cover every activated domain and all security-critical transitions. | Exact-SHA test results bind vectors, source and test commits; all negative vectors assert no unauthorized state mutation. | Interop / domain profile owner |
+| REQ-BRIDGE-027 | Cross-language implementations MUST produce identical canonical bytes, identifiers and state outcomes. | Shared golden vectors pass on each supported implementation and exact commit SHA. | Each implementation owner |
+| REQ-BRIDGE-028 | Activation MUST require Technical, Security and Architecture PASS plus recorded Owner approval. | Review package, requirement matrix, decision record, registry and changelog are synchronized. | Standards Governance / Owner |
+
+## §18.1 Requirement-to-evidence matrix
+
 
 | Requirement group | Sections | Required evidence |
 |---|---|---|
