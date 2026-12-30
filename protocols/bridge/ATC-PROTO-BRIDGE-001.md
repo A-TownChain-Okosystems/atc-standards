@@ -149,7 +149,7 @@ The outer transport object MUST carry the canonical 21-field envelope, the canon
 
 ### 5.2 Canonical encoding
 
-The envelope MUST use deterministic CBOR under RFC 8949 deterministic encoding rules, with the field order and fixed integer widths above treated as the ATC Bridge v1 schema. Maps with duplicate keys, indefinite-length values, non-minimal integer encodings, unknown critical fields, invalid UTF-8, floating-point amounts, trailing bytes and alternate encodings MUST be rejected.
+The envelope MUST be encoded as a definite-length CBOR array of exactly 21 top-level elements, in the order listed in §5.1, under RFC 8949 deterministic encoding rules. The `protocol_version` element MUST be a definite-length two-element array [major, minor]. All unsigned integers MUST use the shortest permitted CBOR encoding; the schema's u16/u32/u64/u128 bounds are validation limits, not fixed-width byte serialization. The array representation is intentional: it makes field order unambiguous and avoids map-key ordering differences. Indefinite-length arrays/strings, non-minimal integer encodings, wrong array lengths, invalid UTF-8, floating-point amounts, trailing bytes and alternate encodings MUST be rejected.
 
 The canonical encoder MUST emit one byte sequence for one logical envelope. The decoder MUST reject non-canonical input; it MUST NOT silently normalize it.
 
