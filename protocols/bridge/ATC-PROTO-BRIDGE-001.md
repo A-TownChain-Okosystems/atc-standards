@@ -15,6 +15,7 @@ protocol:
     - ATC-STD-PROTOCOL-001
     - ATC-STD-241
     - ATC-STD-242
+    - ATC-STD-243
     - ATC-PROTO-TX-001
 ---
 
@@ -142,7 +143,7 @@ The message identifier MUST be:
 
 The validator signing digest MUST be:
 
-`signing_digest = SHA256("ATC-BRIDGE-SIGN-V1" || 0x00 || canonical_envelope_with_message_id || proof_commitment)`
+`signing_digest = SHA256("ATC-BRIDGE-SIGN-V1" || 0x00 || canonical_envelope_with_message_id)`
 
 The literal domain strings are ASCII and MUST be encoded exactly as shown. Concatenation is byte concatenation, not string formatting. All lengths and field encodings are those defined by §5.1 and §5.2.
 
@@ -226,7 +227,7 @@ The accepted voting weight MUST be strictly greater than two thirds of the total
 
 `3 × signed_weight > 2 × total_active_weight`
 
-All arithmetic MUST be checked integer arithmetic. Overflow, duplicate signatures, unknown validators, repeated validator identities and invalid signatures MUST contribute zero weight and MUST cause a validation failure when present in a submitted attestation bundle.
+All arithmetic MUST be overflow-safe integer arithmetic. Implementations MUST use a sufficiently wide intermediate type or an equivalent quotient/remainder comparison so that the threshold check itself cannot overflow. Duplicate signatures, unknown validators, repeated validator identities and invalid signatures MUST contribute zero weight and MUST cause a validation failure when present in a submitted attestation bundle.
 
 The denominator MUST be derived from the exact immutable validator-set snapshot. A submitter MUST NOT choose or reduce the denominator.
 
