@@ -237,7 +237,9 @@ The validator-set snapshot MUST be obtained from the configured canonical author
 
 ### 7.2 Signature verification
 
-For the initial A-TownChain validator-signature profile, implementations MUST reuse the existing canonical ATC secp256k1 implementation and MUST use:
+Each validator identity MUST bind a distinct, explicitly authorized `BRIDGE_ATTESTATION` key purpose through the existing canonical identity and validator authorities. A transaction/account key or consensus-signing key MUST NOT be reused for bridge attestations unless the authority explicitly provisions a cryptographically distinct keypair and records the bridge-only purpose; key material MUST NOT be copied into a bridge-local registry. The binding MUST include validator identity, key identifier, algorithm profile, activation/retirement boundary and revocation state. Rotation and revocation MUST be resolved from the same authoritative identity/validator lifecycle used to select the validator-set snapshot. If the canonical authorities cannot prove the bridge-attestation purpose and binding, the validator MUST be ineligible and the operation MUST fail closed.
+
+For the initial A-TownChain bridge-attestation signature profile, implementations MUST reuse the existing canonical ATC secp256k1 implementation and MUST use:
 - ECDSA over secp256k1;
 - SHA-256 signing digest as defined in §5.3;
 - RFC 6979 deterministic nonce generation for locally produced signatures;
@@ -245,19 +247,15 @@ For the initial A-TownChain validator-signature profile, implementations MUST re
 - 33-byte SEC1 compressed public keys;
 - fixed-width 32-byte `r` and 32-byte `s` values.
 
-Verification MUST reject malformed encodings, invalid curve points, out-of-range scalars, high-S signatures, incorrect signing digests and signatures from keys not bound to the selected validator-set snapshot.
+Verification MUST reject malformed encodings, invalid curve points, out-of-range scalars, high-S signatures, incorrect signing digests and signatures whose key-purpose binding is absent, inactive, revoked or not bound to the selected validator-set snapshot.
 
 This section does not authorize a second cryptographic implementation. Other algorithms require an explicitly versioned signature profile and security review; silent algorithm negotiation is prohibited.
 
 ### 7.3 Quorum
 
-The accepted voting weight MUST be strictly greater than two thirds of the total non-revoked voting weight in the referenced validator set:
+The quorum threshold MUST be supplied by the existing canonical validator/consensus authority as part of the versioned validator-attestation profile selected for the exact validator-set snapshot. The profile MUST bind the threshold numerator, denominator, comparison operator, treatment of inactive/revoked members and snapshot-selection boundary, and MUST identify the authority path, schema/version and exact source SHA. The threshold MUST be approved by the authority owner before activation; it MUST NOT be inferred from this protocol, selected by a relayer/submitter, or introduced as a bridge-local governance rule. If no unambiguous approved threshold is available, no attestation quorum can be accepted and the operation MUST fail closed. No parallel bridge validator registry or quorum authority is permitted.
 
-`3 × signed_weight > 2 × total_active_weight`
-
-All arithmetic MUST be overflow-safe integer arithmetic. Implementations MUST use a sufficiently wide intermediate type or an equivalent quotient/remainder comparison so that the threshold check itself cannot overflow. Duplicate signatures, unknown validators, repeated validator identities and invalid signatures MUST contribute zero weight and MUST cause a validation failure when present in a submitted attestation bundle.
-
-The denominator MUST be derived from the exact immutable validator-set snapshot. A submitter MUST NOT choose or reduce the denominator.
+The comparison MUST use overflow-safe integer arithmetic. Duplicate signatures, unknown validators, repeated validator identities and invalid signatures MUST contribute zero weight and MUST cause validation failure when present in a submitted attestation bundle. The denominator MUST be derived exclusively from the exact immutable validator-set snapshot and its authoritative profile; a submitter MUST NOT choose or reduce it.
 
 ### 7.4 Validator-set changes
 
@@ -318,13 +316,15 @@ A mapping MUST NOT switch modes mid-transfer. Mode changes require a governed mi
 
 ### 9.3 Conservation invariant
 
-For every asset mapping, the implementation MUST maintain a deterministic accounting invariant:
+Every asset mapping MUST define positive integer conversion ratios from source and destination smallest units into one canonical accounting unit: `source_to_canonical = source_num/source_den` and `destination_to_canonical = destination_num/destination_den`. The profile MUST define the canonical unit, require exact divisibility for every accepted conversion, and specify whether any non-representable remainder is rejected or accumulated as non-spendable dust. Floating-point arithmetic and implicit decimal scaling are prohibited.
 
-`destination_minted_outstanding ≤ source_locked_backing - source_unlocked_backing`
+For each mapping and direction, the implementation MUST maintain the invariant in canonical units:
 
-For burn/unlock flows, the amount unlocked MUST NOT exceed the amount of valid, finalized and previously unconsumed burns for the exact mapping and direction.
+`destination_minted_outstanding_canonical ≤ source_locked_backing_canonical - source_unlocked_backing_canonical - source_fees_canonical`
 
-Fees, decimals and conversion ratios MUST be explicit integer rules. Rounding MUST be deterministic; a transfer that cannot be represented exactly under the mapping MUST be rejected or handled by an explicitly specified dust rule. Floating-point arithmetic is prohibited.
+All terms MUST be derived by checked integer conversion under the mapping's ratios; a conversion that overflows, is not exactly representable, or would make the right-hand side negative MUST be rejected without state mutation. Fees MUST be assigned to an explicit beneficiary or retained in backing and MUST NOT be silently removed from the conservation calculation. Dust MUST be accounted for separately and MUST NOT be spendable or counted as backing until reconciled by a governed rule.
+
+For BURN/UNLOCK flows, the amount unlocked MUST NOT exceed the canonical-unit amount of valid, finalized and previously unconsumed burns for the exact mapping and direction, less only explicitly authorized fees. Implementations MUST use checked integer arithmetic for every multiplication, division, subtraction and accumulation.
 
 ### 9.4 Atomicity and no partial credit
 
@@ -334,20 +334,25 @@ Any failed step MUST leave either the prior state unchanged or a durable, non-sp
 
 ## §10. Message lifecycle and state machine
 
-The canonical message lifecycle is:
+The canonical message lifecycle is `OBSERVED → PROOF_VERIFIED → ATTESTED → READY → EXECUTED → ACKNOWLEDGED`. The following table is exhaustive; any transition not listed MUST be rejected without state mutation.
 
-`OBSERVED → PROOF_VERIFIED → ATTESTED → READY → EXECUTED → ACKNOWLEDGED`
+| From | To | Required trigger and evidence | Durable effects / retry rule |
+|---|---|---|---|
+| `OBSERVED` | `PROOF_VERIFIED` | Activated Domain Profile verifier validates source event, inclusion and finality; envelope/domain/payload/proof commitments match. | Persist verifier/profile version and proof result. Idempotent for the same immutable proof commitment. |
+| `OBSERVED` | `REJECTED` | Malformed envelope, unsupported profile, invalid proof or immutable commitment mismatch. | Persist rejection code and evidence digest; terminal for this message ID. |
+| `OBSERVED` | `EXPIRED` | Profile clock/TTL rules establish expiry before proof acceptance. | Persist expiry decision; terminal for this message ID. |
+| `PROOF_VERIFIED` | `ATTESTED` | Distinct bridge-attestation key bindings are valid and signatures satisfy the authority-approved threshold for the referenced validator-set snapshot. | Persist exact validator-set ID, signatures, key-purpose records and threshold profile version. Idempotent for identical evidence. |
+| `PROOF_VERIFIED` | `REJECTED` | Invalid, revoked, duplicate or insufficient attestation evidence. | Persist rejection code; terminal for this message ID. |
+| `ATTESTED` | `READY` | Replay/nonce/order checks, channel state, asset mapping, limits and destination execution preconditions all pass. | Persist a non-spendable readiness record; do not mint, unlock or expose spendable credit. Repeated evaluation returns the same readiness result. |
+| `ATTESTED` | `REJECTED` | Replay conflict, invalid nonce/order, inactive mapping, failed authorization or violated resource limit. | Persist rejection code; terminal for this message ID. |
+| `READY` | `EXECUTED` | Destination transaction atomically commits replay consumption, message transition, asset accounting and audit record; all proofs and authorization remain valid at commit. | Persist transaction/result reference and accounting delta. Exactly-once effect; retry returns the prior committed result. |
+| `READY` | `HALTED` | Profile/bridge/channel/mapping halt or a detected safety invariant violation before commit. | Persist halt scope and reason; no spendable credit or partial accounting. |
+| `EXECUTED` | `ACKNOWLEDGED` | Authenticated acknowledgement binds exact message ID and durable destination execution result. | Persist acknowledgement and source reconciliation status; retries are idempotent. |
+| `HALTED` | `RECOVERY_PENDING` | Authorized governance incident action opens a recovery case with immutable evidence bundle. | Persist incident ID, authorized actor and recovery checkpoint; state-changing transfer remains disabled. |
+| `RECOVERY_PENDING` | `READY` | Recovery authority proves all invariants, reconciles replay/accounting state and records a reviewed recovery decision; fresh execution preconditions pass. | Persist recovery decision and checkpoint; no prior execution may be repeated. |
+| `RECOVERY_PENDING` | `REJECTED` | Recovery authority determines the message cannot safely proceed. | Persist final disposition; terminal for this message ID. |
 
-Permitted terminal or exceptional states are `REJECTED`, `EXPIRED`, `HALTED` and `RECOVERY_PENDING`.
-
-Rules:
-1. State transitions MUST be monotonic and validated against an explicit transition table.
-2. No transition may skip proof verification, attestation or replay validation.
-3. `EXECUTED` MUST mean the destination state transition and asset accounting committed durably.
-4. `ACKNOWLEDGED` MUST reference the exact message ID and destination execution result.
-5. A rejected or expired message MUST NOT be reactivated with the same message ID.
-6. A retry MUST be idempotent and MUST return the prior durable outcome for an already processed message.
-7. An operator MUST NOT manually change a message into `EXECUTED` or `ACKNOWLEDGED` without the corresponding cryptographic and state evidence.
+`REJECTED` and `EXPIRED` are terminal. `ACKNOWLEDGED` is terminal. A message in `HALTED` or `RECOVERY_PENDING` MUST NOT resume without the listed authority and evidence. The destination commit boundary MUST atomically include replay-key/nonce consumption, asset-accounting deltas, `EXECUTED` status and audit record; before that boundary, any pending state MUST remain non-spendable. A retry MUST return the prior durable outcome and MUST NOT repeat a committed effect. An operator MUST NOT manually change a message into `EXECUTED` or `ACKNOWLEDGED` without the corresponding cryptographic and state evidence.
 
 ## §11. Relayer authentication and authorization
 
