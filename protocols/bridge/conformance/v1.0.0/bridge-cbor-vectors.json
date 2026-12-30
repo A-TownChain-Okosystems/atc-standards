@@ -1,0 +1,57 @@
+{
+  "schema": "ATC-PROTO-BRIDGE-001-conformance-vectors",
+  "schema_version": "1.0.0-draft",
+  "status": "draft",
+  "encoding": "RFC8949 deterministic CBOR definite-length arrays",
+  "vectors": [
+    {
+      "vector_id": "BRIDGE-CBOR-001",
+      "purpose": "canonical-envelope-message-id-signing-digest-positive-vector",
+      "protocol_id": "ATC-PROTO-BRIDGE-001",
+      "protocol_version": [1, 0],
+      "message_type": "LOCK",
+      "source_domain_id": "1111111111111111111111111111111111111111111111111111111111111111",
+      "source_chain_ref": "atc:658467",
+      "destination_domain_id": "2222222222222222222222222222222222222222222222222222222222222222",
+      "destination_chain_ref": "test:1",
+      "channel_id": "3333333333333333333333333333333333333333333333333333333333333333",
+      "source_height": 100,
+      "source_event_index": 2,
+      "sender_id": "4444444444444444444444444444444444444444444444444444444444444444",
+      "recipient_id": "5555555555555555555555555555555555555555555555555555555555555555",
+      "nonce": 7,
+      "asset_id": "6666666666666666666666666666666666666666666666666666666666666666",
+      "amount": 1000,
+      "payload_bytes_hex": "8501644c4f434b58205555555555555555555555555555555555555555555555555555555555555555582066666666666666666666666666666666666666666666666666666666666666661903e8",
+      "proof_bytes_hex": "010203040506",
+      "issued_at": 1800000000,
+      "expires_at": 1800003600,
+      "validator_set_id": "7777777777777777777777777777777777777777777777777777777777777777",
+      "payload_commitment": "446b07497289dff6bdfca0f9c9797049a138d0cdaadc955eb4aa784e3e47c958",
+      "proof_commitment": "114e95255f88f9dff6aad8c51a7e8bf690e1818e4442fd67fced7df5250094a0",
+      "message_id_preimage_hex": "94744154432d50524f544f2d4252494447452d303031820100644c4f434b582011111111111111111111111111111111111111111111111111111111111111116a6174633a3635383436375820222222222222222222222222222222222222222222222222222222222222222266746573743a3158203333333333333333333333333333333333333333333333333333333333333333186402582044444444444444444444444444444444444444444444444444444444444444445820555555555555555555555555555555555555555555555555555555555555555507582066666666666666666666666666666666666666666666666666666666666666661903e85820446b07497289dff6bdfca0f9c9797049a138d0cdaadc955eb4aa784e3e47c9581a6b49d2001a6b49e010582077777777777777777777777777777777777777777777777777777777777777775820114e95255f88f9dff6aad8c51a7e8bf690e1818e4442fd67fced7df5250094a0",
+      "message_id": "024e89906848699080caf3570174281ca202d8eb96a1b8c43e5d882f30389b6f",
+      "canonical_envelope_hex": "95744154432d50524f544f2d4252494447452d303031820100644c4f434b5820024e89906848699080caf3570174281ca202d8eb96a1b8c43e5d882f30389b6f582011111111111111111111111111111111111111111111111111111111111111116a6174633a3635383436375820222222222222222222222222222222222222222222222222222222222222222266746573743a3158203333333333333333333333333333333333333333333333333333333333333333186402582044444444444444444444444444444444444444444444444444444444444444445820555555555555555555555555555555555555555555555555555555555555555507582066666666666666666666666666666666666666666666666666666666666666661903e85820446b07497289dff6bdfca0f9c9797049a138d0cdaadc955eb4aa784e3e47c9581a6b49d2001a6b49e010582077777777777777777777777777777777777777777777777777777777777777775820114e95255f88f9dff6aad8c51a7e8bf690e1818e4442fd67fced7df5250094a0",
+      "signing_digest": "02e094e374c9d53fbc17c267289827c3496e7f51ab74c1a6f137c8ad53ddb59f",
+      "notes": "Synthetic serialization vector only; the proof bytes are placeholders and are not a valid source proof. This vector is not evidence of validator signature verification, finality, authorization, asset backing, or executable bridge transfer."
+    }
+  ],
+  "negative_vector_requirements": [
+    {"vector_id":"BRIDGE-CBOR-NEG-001","mutation":"remove one top-level field","expected":"reject before state mutation"},
+    {"vector_id":"BRIDGE-CBOR-NEG-002","mutation":"add an extra top-level field","expected":"reject before state mutation"},
+    {"vector_id":"BRIDGE-CBOR-NEG-003","mutation":"encode an indefinite-length array","expected":"reject as non-canonical"},
+    {"vector_id":"BRIDGE-CBOR-NEG-004","mutation":"encode an integer with a non-minimal representation","expected":"reject as non-canonical"},
+    {"vector_id":"BRIDGE-CBOR-NEG-005","mutation":"encode amount above 2^128-1","expected":"reject range violation"},
+    {"vector_id":"BRIDGE-CBOR-NEG-006","mutation":"use CBOR float for amount","expected":"reject type violation"},
+    {"vector_id":"BRIDGE-CBOR-NEG-007","mutation":"alter payload bytes without updating commitment","expected":"reject commitment mismatch"},
+    {"vector_id":"BRIDGE-CBOR-NEG-008","mutation":"alter proof bytes without updating commitment","expected":"reject commitment mismatch"},
+    {"vector_id":"BRIDGE-CBOR-NEG-009","mutation":"alter message_id while keeping other fields","expected":"reject recomputed message_id mismatch"},
+    {"vector_id":"BRIDGE-CBOR-NEG-010","mutation":"alter a signed envelope field while retaining old attestation","expected":"reject signature verification"}
+  ],
+  "evidence_constraints": [
+    "All expected values are bound to this exact fixture revision and must be recomputed by at least two independent implementations before acceptance.",
+    "This fixture is not a production proof, validator-set vector, or end-to-end conformance result.",
+    "Test execution evidence must record source SHA, test SHA, fixture blob SHA, workflow run ID, toolchain, result and reviewer.",
+    "No vector may be marked PASS from documentation review alone."
+  ]
+}
