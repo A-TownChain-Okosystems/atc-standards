@@ -101,7 +101,7 @@ A verifier MUST compare every envelope domain field against the locally activate
 
 ### 5.1 Required fields
 
-The v1 envelope MUST contain exactly these consensus-relevant fields, in the specified order:
+The v1 envelope MUST contain exactly these 21 consensus-relevant fields, in the specified order. Each table row is one top-level CBOR array element; the `protocol_version` value is itself a two-element array of unsigned integers [major, minor].
 
 | Order | Field | Type | Rule |
 |---:|---|---|---|
@@ -129,6 +129,24 @@ The v1 envelope MUST contain exactly these consensus-relevant fields, in the spe
 
 Proof bytes, signatures and transport metadata are carried in the outer transport object and are not allowed to alter the canonical envelope. The transport object MUST identify the exact envelope bytes and proof bytes by their commitments.
 
+### 5.1.1 Mapping to the mandatory nine-field protocol envelope
+
+The detailed bridge envelope is an extension of, not a replacement for, the nine mandatory fields in ATC-STD-PROTOCOL-001 §4. The mapping is:
+
+| ATC-STD-PROTOCOL-001 field | Bridge v1 representation |
+|---|---|
+| `protocol` | `protocol_id` |
+| `version` | `protocol_version` |
+| `message_type` | `message_type` |
+| `message_id` | `message_id` |
+| `timestamp` | `issued_at` |
+| `sender` | `sender_id` |
+| `nonce` | `nonce` |
+| `payload` | Canonical payload bytes whose SHA-256 commitment is `payload_commitment`; the payload MUST include the operation-specific data required by the message type and MUST be separately length-bounded by the Domain Profile. |
+| `signature` | The validator attestation bundle carried by the outer transport object and verified under §7; it MUST bind the signing digest in §5.3. |
+
+The outer transport object MUST carry the canonical 21-field envelope, the canonical payload bytes, the source proof bytes (or immutable proof reference), and the validator attestation bundle. It MUST NOT change the bytes covered by the message ID or signing digest. The payload commitment MUST be recomputed by the receiver before proof or signature acceptance. This mapping preserves the umbrella envelope contract while allowing bridge-specific domain, channel, asset, proof and validator-set bindings.
+
 ### 5.2 Canonical encoding
 
 The envelope MUST use deterministic CBOR under RFC 8949 deterministic encoding rules, with the field order and fixed integer widths above treated as the ATC Bridge v1 schema. Maps with duplicate keys, indefinite-length values, non-minimal integer encodings, unknown critical fields, invalid UTF-8, floating-point amounts, trailing bytes and alternate encodings MUST be rejected.
@@ -140,6 +158,8 @@ The canonical encoder MUST emit one byte sequence for one logical envelope. The 
 The message identifier MUST be:
 
 `message_id = SHA256("ATC-BRIDGE-MSG-V1" || 0x00 || canonical_envelope_without_message_id)`
+
+For this preimage, the encoder MUST serialize the same 21-element schema with element 4 (`message_id`, zero-based index 3) omitted, producing a definite-length 20-element CBOR array. No null placeholder is used.
 
 The validator signing digest MUST be:
 
