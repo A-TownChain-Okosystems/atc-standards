@@ -97,14 +97,35 @@ The three reviews MUST record reviewer identity, exact reviewed commit SHA, find
 
 | Gate | State | Reason |
 |---|---|---|
-| CI | BLOCKED / QUEUED | Workflow jobs have not completed on current reviewed HEAD. |
-| Technical review | REQUEST_CHANGES | Pre-review findings BR-TECH-001..004 and BR-CONF-001 recorded in PR-155-pre-review.md; executable cross-implementation evidence remains open. |
+| CI | PASS (12/12) | All 12 required repository workflows completed successfully on protocol HEAD `85661efb46436b811ef52f0d7dd50ccbba36f7c5`; this is standards CI only, not bridge conformance. |
+| Technical review | REQUEST_CHANGES | Requirement-by-requirement review of all 28 IDs is recorded in `protocols/bridge/reviews/TECHNICAL-REVIEW-85661.md`; BR-TECH-005..008 and implementation/provider blockers remain open. |
 | Independent Security review | OPEN | No independent reviewer or formal ATC-STD-242 review record is present. |
-| Architecture review | REQUEST_CHANGES | BR-ARCH-001..003: ATC-STD-241/242/243 retain stale atc-interop path; ATC-STD-243 slot criteria are mis-scoped; provider SHAs remain unbound. |
+| Architecture review | REQUEST_CHANGES | BR-ARCH-001..003 and provider inventory in the technical review: stale normative paths, mis-scoped ATC-STD-243 criteria, and no activated canonical crypto/identity/validator/storage/execution APIs. |
 | Exact-SHA conformance | PARTIAL | Evidence contract and one synthetic serialization vector exist; implementation/provider bindings and executable tests remain open. |
 | Owner APPROVED / freeze | BLOCKED | No three-review PASS package, no closed critical findings and no Owner decision record. |
 
-## 8. Change control
+## 8. Requirement-to-suite traceability
+
+| Requirement IDs | Normative clauses | Required suite(s) | Acceptance evidence |
+|---|---|---|---|
+| REQ-BRIDGE-001..003 | §4 | CONF-BRIDGE-ID | Profile/domain golden vectors and wrong-chain/domain/direction tests; provider path and SHA. |
+| REQ-BRIDGE-004..007 | §5 | CONF-BRIDGE-ENC, CONF-BRIDGE-COMMIT, CONF-BRIDGE-CRYPTO | Executable outer-envelope, canonical-CBOR, u128, commitment, message-ID and signing-digest vectors. |
+| REQ-BRIDGE-008..009 | §6 | CONF-BRIDGE-PROOF | Approved Domain Profile plus real verifier positive/negative vectors and exact verifier SHA. |
+| REQ-BRIDGE-010..012 | §7 | CONF-BRIDGE-CRYPTO, CONF-BRIDGE-QUORUM | Canonical validator-set snapshot, key-role binding, signature and quorum boundary vectors. |
+| REQ-BRIDGE-013..015 | §8 | CONF-BRIDGE-REPLAY | Durable replay/nonce store, restart/rollback/window/expiry tests. |
+| REQ-BRIDGE-016..018 | §9 | CONF-BRIDGE-ASSET, CONF-BRIDGE-ATOMIC | Canonical-unit accounting, conversion/fee/dust vectors, atomic failure injection. |
+| REQ-BRIDGE-019 | §10 | CONF-BRIDGE-ATOMIC | Full transition-table coverage, illegal edge, duplicate retry and crash-recovery tests. |
+| REQ-BRIDGE-020 | §11 | CONF-BRIDGE-RELAYER | Identity/capability integration and least-privilege/revocation tests. |
+| REQ-BRIDGE-021..022 | §12 | CONF-BRIDGE-RECOVERY | Durable journal, snapshot/failover, halt and governed-unhalt tests. |
+| REQ-BRIDGE-023 | §13 | CONF-BRIDGE-RESOURCE | Numeric limit boundaries and over-limit no-mutation tests. |
+| REQ-BRIDGE-024 | §14 | CONF-BRIDGE-AUDIT | Complete audit schema, integrity, retention and secret-redaction tests. |
+| REQ-BRIDGE-025 | §16 | CONF-BRIDGE-COMPAT | Supported-version matrix, downgrade and unknown-critical-field vectors. |
+| REQ-BRIDGE-026..027 | §17 | All applicable suites, CROSS-IMPLEMENTATION, CONF-BRIDGE-E2E | Executable positive/negative fixture set, independent encoders, Rust parity and end-to-end failure/recovery. |
+| REQ-BRIDGE-028 | §19 | GOVERNANCE | Exact-SHA Technical/Security/Architecture review records, formal SCR and Owner decision. |
+
+Requirement-level dispositions and provider blob SHAs are recorded in `protocols/bridge/reviews/TECHNICAL-REVIEW-85661.md`. The traceability matrix defines required evidence; it does not mark blocked suites as passed.
+
+## 9. Change control
 
 ATC-STD-241 and ATC-STD-242 require change-control and slot-activation evidence. This draft PR does not alter the protocol registry or claim activation. The formal SCR identifier/allocation and required review chain MUST be verified and attached before any normative approval or registry status change. Do not invent an SCR number or mark an unverified SCR as DECIDED.
 
