@@ -97,7 +97,7 @@ The three reviews MUST record reviewer identity, exact reviewed commit SHA, find
 
 | Gate | State | Reason |
 |---|---|---|
-| CI | PASS (12/12) | All 12 required repository workflows completed successfully on protocol HEAD `85661efb46436b811ef52f0d7dd50ccbba36f7c5`; this is standards CI only, not bridge conformance. |
+| CI | PASS (12/12; HEAD `67fc0c4e8703142003d72e33caf87710e23fcef1`) | All 12 required repository workflows completed successfully on protocol HEAD `67fc0c4e8703142003d72e33caf87710e23fcef1` (run IDs: 52787998398, 52787998394, 52787997374, 52787997378, 52787997512, 52787997431, 52787997400, 52787997442, 52787997468, 52787997591, 52787997413, 52787997373); this is standards CI only, not bridge conformance. |
 | Technical review | REQUEST_CHANGES | Requirement-by-requirement review of all 28 IDs is recorded in `protocols/bridge/reviews/TECHNICAL-REVIEW-85661.md`; BR-TECH-005..008 and implementation/provider blockers remain open. |
 | Independent Security review | OPEN | No independent reviewer or formal ATC-STD-242 review record is present. |
 | Architecture review | REQUEST_CHANGES | BR-ARCH-001..003 and provider inventory in the technical review: stale normative paths, mis-scoped ATC-STD-243 criteria, and no activated canonical crypto/identity/validator/storage/execution APIs. |
