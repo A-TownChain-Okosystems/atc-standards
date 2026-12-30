@@ -2,50 +2,523 @@
 protocol:
   id: ATC-PROTO-BRIDGE-001
   name: "ATC Bridge Protocol"
-  version: 1.0.0
+  version: "1.0.0"
   status: draft
   domain: BRIDGE
   chain_id: 658467
   umbrella: ATC-STD-PROTOCOL-001
+  security_standards:
+    - ATC-STD-241
+    - ATC-STD-242
+  dependencies:
+    - ATC-STD-000
+    - ATC-STD-PROTOCOL-001
+    - ATC-STD-241
+    - ATC-STD-242
+    - ATC-PROTO-TX-001
 ---
 
 # ATC-PROTO-BRIDGE-001 — Bridge Protocol v1.0.0
 
-## §1 Scope
-Defines deterministic cross-domain message envelopes, source/destination domain binding, proof/attestation validation, replay protection, ordering, finality requirements, mint/burn/lock accounting and failure recovery.
+> **Lifecycle:** DRAFT — normative candidate text for review; not approved, frozen, activated or production-ready.
+> **Version policy:** This document reserves the v1.0.0 contract target. Any incompatible change before approval is recorded in this draft's changelog; no implementation may claim conformance until the review and activation gates pass.
+> **Authority:** ATC-STD-000, ATC-STD-PROTOCOL-001, ATC-STD-241 and ATC-STD-242.
 
-## §2 Existing-first evidence
-Gate 0 searched canonical ShivaCore sources for bridge, cross-chain, relay, light-client and bridge-proof implementation traces. No exact canonical source result was returned in this pass. No conformance claim is made.
+## §1. Scope and design principles
 
-## §3 Domain binding
-Every bridge message MUST bind source domain, destination domain, source chain identifier, destination chain identifier, protocol version and message nonce. Ambiguous domain identifiers MUST be rejected.
+This specification defines the protocol contract for authenticated, replay-protected, cross-domain message delivery and asset transfer. It specifies domain identity, canonical messages, validator attestations, proof/finality profiles, replay protection, ordering, asset accounting, relayer boundaries, recovery and conformance.
 
-## §4 Message envelope
-The canonical envelope MUST define version, message type, source/destination identifiers, nonce, payload commitment, proof/attestation and expiry/finality metadata. Serialization MUST be deterministic and versioned.
+The protocol follows these principles:
 
-## §5 Proof and finality
-A bridge MUST verify the activated proof/attestation mechanism for the source domain and enforce the configured finality threshold before accepting state-changing messages. A message MUST NOT be accepted solely because it was observed by a relayer.
+1. **Proof before state change:** observation or delivery by a relayer is never proof of source-chain state.
+2. **Fail closed:** missing, unsupported, ambiguous, expired or unverifiable security inputs MUST reject the operation without state mutation.
+3. **Single authority:** validator membership and voting power MUST come from one versioned, authoritative validator-set snapshot for the message.
+4. **Determinism:** all consensus-relevant bytes, identifiers and state transitions MUST be deterministic.
+5. **Atomicity:** replay consumption, message state transition and asset accounting MUST commit atomically.
+6. **Existing-first:** implementations MUST reuse canonical ATC identity, capability, cryptography, wallet, storage and execution facilities. This protocol MUST NOT introduce a duplicate wallet, cryptographic provider, consensus engine, validator authority or persistence engine.
+7. **Explicit activation:** a protocol specification does not activate a bridge domain, asset mapping, verifier or relayer.
 
-## §6 Replay and ordering
-Message identifiers and source-domain nonces MUST provide deterministic replay protection. Ordering requirements MUST be explicit per bridge channel. Duplicate or stale messages MUST be rejected without state mutation.
+This specification does not define consensus for a remote chain, a universal light client, an arbitrary proof system, or a new custody system. Each supported remote domain requires an independently reviewed Domain Profile under §6.
 
-## §7 Asset accounting
-Lock/mint and burn/unlock flows MUST maintain conservation of canonical supply across the bridge. Each asset mapping MUST be versioned and uniquely identified. Partial execution MUST NOT create unbacked supply.
+## §2. Normative language and conformance terms
 
-## §8 Relayers
-Relayers are transport participants, not implicit authorities. Their permissions, fee model, rate limits and equivocation handling MUST be explicitly defined.
+The keywords MUST, MUST NOT, REQUIRED, SHOULD, SHOULD NOT and MAY are interpreted according to ATC-STD-000 and ATC-STD-PROTOCOL-001.
 
-## §9 Failure and recovery
-Timeouts, unavailable source proofs, conflicting messages, destination execution failure and bridge halt MUST have deterministic handling. Recovery MUST preserve an auditable relation to the original message and proof.
+A conforming implementation MUST distinguish:
+- **specified:** a rule exists in this document;
+- **implemented:** code implements the rule;
+- **tested:** named tests execute the rule;
+- **CI_VERIFIED:** required checks pass on the exact reviewed commit;
+- **E2E_VERIFIED:** cross-component tests pass on exact referenced commits;
+- **VERIFIED:** all required evidence and governance gates are closed.
 
-## §10 Security limits
-Payload size, proof size, channel count, pending-message count, retry count and execution budget MUST be bounded.
+A green CI run alone MUST NOT be represented as protocol or production verification.
 
-## §11 Privacy
-Only required message commitments and canonical state SHOULD be stored. Sensitive payload data SHOULD remain off-chain when protocol semantics permit.
+## §3. Terminology
 
-## §12 Conformance
-Positive vectors MUST cover valid message, valid proof/finality, ordered delivery and complete asset accounting. Negative vectors MUST cover wrong domains, replay, invalid proof, insufficient finality, duplicate message, conservation violation, expired message and malformed envelope. Cross-language implementations MUST agree on canonical IDs, bytes and state transitions.
+| Term | Definition |
+|---|---|
+| Domain | A cryptographically identified execution/state domain. |
+| Chain reference | A canonical, domain-specific chain identifier. |
+| Domain Profile | Versioned configuration binding a domain to its verifier, finality, identity, encoding and limits. |
+| Message | An immutable, signed cross-domain instruction with a unique identifier. |
+| Source proof | Evidence that the message or event is committed in the source domain's accepted state. |
+| Finality proof | Evidence that the source state satisfies the profile's finality rule. |
+| Validator set | Versioned set of authorized bridge attestors, with identities and voting weights. |
+| Attestation | Validator signatures over the canonical bridge signing digest. |
+| Relayer | An authenticated transport participant; not a source-state authority. |
+| Channel | A versioned message stream between a fixed source and destination domain pair. |
+| Asset mapping | A unique, versioned relation between representations of one canonical asset across domains. |
+| Consumed message | A message whose unique replay key has been durably accepted and cannot be accepted again. |
 
-## §13 Activation blockers
-Status remains draft until supported domains, proof/finality mechanism, canonical envelope bytes, asset-accounting model, relayer authority model, recovery semantics and exact-SHA conformance tests are frozen and verified.
+## §4. Domain identity and chain binding
+
+### 4.1 Domain identity
+
+Every participating domain MUST have:
+- a stable `domain_id` of exactly 32 bytes;
+- a canonical `chain_ref` encoded as UTF-8 ASCII, 1–128 bytes, with no leading/trailing whitespace;
+- a declared `domain_profile_id` and profile version;
+- a declared finality mechanism and verifier identifier;
+- a declared protocol version range.
+
+The `domain_id` MUST be derived from a registered domain identity record using the ecosystem's canonical identity/hash rules. Implementations MUST NOT derive identity from an IP address, hostname, RPC endpoint, display name or relayer-provided label.
+
+A chain reference MUST be unique within its domain identity authority. An unknown, duplicate, malformed or conflicting identity MUST be rejected.
+
+### 4.2 A-TownChain identity
+
+The canonical A-TownChain chain identifier is `658467`. The bridge MUST encode it as an unsigned 64-bit integer in the A-TownChain domain profile. This value MUST NOT be assumed to identify any remote chain.
+
+### 4.3 Direction binding
+
+Every message MUST bind both source and destination `domain_id`, `chain_ref` and profile version. A message signed for one direction MUST NOT be valid in the reverse direction or on another destination.
+
+A verifier MUST compare every envelope domain field against the locally activated channel and profile. A mismatch MUST fail before proof acceptance or state mutation.
+
+## §5. Canonical message envelope
+
+### 5.1 Required fields
+
+The v1 envelope MUST contain exactly these consensus-relevant fields, in the specified order:
+
+| Order | Field | Type | Rule |
+|---:|---|---|---|
+| 1 | `protocol_id` | ASCII string | Exactly `ATC-PROTO-BRIDGE-001`. |
+| 2 | `protocol_version` | unsigned 16-bit pair | Major and minor; patch is release metadata, not a wire discriminator. |
+| 3 | `message_type` | enum | `LOCK`, `MINT`, `BURN`, `UNLOCK`, `ACK`, `TIMEOUT`, `RECOVERY`. |
+| 4 | `message_id` | 32 bytes | SHA-256 identifier computed under §5.3. |
+| 5 | `source_domain_id` | 32 bytes | Source domain identity. |
+| 6 | `source_chain_ref` | ASCII string | 1–128 bytes. |
+| 7 | `destination_domain_id` | 32 bytes | Destination domain identity. |
+| 8 | `destination_chain_ref` | ASCII string | 1–128 bytes. |
+| 9 | `channel_id` | 32 bytes | Registered channel identity. |
+| 10 | `source_height` | unsigned 64-bit | Source block/height containing the event. |
+| 11 | `source_event_index` | unsigned 32-bit | Event index within the source block. |
+| 12 | `sender_id` | 32 bytes | Canonical sender identity. |
+| 13 | `recipient_id` | 32 bytes | Canonical destination recipient identity. |
+| 14 | `nonce` | unsigned 64-bit | Monotonic per sender and channel, as defined by the profile. |
+| 15 | `asset_id` | 32 bytes | Canonical asset identity. |
+| 16 | `amount` | unsigned 128-bit | Strictly greater than zero; no floating-point representation. |
+| 17 | `payload_commitment` | 32 bytes | Commitment to the canonical payload bytes. |
+| 18 | `issued_at` | unsigned 64-bit | Unix time in seconds. |
+| 19 | `expires_at` | unsigned 64-bit | Must be greater than issued_at and within profile maximum TTL. |
+| 20 | `validator_set_id` | 32 bytes | Exact validator-set snapshot used for attestation. |
+| 21 | `proof_commitment` | 32 bytes | Commitment to source inclusion/finality proof bytes. |
+
+Proof bytes, signatures and transport metadata are carried in the outer transport object and are not allowed to alter the canonical envelope. The transport object MUST identify the exact envelope bytes and proof bytes by their commitments.
+
+### 5.2 Canonical encoding
+
+The envelope MUST use deterministic CBOR under RFC 8949 deterministic encoding rules, with the field order and fixed integer widths above treated as the ATC Bridge v1 schema. Maps with duplicate keys, indefinite-length values, non-minimal integer encodings, unknown critical fields, invalid UTF-8, floating-point amounts, trailing bytes and alternate encodings MUST be rejected.
+
+The canonical encoder MUST emit one byte sequence for one logical envelope. The decoder MUST reject non-canonical input; it MUST NOT silently normalize it.
+
+### 5.3 Message identifier and signing digest
+
+The message identifier MUST be:
+
+`message_id = SHA256("ATC-BRIDGE-MSG-V1" || 0x00 || canonical_envelope_without_message_id)`
+
+The validator signing digest MUST be:
+
+`signing_digest = SHA256("ATC-BRIDGE-SIGN-V1" || 0x00 || canonical_envelope_with_message_id || proof_commitment)`
+
+The literal domain strings are ASCII and MUST be encoded exactly as shown. Concatenation is byte concatenation, not string formatting. All lengths and field encodings are those defined by §5.1 and §5.2.
+
+A message ID collision, mismatch between recomputed and supplied ID, or mismatch between payload/proof bytes and their commitments MUST reject the message.
+
+### 5.4 Immutability
+
+Once created, the canonical envelope MUST NOT be modified. Any change to amount, recipient, domain, nonce, asset, proof commitment, expiry, channel or validator set creates a new message with a new identifier and new signatures.
+
+## §6. Domain Profiles and proof/finality verification
+
+### 6.1 Profile requirement
+
+A Domain Profile MUST be registered and approved before a domain can participate in state-changing bridge operations. It MUST define:
+- domain and chain identity;
+- supported bridge protocol versions;
+- source event format and canonical event parser;
+- proof type and proof verifier implementation/version;
+- trust root and trust-root update procedure;
+- finality rule, including depth/checkpoint/consensus rule as applicable;
+- maximum proof size and verification resource budget;
+- source height/epoch semantics;
+- timestamp and clock-skew policy;
+- supported message types and asset operations;
+- recovery and halt conditions;
+- conformance vectors and exact-SHA verifier evidence.
+
+A profile MUST NOT be activated with placeholder, mock, permissive or always-true verification.
+
+### 6.2 Proof validation
+
+A state-changing message MUST be accepted only if the verifier proves that:
+1. the source event exists in the source domain;
+2. the event bytes match the canonical event parser and payload commitment;
+3. the event binds the exact source and destination domain/channel;
+4. the source state satisfies the profile's finality rule;
+5. the proof is valid under the profile's current trust root;
+6. the proof and verifier version are supported and not revoked.
+
+A relayer assertion, RPC response, transaction receipt without authenticated inclusion/finality, or non-cryptographic boolean flag MUST NOT satisfy this requirement.
+
+### 6.3 Unsupported domains
+
+If no approved and active profile exists, the domain MUST be treated as unsupported. The implementation MUST reject all state-changing operations for that domain. No generic fallback verifier is permitted.
+
+### 6.4 Finality and reorganization
+
+The profile MUST define what constitutes finality and how reorganization, conflicting checkpoints, validator-set changes and trust-root rotation are handled. A message that loses its finality guarantee before acceptance MUST be rejected. After acceptance, a profile-defined catastrophic finality violation MUST trigger the bridge halt procedure; it MUST NOT be silently reinterpreted as a successful transfer.
+
+## §7. Validator attestations and quorum
+
+### 7.1 Validator-set authority
+
+Each validator set MUST be immutable and content-addressed by `validator_set_id`. It MUST include:
+- validator identity;
+- canonical public key and signature algorithm profile;
+- voting weight as an unsigned integer;
+- activation and retirement boundaries;
+- revocation status;
+- authority record and provenance.
+
+The validator-set snapshot MUST be obtained from the configured authority, never from the message submitter or relayer. Unknown, revoked, duplicate or zero-weight validators MUST NOT count.
+
+### 7.2 Signature verification
+
+For the initial A-TownChain validator-signature profile, implementations MUST reuse the existing canonical ATC secp256k1 implementation and MUST use:
+- ECDSA over secp256k1;
+- SHA-256 signing digest as defined in §5.3;
+- RFC 6979 deterministic nonce generation for locally produced signatures;
+- canonical low-S signatures;
+- 33-byte SEC1 compressed public keys;
+- fixed-width 32-byte `r` and 32-byte `s` values.
+
+Verification MUST reject malformed encodings, invalid curve points, out-of-range scalars, high-S signatures, incorrect signing digests and signatures from keys not bound to the selected validator-set snapshot.
+
+This section does not authorize a second cryptographic implementation. Other algorithms require an explicitly versioned signature profile and security review; silent algorithm negotiation is prohibited.
+
+### 7.3 Quorum
+
+The accepted voting weight MUST be strictly greater than two thirds of the total non-revoked voting weight in the referenced validator set:
+
+`3 × signed_weight > 2 × total_active_weight`
+
+All arithmetic MUST be checked integer arithmetic. Overflow, duplicate signatures, unknown validators, repeated validator identities and invalid signatures MUST contribute zero weight and MUST cause a validation failure when present in a submitted attestation bundle.
+
+The denominator MUST be derived from the exact immutable validator-set snapshot. A submitter MUST NOT choose or reduce the denominator.
+
+### 7.4 Validator-set changes
+
+A message MUST reference exactly one validator-set snapshot. Rotation MUST have an explicit activation boundary and overlap/recovery rule. Signatures from a later or earlier set MUST NOT be mixed into one quorum. Revocation and key compromise MUST be handled by the security incident and halt procedures.
+
+## §8. Replay protection, nonce and ordering
+
+### 8.1 Replay key
+
+The replay key MUST be unique and persistent:
+
+`(protocol_id, major_version, source_domain_id, source_chain_ref, channel_id, message_id)`
+
+A replay key MUST be inserted in the same atomic transaction as the accepted message state transition and asset-accounting update. A duplicate key MUST reject the operation without further state mutation.
+
+### 8.2 Nonce
+
+Nonce scope MUST be `(source_domain_id, channel_id, sender_id)`. A profile MUST define whether the channel uses strict sequential nonces or an explicitly bounded unordered window. The same nonce MUST NOT be accepted twice within its scope.
+
+Nonce state MUST be persistent across restart, failover, snapshot restore and node replacement. Restoring from a snapshot MUST preserve the replay set or a cryptographically authenticated equivalent checkpoint.
+
+### 8.3 Ordering
+
+Each channel MUST declare one ordering mode:
+- `ORDERED`: messages are accepted only in the next expected sequence;
+- `UNORDERED_WINDOW`: messages are accepted once within a bounded replay window, with explicit gap and expiry rules.
+
+The ordering mode MUST be fixed at channel activation. Changing it requires a new channel version or governed migration. Implementations MUST NOT infer ordering from arrival time.
+
+### 8.4 Expiry and clock
+
+The profile MUST define maximum message lifetime and permitted clock skew. The receiver MUST reject expired messages, messages issued too far in the future, and messages whose expiry exceeds the configured maximum. Local wall-clock time MUST NOT be the sole replay defense.
+
+## §9. Asset identity and conservation
+
+### 9.1 Asset mapping
+
+Every bridged asset MUST have a unique, versioned mapping containing:
+- canonical `asset_id`;
+- source and destination domain identities;
+- source and destination asset identifiers;
+- decimals and conversion ratio;
+- transfer mode;
+- authorized mint/burn/lock/unlock contracts or state owners;
+- maximum supply and outstanding bridge exposure;
+- activation, pause and retirement conditions.
+
+Mappings MUST be approved before use. Ambiguous, duplicate, unapproved or retired mappings MUST reject transfers.
+
+### 9.2 Supported transfer modes
+
+A channel MUST declare exactly one supported transfer mode per asset mapping:
+
+- **LOCK/MINT:** lock canonical backing on the source domain, then mint the mapped representation on the destination domain.
+- **BURN/UNLOCK:** burn the mapped representation on the destination domain, then unlock the corresponding backing on the source domain.
+
+A mapping MUST NOT switch modes mid-transfer. Mode changes require a governed migration and a complete outstanding-liability reconciliation.
+
+### 9.3 Conservation invariant
+
+For every asset mapping, the implementation MUST maintain a deterministic accounting invariant:
+
+`destination_minted_outstanding ≤ source_locked_backing - source_unlocked_backing`
+
+For burn/unlock flows, the amount unlocked MUST NOT exceed the amount of valid, finalized and previously unconsumed burns for the exact mapping and direction.
+
+Fees, decimals and conversion ratios MUST be explicit integer rules. Rounding MUST be deterministic; a transfer that cannot be represented exactly under the mapping MUST be rejected or handled by an explicitly specified dust rule. Floating-point arithmetic is prohibited.
+
+### 9.4 Atomicity and no partial credit
+
+Replay consumption, proof acceptance, message status transition, lock/mint/burn/unlock accounting and durable event record MUST be atomic within the destination state transaction. If the underlying execution environment cannot provide the required atomicity, the operation MUST use an explicit two-phase state machine with durable pending state and compensating recovery; it MUST NOT issue spendable credit before the required proof and backing conditions hold.
+
+Any failed step MUST leave either the prior state unchanged or a durable, non-spendable pending state that can be deterministically recovered. Unbacked minting and duplicate release are prohibited.
+
+## §10. Message lifecycle and state machine
+
+The canonical message lifecycle is:
+
+`OBSERVED → PROOF_VERIFIED → ATTESTED → READY → EXECUTED → ACKNOWLEDGED`
+
+Permitted terminal or exceptional states are `REJECTED`, `EXPIRED`, `HALTED` and `RECOVERY_PENDING`.
+
+Rules:
+1. State transitions MUST be monotonic and validated against an explicit transition table.
+2. No transition may skip proof verification, attestation or replay validation.
+3. `EXECUTED` MUST mean the destination state transition and asset accounting committed durably.
+4. `ACKNOWLEDGED` MUST reference the exact message ID and destination execution result.
+5. A rejected or expired message MUST NOT be reactivated with the same message ID.
+6. A retry MUST be idempotent and MUST return the prior durable outcome for an already processed message.
+7. An operator MUST NOT manually change a message into `EXECUTED` or `ACKNOWLEDGED` without the corresponding cryptographic and state evidence.
+
+## §11. Relayer authentication and authorization
+
+Relayers are untrusted transport participants. They MUST authenticate using the canonical ATC identity mechanism and MUST be authorized through the existing capability/permission authority. This protocol MUST NOT create a parallel identity or capability authority.
+
+A relayer MUST have only the permissions needed to submit, query or relay messages. It MUST NOT:
+- establish validator membership;
+- alter validator weights or quorum;
+- replace source proofs or finality evidence;
+- alter canonical envelope fields;
+- mint, burn, lock or unlock assets directly;
+- override replay, ordering, expiry or halt checks.
+
+Relayer submissions MUST be idempotent. Rate limits, payload limits, fee rules, retry limits, timeout behavior, abuse handling and revocation MUST be defined by the activated profile. Relayer failure MUST NOT compromise message authenticity or asset conservation.
+
+## §12. Persistence, recovery and halt
+
+### 12.1 Durable records
+
+The implementation MUST persist, at minimum:
+- canonical envelope bytes and message ID;
+- proof bytes or immutable proof reference plus verified commitment;
+- validator-set ID and accepted signatures;
+- replay key and nonce state;
+- channel/profile/mapping versions;
+- state transitions and execution result;
+- asset accounting deltas;
+- audit record and timestamps.
+
+### 12.2 Recovery
+
+Recovery MUST be deterministic and idempotent. On restart or failover, the implementation MUST reconstruct state from durable records and MUST NOT re-execute an already committed asset transition.
+
+Pending messages MUST be reconciled against source proof, destination state and replay records. Missing or conflicting evidence MUST move the message to `HALTED` or `RECOVERY_PENDING`, never to successful execution.
+
+### 12.3 Emergency halt
+
+A bridge, channel or asset mapping MUST be pausable. A halt MUST prevent new state-changing operations for the affected scope while preserving read-only audit and recovery access. Unhalt requires the configured Owner/governance authorization and a documented incident disposition. A relayer or single validator MUST NOT unilaterally unhalt a bridge.
+
+## §13. Resource bounds and denial-of-service controls
+
+Every activated profile MUST specify finite limits for:
+- envelope, payload and proof byte lengths;
+- proof verification compute and memory;
+- active channels and asset mappings;
+- pending messages and per-sender queue depth;
+- nonce window and message lifetime;
+- relayer request rate, concurrency and retry count;
+- signature bundle size and validator-set size;
+- recovery batch size and execution budget.
+
+Exceeding a limit MUST produce a machine-readable error and MUST NOT partially mutate state. Unbounded allocation, unbounded retry and unbounded proof verification are prohibited.
+
+## §14. Errors and observability
+
+Failures MUST use machine-readable error codes and the error envelope rules of ATC-STD-PROTOCOL-001. At minimum, the implementation MUST distinguish:
+- unsupported domain/profile;
+- domain or channel mismatch;
+- malformed/non-canonical envelope;
+- message ID or commitment mismatch;
+- invalid or insufficient proof/finality;
+- invalid, duplicate or insufficient validator attestation;
+- validator-set mismatch/revocation;
+- replay or nonce violation;
+- expired/future message;
+- ordering violation;
+- unknown/retired asset mapping;
+- conservation/overflow violation;
+- unauthorized relayer;
+- resource limit exceeded;
+- halted channel/bridge;
+- persistence or recovery conflict.
+
+Every critical operation MUST emit an auditable record containing protocol/version, message ID, source/destination domain, channel, actor identity, validator-set ID, proof commitment, state transition, asset delta, timestamp, outcome and error code where applicable. Secrets, private keys and sensitive payload contents MUST NOT be logged.
+
+## §15. Security model and threat coverage
+
+Each Domain Profile and deployment MUST maintain a threat model covering at least:
+- forged or malformed messages;
+- invalid, stolen or compromised validator keys;
+- validator collusion, equivocation and Sybil attempts;
+- false or insufficient finality;
+- remote-chain reorganization;
+- replay, duplicate delivery and nonce rollback;
+- source/destination or channel substitution;
+- proof substitution and verifier compromise;
+- relayer compromise, censorship, spam and denial of service;
+- asset mapping substitution, decimal mismatch and unbacked mint;
+- arithmetic overflow, rounding and accounting drift;
+- storage rollback, snapshot tampering and partial transaction failure;
+- upgrade, downgrade and incompatible profile changes;
+- emergency halt abuse and unauthorized recovery.
+
+Controls, residual risks, incident linkage and review outcomes MUST be recorded under ATC-STD-242. A profile MUST NOT be activated while a critical threat has no effective control or an explicitly accepted Owner decision under the applicable governance rules.
+
+## §16. Versioning and compatibility
+
+The protocol uses Semantic Versioning. The wire major version is part of the signing domain and replay key. A major-version change MUST define a migration and MUST NOT make old messages valid under the new signing domain.
+
+A receiver MUST reject unsupported versions. It MUST NOT silently downgrade, reinterpret unknown critical fields or negotiate a weaker verifier. Compatible profile changes MUST be versioned and activated at an explicit boundary. Asset mappings, validator sets, domain profiles and channels MUST retain immutable version references for historical verification.
+
+## §17. Conformance requirements
+
+### 17.1 Positive vectors
+
+A conformance suite MUST include:
+- canonical envelope encode/decode round trip;
+- stable message ID and signing digest;
+- valid source inclusion and finality proof for each activated profile;
+- valid validator signatures and quorum;
+- ordered and unordered channel acceptance as configured;
+- first-time message acceptance and durable replay record;
+- valid lock/mint and burn/unlock accounting;
+- idempotent retry and restart recovery;
+- exact asset conservation before and after every transition.
+
+### 17.2 Negative vectors
+
+A conformance suite MUST include:
+- empty, malformed, tampered, high-S and wrong-domain signatures;
+- unknown, revoked, duplicate and zero-weight validator;
+- insufficient quorum and manipulated validator-set denominator;
+- wrong source/destination domain, chain reference or channel;
+- non-canonical CBOR, duplicate keys, trailing bytes and invalid field lengths;
+- message ID, payload commitment or proof commitment mismatch;
+- invalid proof, wrong trust root, insufficient finality and source reorganization;
+- repeated message ID, repeated nonce, nonce rollback and stale replay window;
+- expired and future-issued messages;
+- ordering gap/duplicate according to channel mode;
+- unknown, duplicate, retired or mismatched asset mapping;
+- amount overflow, decimal mismatch, rounding ambiguity and conservation violation;
+- unauthorized relayer and revoked relayer;
+- resource-limit exhaustion, storage failure, restart and partial-execution simulation;
+- halted bridge/channel and unauthorized unhalt attempt.
+
+For every negative vector, the test MUST assert that no unauthorized spendable state or asset-accounting mutation occurred.
+
+### 17.3 Cross-implementation vectors
+
+Rust and any other supported implementation MUST consume the same versioned golden vectors and produce byte-identical envelopes, message IDs, signing digests, replay keys and state-transition outcomes. Test vectors MUST be stored as versioned artifacts and bound to exact source and test commit SHAs.
+
+## §18. Requirement-to-evidence matrix
+
+| Requirement group | Sections | Required evidence |
+|---|---|---|
+| Identity and domain binding | §4 | Domain/profile registry, mismatch tests |
+| Canonical envelope | §5 | Schema, encoder/decoder, golden bytes, tamper tests |
+| Proof and finality | §6 | Per-domain verifier, trust-root evidence, positive/negative proof vectors |
+| Validator authority and quorum | §7 | Canonical validator-set source, crypto reuse evidence, signature/quorum tests |
+| Replay and ordering | §8 | Persistent store contract, restart/rollback/duplicate tests |
+| Asset conservation | §9 | Accounting model, invariant tests, atomicity/failure injection |
+| State machine | §10 | Transition table, idempotency and illegal-transition tests |
+| Relayer security | §11 | Identity/capability integration and authorization tests |
+| Persistence/recovery/halt | §12 | Crash/restart, snapshot, recovery and halt tests |
+| Resource controls | §13 | Bounded-resource tests and profile limits |
+| Audit/security | §14–§15 | Threat model, audit records, incident/review evidence |
+| Compatibility | §16 | Version negotiation and downgrade tests |
+| Conformance | §17 | Exact-SHA vectors, CI/E2E results and cross-implementation parity |
+
+## §19. Activation gates
+
+The protocol MUST remain `draft` and MUST NOT be represented as active or production-ready until all of the following gates pass:
+
+- **G0 — Requirements:** every normative requirement has a unique ID, owner, validation method and acceptance criterion.
+- **G1 — Architecture:** canonical component ownership, authority boundaries and dependencies are reviewed; no duplicate implementation is introduced.
+- **G2 — Cryptography:** existing canonical secp256k1 and identity/capability facilities are bound to the protocol; signature and key-format vectors pass.
+- **G3 — Domain Profiles:** every enabled domain has an approved profile, real proof verifier and explicit finality rule. Unsupported domains remain disabled.
+- **G4 — State and assets:** persistent replay, nonce, ordering, atomic accounting, conservation, recovery and halt controls pass.
+- **G5 — Security:** threat model, security review, residual risks and incident controls satisfy ATC-STD-242.
+- **G6 — Conformance:** all positive and negative vectors pass on exact source/test SHAs; cross-implementation parity passes where multiple implementations are supported.
+- **G7 — Integration:** end-to-end tests prove source proof → attestation → destination execution → acknowledgement and failure/recovery paths.
+- **G8 — Governance:** Technical, Security and Architecture reviews PASS; Owner approval is recorded; protocol registry, metadata and changelog are synchronized.
+
+A gate MUST NOT be marked PASS from a plan, mock, stub, documentation-only test, `true` command, stale run or evidence from a different commit. Any unresolved critical finding blocks activation.
+
+## §20. Initial activation scope and explicit exclusions
+
+The protocol specification alone activates no bridge route. Until a Domain Profile, validator-set authority, asset mapping and conformance evidence are approved, the supported state-changing domain set is empty.
+
+The initial A-TownChain identifier is chain ID 658467. No external chain, bridge route, token mapping, proof verifier, validator set, relayer or custody arrangement is implicitly approved by this specification.
+
+The following are explicitly excluded from v1.0.0 unless a separately reviewed profile defines them:
+- arbitrary smart-contract calls or arbitrary remote execution;
+- generic token wrapping without an approved asset mapping;
+- trusted-relayer-only transfers;
+- manual balance adjustments;
+- proof bypasses, emergency minting or operator overrides;
+- algorithm fallback or silent crypto negotiation;
+- permissionless channel creation or asset listing.
+
+## §21. References
+
+- ATC-STD-000 — Standards Governance & Specification Standard.
+- ATC-STD-PROTOCOL-001 — ATC Protocol Standards.
+- ATC-STD-241 — Interoperability / Bridge Standard.
+- ATC-STD-242 — Bridge Security Standard.
+- ATC-PROTO-TX-001 — ATC Transaction Protocol (dependency; status remains governed by its own registry entry).
+- RFC 8949 — Concise Binary Object Representation (CBOR).
+- Existing canonical ATC secp256k1 implementation and canonical identity/capability/storage authorities; implementations MUST bind exact repository paths and commit SHAs in their conformance evidence.
+
+## Changelog
+
+- **1.0.0-draft review revision:** expanded the initial outline into explicit domain identity, canonical envelope, message ID/signing digest, proof/finality profiles, validator-set and weighted quorum, persistent replay, ordering, asset conservation, state machine, relayer authorization, persistence/recovery/halt, resource bounds, threat coverage, conformance vectors and activation gates. Status deliberately remains `draft`; no route or production activation is authorized.
