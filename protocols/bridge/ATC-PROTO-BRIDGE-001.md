@@ -15,8 +15,9 @@ protocol:
     - ATC-STD-PROTOCOL-001
     - ATC-STD-241
     - ATC-STD-242
-    - ATC-STD-243
     - ATC-PROTO-TX-001
+  related_standards:
+    - ATC-STD-243
 ---
 
 # ATC-PROTO-BRIDGE-001 — Bridge Protocol v1.0.0
@@ -404,24 +405,24 @@ Exceeding a limit MUST produce a machine-readable error and MUST NOT partially m
 
 Failures MUST use the error envelope of ATC-STD-PROTOCOL-001 §13: `error_code` in the form `ATC-PROTO-BRIDGE-NNN`, `category`, `message`, `retryable` and `severity`. The following stable code allocation is normative; implementations MUST NOT reuse a code for a different failure:
 
-| Code | Failure | Category | Retryable |
+| Code | Failure | Category | Retryability rule |
 |---|---|---|---|
 | `ATC-PROTO-BRIDGE-001` | Unsupported domain/profile/version | PROTOCOL | No |
 | `ATC-PROTO-BRIDGE-002` | Domain, chain or channel mismatch | VALIDATION | No |
 | `ATC-PROTO-BRIDGE-003` | Malformed or non-canonical envelope | VALIDATION | No |
 | `ATC-PROTO-BRIDGE-004` | Message ID or payload/proof commitment mismatch | CRYPTO | No |
-| `ATC-PROTO-BRIDGE-005` | Invalid or insufficient source proof/finality | SECURITY | Profile-defined only after fresh proof |
+| `ATC-PROTO-BRIDGE-005` | Invalid or insufficient source proof/finality | SECURITY | false; a corrected proof is a new submission |
 | `ATC-PROTO-BRIDGE-006` | Invalid or insufficient validator attestation | CRYPTO | No |
 | `ATC-PROTO-BRIDGE-007` | Validator-set mismatch or revocation | SECURITY | No |
 | `ATC-PROTO-BRIDGE-008` | Replay or nonce violation | SECURITY | No |
 | `ATC-PROTO-BRIDGE-009` | Expired or future-issued message | VALIDATION | No |
-| `ATC-PROTO-BRIDGE-010` | Ordering violation | STATE | Profile-defined |
+| `ATC-PROTO-BRIDGE-010` | Ordering violation | STATE | true only when the missing predecessor is accepted before expiry; otherwise false |
 | `ATC-PROTO-BRIDGE-011` | Unknown, duplicate or retired asset mapping | VALIDATION | No |
 | `ATC-PROTO-BRIDGE-012` | Conservation, precision or arithmetic violation | STATE | No |
 | `ATC-PROTO-BRIDGE-013` | Unauthorized or revoked relayer | AUTHORIZATION | No |
-| `ATC-PROTO-BRIDGE-014` | Resource limit exceeded | RESOURCE | After backoff / limit reset only |
-| `ATC-PROTO-BRIDGE-015` | Bridge, channel or mapping halted | STATE | After governed unhalt only |
-| `ATC-PROTO-BRIDGE-016` | Persistence or recovery conflict | INTERNAL | Operator recovery only |
+| `ATC-PROTO-BRIDGE-014` | Resource limit exceeded | RESOURCE | true only after the finite backoff/limit-reset condition is met |
+| `ATC-PROTO-BRIDGE-015` | Bridge, channel or mapping halted | STATE | false until a separately authorized unhalt; then resubmission uses the same idempotency key |
+| `ATC-PROTO-BRIDGE-016` | Persistence or recovery conflict | INTERNAL | false until operator recovery has reconciled durable state |
 
 Every critical operation MUST emit an auditable record containing the ATC-STD-PROTOCOL-001 observability fields (`protocol_id`, `protocol_version`, `message_id`, `request_id`, `trace_id`, `sender_id`, `receiver_id`, `timestamp`, `result`, `error_code`, `latency`) and the bridge-specific fields (source/destination domain, channel, actor, validator-set ID, proof commitment, state transition and asset delta). The audit record MUST additionally satisfy ATC-STD-PROTOCOL-001 §18: WHO, WHAT, WHEN, WHERE, WHY, RESULT and SIGNATURE. Secrets, private keys and sensitive payload contents MUST NOT be logged.
 
