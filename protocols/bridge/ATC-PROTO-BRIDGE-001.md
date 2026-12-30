@@ -83,7 +83,7 @@ Every participating domain MUST have:
 - a declared finality mechanism and verifier identifier;
 - a declared protocol version range.
 
-The `domain_id` MUST be derived from a registered domain identity record using the ecosystem's canonical identity/hash rules. Implementations MUST NOT derive identity from an IP address, hostname, RPC endpoint, display name or relayer-provided label.
+The `domain_id` MUST be resolved from the existing canonical domain-identity authority. The activated Domain Profile MUST identify that authority by repository path, schema/version and exact commit SHA, and MUST identify the canonical record bytes and derivation rule. A profile with an unspecified or ambiguous identity authority MUST NOT be activated. Implementations MUST NOT derive identity from an IP address, hostname, RPC endpoint, display name or relayer-provided label.
 
 A chain reference MUST be unique within its domain identity authority. An unknown, duplicate, malformed or conflicting identity MUST be rejected.
 
@@ -210,7 +210,7 @@ A state-changing message MUST be accepted only if the verifier proves that:
 5. the proof is valid under the profile's current trust root;
 6. the proof and verifier version are supported and not revoked.
 
-A relayer assertion, RPC response, transaction receipt without authenticated inclusion/finality, or non-cryptographic boolean flag MUST NOT satisfy this requirement.
+A relayer assertion, RPC response, transaction receipt without authenticated inclusion/finality, or non-cryptographic boolean flag MUST NOT satisfy this requirement. The source event MUST NOT require the final `message_id` or `proof_commitment` as an input to its own proof construction; source event fields MUST be sufficient to derive the canonical payload and domain/channel bindings without creating a circular dependency between the event, proof commitment and message ID.
 
 ### 6.3 Unsupported domains
 
@@ -232,7 +232,7 @@ Each validator set MUST be immutable and content-addressed by `validator_set_id`
 - revocation status;
 - authority record and provenance.
 
-The validator-set snapshot MUST be obtained from the configured authority, never from the message submitter or relayer. Unknown, revoked, duplicate or zero-weight validators MUST NOT count.
+The validator-set snapshot MUST be obtained from the configured canonical authority, never from the message submitter or relayer. The profile MUST bind the authority path, schema/version, selection rule and exact source SHA. `validator_set_id` MUST equal `SHA256("ATC-BRIDGE-VALIDATOR-SET-V1" || 0x00 || canonical_validator_set_bytes)`, where `canonical_validator_set_bytes` is deterministic CBOR of the complete ordered validator-set record, including validator identities, public keys, algorithm profiles, weights, activation/retirement boundaries and revocation state. The authority MUST define the canonical validator ordering and snapshot selection boundary. Unknown, revoked, duplicate or zero-weight validators MUST NOT count.
 
 ### 7.2 Signature verification
 
@@ -360,7 +360,7 @@ A relayer MUST have only the permissions needed to submit, query or relay messag
 - mint, burn, lock or unlock assets directly;
 - override replay, ordering, expiry or halt checks.
 
-Relayer submissions MUST be idempotent. Rate limits, payload limits, fee rules, retry limits, timeout behavior, abuse handling and revocation MUST be defined by the activated profile. Relayer failure MUST NOT compromise message authenticity or asset conservation.
+Relayer submissions MUST be idempotent. Any ATC relayer-to-relayer or relayer-to-ATC service session MUST complete the ATC-STD-PROTOCOL-001 handshake and capability exchange before privileged submission. The activated profile MUST define finite connection, request and response timeouts; retry limit; backoff strategy; circuit-breaker thresholds/reset policy; rate limits; payload limits; fee rules; abuse handling; and revocation. Infinite retries are prohibited. Relayer failure MUST NOT compromise message authenticity or asset conservation.
 
 ## §12. Persistence, recovery and halt
 
@@ -402,25 +402,28 @@ Exceeding a limit MUST produce a machine-readable error and MUST NOT partially m
 
 ## §14. Errors and observability
 
-Failures MUST use machine-readable error codes and the error envelope rules of ATC-STD-PROTOCOL-001. At minimum, the implementation MUST distinguish:
-- unsupported domain/profile;
-- domain or channel mismatch;
-- malformed/non-canonical envelope;
-- message ID or commitment mismatch;
-- invalid or insufficient proof/finality;
-- invalid, duplicate or insufficient validator attestation;
-- validator-set mismatch/revocation;
-- replay or nonce violation;
-- expired/future message;
-- ordering violation;
-- unknown/retired asset mapping;
-- conservation/overflow violation;
-- unauthorized relayer;
-- resource limit exceeded;
-- halted channel/bridge;
-- persistence or recovery conflict.
+Failures MUST use the error envelope of ATC-STD-PROTOCOL-001 §13: `error_code` in the form `ATC-PROTO-BRIDGE-NNN`, `category`, `message`, `retryable` and `severity`. The following stable code allocation is normative; implementations MUST NOT reuse a code for a different failure:
 
-Every critical operation MUST emit an auditable record containing protocol/version, message ID, source/destination domain, channel, actor identity, validator-set ID, proof commitment, state transition, asset delta, timestamp, outcome and error code where applicable. Secrets, private keys and sensitive payload contents MUST NOT be logged.
+| Code | Failure | Category | Retryable |
+|---|---|---|---|
+| `ATC-PROTO-BRIDGE-001` | Unsupported domain/profile/version | PROTOCOL | No |
+| `ATC-PROTO-BRIDGE-002` | Domain, chain or channel mismatch | VALIDATION | No |
+| `ATC-PROTO-BRIDGE-003` | Malformed or non-canonical envelope | VALIDATION | No |
+| `ATC-PROTO-BRIDGE-004` | Message ID or payload/proof commitment mismatch | CRYPTO | No |
+| `ATC-PROTO-BRIDGE-005` | Invalid or insufficient source proof/finality | SECURITY | Profile-defined only after fresh proof |
+| `ATC-PROTO-BRIDGE-006` | Invalid or insufficient validator attestation | CRYPTO | No |
+| `ATC-PROTO-BRIDGE-007` | Validator-set mismatch or revocation | SECURITY | No |
+| `ATC-PROTO-BRIDGE-008` | Replay or nonce violation | SECURITY | No |
+| `ATC-PROTO-BRIDGE-009` | Expired or future-issued message | VALIDATION | No |
+| `ATC-PROTO-BRIDGE-010` | Ordering violation | STATE | Profile-defined |
+| `ATC-PROTO-BRIDGE-011` | Unknown, duplicate or retired asset mapping | VALIDATION | No |
+| `ATC-PROTO-BRIDGE-012` | Conservation, precision or arithmetic violation | STATE | No |
+| `ATC-PROTO-BRIDGE-013` | Unauthorized or revoked relayer | AUTHORIZATION | No |
+| `ATC-PROTO-BRIDGE-014` | Resource limit exceeded | RESOURCE | After backoff / limit reset only |
+| `ATC-PROTO-BRIDGE-015` | Bridge, channel or mapping halted | STATE | After governed unhalt only |
+| `ATC-PROTO-BRIDGE-016` | Persistence or recovery conflict | INTERNAL | Operator recovery only |
+
+Every critical operation MUST emit an auditable record containing the ATC-STD-PROTOCOL-001 observability fields (`protocol_id`, `protocol_version`, `message_id`, `request_id`, `trace_id`, `sender_id`, `receiver_id`, `timestamp`, `result`, `error_code`, `latency`) and the bridge-specific fields (source/destination domain, channel, actor, validator-set ID, proof commitment, state transition and asset delta). The audit record MUST additionally satisfy ATC-STD-PROTOCOL-001 §18: WHO, WHAT, WHEN, WHERE, WHY, RESULT and SIGNATURE. Secrets, private keys and sensitive payload contents MUST NOT be logged.
 
 ## §15. Security model and threat coverage
 
@@ -444,7 +447,7 @@ Controls, residual risks, incident linkage and review outcomes MUST be recorded 
 
 ## §16. Versioning and compatibility
 
-The protocol uses Semantic Versioning. The wire major version is part of the signing domain and replay key. A major-version change MUST define a migration and MUST NOT make old messages valid under the new signing domain.
+The protocol uses Semantic Versioning MAJOR.MINOR.PATCH. Each activated profile MUST publish `supported_versions`, `minimum_version`, `maximum_version` and `deprecated_versions` as required by ATC-STD-PROTOCOL-001 §6. The wire major and minor are encoded in the envelope; PATCH is release metadata and MUST be bound to the implementation/release evidence, not silently inferred by the receiver. The wire major version is part of the signing domain and replay key. A major-version change MUST define a migration and MUST NOT make old messages valid under the new signing domain.
 
 A receiver MUST reject unsupported versions. It MUST NOT silently downgrade, reinterpret unknown critical fields or negotiate a weaker verifier. Compatible profile changes MUST be versioned and activated at an explicit boundary. Asset mappings, validator sets, domain profiles and channels MUST retain immutable version references for historical verification.
 
