@@ -149,7 +149,7 @@ The outer transport object MUST carry the canonical 21-field envelope, the canon
 
 ### 5.2 Canonical encoding
 
-The envelope MUST be encoded as a definite-length CBOR array of exactly 21 top-level elements, in the order listed in §5.1, under RFC 8949 deterministic encoding rules. The `protocol_version` element MUST be a definite-length two-element array [major, minor]. All unsigned integers MUST use the shortest permitted CBOR encoding; the schema's u16/u32/u64/u128 bounds are validation limits, not fixed-width byte serialization. The array representation is intentional: it makes field order unambiguous and avoids map-key ordering differences. Indefinite-length arrays/strings, non-minimal integer encodings, wrong array lengths, invalid UTF-8, floating-point amounts, trailing bytes and alternate encodings MUST be rejected.
+The envelope MUST be encoded as a definite-length CBOR array of exactly 21 top-level elements, in the order listed in §5.1, under RFC 8949 deterministic encoding rules. The `protocol_version` element MUST be a definite-length two-element array [major, minor]. All unsigned integers MUST use the shortest permitted CBOR encoding. Values from 0 through 2^64−1 use the CBOR major type 0 representation. Values greater than 2^64−1 and no greater than 2^128−1 MUST use CBOR tag 2 followed by the shortest non-empty big-endian byte string (no leading zero byte). Values outside the declared u16/u32/u64/u128 bounds MUST be rejected. These are numeric bounds, not fixed-width byte serialization. The array representation is intentional: it makes field order unambiguous and avoids map-key ordering differences. Indefinite-length arrays/strings, non-minimal integer encodings, wrong array lengths, invalid UTF-8, floating-point amounts, trailing bytes and alternate encodings MUST be rejected.
 
 The canonical encoder MUST emit one byte sequence for one logical envelope. The decoder MUST reject non-canonical input; it MUST NOT silently normalize it.
 
@@ -160,6 +160,13 @@ The message identifier MUST be:
 `message_id = SHA256("ATC-BRIDGE-MSG-V1" || 0x00 || canonical_envelope_without_message_id)`
 
 For this preimage, the encoder MUST serialize the same 21-element schema with element 4 (`message_id`, zero-based index 3) omitted, producing a definite-length 20-element CBOR array. No null placeholder is used.
+
+The payload and proof commitments MUST be computed as follows:
+
+- `payload_commitment = SHA256("ATC-BRIDGE-PAYLOAD-V1" || 0x00 || canonical_payload_bytes)`
+- `proof_commitment = SHA256("ATC-BRIDGE-PROOF-V1" || 0x00 || canonical_proof_bytes)`
+
+The canonical payload and proof byte encodings MUST be defined by the activated Domain Profile. A profile MUST NOT leave either encoding implementation-defined. If a proof is represented by an immutable external reference, the referenced bytes MUST be retrievable and verified against the commitment before acceptance.
 
 The validator signing digest MUST be:
 
