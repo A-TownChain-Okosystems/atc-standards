@@ -98,9 +98,9 @@ The three reviews MUST record reviewer identity, exact reviewed commit SHA, find
 | Gate | State | Reason |
 |---|---|---|
 | CI | BLOCKED / QUEUED | Workflow jobs have not completed on current reviewed HEAD. |
-| Technical review | IN PROGRESS | Specification corrections identified; full clause-to-test review not yet closed. |
-| Independent Security review | OPEN | Independent reviewer and formal review record required. |
-| Architecture review | IN PROGRESS | Canonical ownership rules stated; provider SHAs and integration boundaries still require verification. |
+| Technical review | REQUEST_CHANGES | Pre-review findings BR-TECH-001..004 and BR-CONF-001 recorded in PR-155-pre-review.md; executable cross-implementation evidence remains open. |
+| Independent Security review | OPEN | No independent reviewer or formal ATC-STD-242 review record is present. |
+| Architecture review | REQUEST_CHANGES | BR-ARCH-001..003: ATC-STD-241/242/243 retain stale atc-interop path; ATC-STD-243 slot criteria are mis-scoped; provider SHAs remain unbound. |
 | Exact-SHA conformance | PARTIAL | Evidence contract and one synthetic serialization vector exist; implementation/provider bindings and executable tests remain open. |
 | Owner APPROVED / freeze | BLOCKED | No three-review PASS package, no closed critical findings and no Owner decision record. |
 
