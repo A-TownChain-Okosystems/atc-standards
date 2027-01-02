@@ -4,6 +4,28 @@ conformance:
   version: 1.0.0
   generated: '2026-09-08'
   plans:
+    - family: ATC-PROTO-STATE-001
+      plan: CONF-STATE-001
+      plan_version: "0.1.0-draft"
+      spec_version: "0.1.0 (SCR-0144 ACCEPTED; protocol remains draft)"
+      level: NOT_STARTED
+      last_run: "NOT_RUN"
+      tool: "Not executed — specification/registry onboarding only"
+      categories:
+        envelope_roundtrip: MISSING
+        canonical_serialization: MISSING
+        handshake_flows: MISSING
+        replay_protection: MISSING
+        rate_limiting: MISSING
+        error_codes: MISSING
+        compatibility_matrix: MISSING
+        interoperability: MISSING
+        malformed_input: MISSING
+        security_basis: MISSING
+      exceptions:
+        - "No STATE protocol conformance tests have been executed; B2-S1..S5 remain open."
+        - "All ten ATC-STD-PROTOCOL-002 categories remain MISSING until family-specific test evidence exists."
+      next: "Implement exact-SHA canonical serialization, state-root, commit-log, recovery and parent-binding vectors; then execute CONF-BRONZE."
     - family: ATC-PROTO-P2P-001
       plan: CONF-P2P-001
       plan_version: "1.0.0-draft"
