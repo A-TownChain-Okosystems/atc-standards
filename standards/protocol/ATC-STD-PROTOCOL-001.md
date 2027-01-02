@@ -2,13 +2,13 @@
 standard:
   id: ATC-STD-PROTOCOL-001
   title: "ATC Protocol Standards — Dachstandard oberhalb der Einzelprotokolle: einheitliche Regeln für Identität, Versionierung, Nachrichten, Sicherheit, Fehler, Kompatibilität, Governance und Auditing aller ATC-Protokolle (ATC-PROTO-*)"
-  version: "1.0.0"
+  version: "1.1.0"
   status: approved
   category: protocol
   authority: A-TownChain-Okosystems
   owner: "Michael (Owner-Entwurf) / Standards Governance"
   created: "2026-09-08"
-  updated: "2026-09-08"
+  updated: "2027-01-02"
   normative: true
   effective_date: "2026-09-08"
   review_date: "2027-09-08"
@@ -37,11 +37,11 @@ standard:
 
 # ATC-STD-PROTOCOL-001 — ATC Protocol Standards (v1.0.0, APPROVED)
 
-> **Status:** APPROVED (v1.0.0) — §9-Freigabe Michael Wroblewski (Builder-Chat 08.09.2026, 00:18 UTC+2);
-> normativ in Kraft ab 08.09.2026, §30-eingefroren (ATC-STD-000). SCR-0023 akzeptiert.
+> **Status:** APPROVED (v1.1.0) — additive family-matrix amendment accepted under SCR-0144 (2027-01-02);
+> Normative additive amendment effective 2027-01-02 under accepted SCR-0144; prior v1.0.0 baseline retained in changelog.
 > **Familie:** Protocol Standards (ATC-STD-PROTOCOL-001..999, FAM-42 — neuer
 > Namensraum gem. FRAMEWORK-001 §6.3). **Maschinenlesbar:**
-> registry/protocol-registry.yaml (SSOT, 26 ATC-PROTO-Familien, Validator S-23).
+> registry/protocol-registry.yaml (SSOT, 27 ATC-PROTO-Familien, Validator S-23).
 
 ## Abstract
 
@@ -213,11 +213,11 @@ Die zentrale Registry lebt im atc-standards-Repository als SSOT (REQ-PROTO-020):
 registry.py), Validierung durch Validator S-23 je CI-Lauf. Eintrag = Autorisierung:
 Ein Protokoll OHNE Registry-Eintrag ist kein ATC-Protokoll.
 
-## §21 ATC Protocol-Matrix (26 Familien)
+## §21 ATC Protocol-Matrix (27 Familien)
 
 Verbindliche Protokollfamilien des Ökosystems (Registry-Initialstand, SCR-0023):
 P2P, NODE, CONSENSUS, BLOCK, TX, MEMPOOL, VALIDATOR, STAKING, MINING, WALLET,
-IDENTITY, REPUTATION, GOVERNANCE, ORACLE, ZKP, BRIDGE, IBC, DATA, STORAGE, AI,
+IDENTITY, REPUTATION, GOVERNANCE, ORACLE, ZKP, BRIDGE, IBC, DATA, STORAGE, STATE, AI,
 AGENT, API, EVENT, AUDIT, UPGRADE — je als ATC-PROTO-<DOMAIN>-001 mit Priorität
 und Status in der Registry. **Implementierungsreihenfolge:** P0 Fundament = dieser
 Dachstandard (Governance, ID, Message, Versioning, Compatibility, Errors, Security,
@@ -249,7 +249,7 @@ Baseline-Status ohne Implementierung ist `planned` (REQ-PROTO-021).
 - **REQ-PROTO-018** (§18): Auditierbarkeit kritischer Operationen (AUD-Records).
 - **REQ-PROTO-019** (§19): 13-Schritte-Upgrade-Prozess; Blockchain-Zusatzfelder.
 - **REQ-PROTO-020** (§20): registry/protocol-registry.yaml ist SSOT; S-23 prüft.
-- **REQ-PROTO-021** (§21): 26 Protokollfamilien verbindlich; Status-Ehrlichkeitsregel.
+- **REQ-PROTO-021** (§21): 27 Protokollfamilien verbindlich; Status-Ehrlichkeitsregel.
 
 ## Security Considerations
 
@@ -270,9 +270,10 @@ Ehrlichkeitsregel (REQ-PROTO-021).
 
 ## Changelog (Standard-intern)
 
+- **1.1.0** (2027-01-02): Additive Erweiterung der verbindlichen Protocol-Matrix von 26 auf 27 Familien durch Aufnahme von STATE; SCR-0144 ACCEPTED. Die neue Familie bleibt draft bis CONF-BRONZE und exakter SHA-gebundener Implementierungsevidence.
 - **1.0.0** (2026-09-08): Initial Release — Owner-Entwurf Michael Wroblewski
   (21 Abschnitte, 26-Familien-Matrix mit P0/P1/P2-Reihenfolge); maschinenlesbar:
-  registry/protocol-registry.yaml (SSOT, 26 ATC-PROTO-Familien, generiert von
+  registry/protocol-registry.yaml (SSOT, 27 ATC-PROTO-Familien, generiert von
   tools/protocol/gen_protocol_registry.py) + Validator NEU S-23 (Negativtest
   verifiziert); Kopplungen VERSION/COMPAT/UPDATE/AUDIT/FRAMEWORK; Status-
   Ehrlichkeitsregel (planned als Baseline). SCR-0023; §9-Freigabe Michael Wroblewski 08.09.2026, 00:18 UTC+2 — APPROVED, normativ, §30-eingefroren.
