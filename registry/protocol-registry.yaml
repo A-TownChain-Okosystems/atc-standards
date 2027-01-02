@@ -13,6 +13,7 @@ protocol-registry:
   - CONSENSUS
   - BLOCK
   - TX
+  - STATE
   - MEMPOOL
   - VALIDATOR
   - STAKING
@@ -85,6 +86,15 @@ protocol-registry:
     specification: 'protocols/tx/ATC-PROTO-TX-001.md — Spezifikation v1.0.0: kanonische u128-Amounts, chain_id 658467, ATC-TX-DOMAIN-V2, secp256k1/ECDSA RFC6979 low-S, 33-Byte compressed public key, deterministische
       Wire-/Signing-Bytes; Status draft bis Exact-SHA-Conformance.'
     note: 'Impl.-Spuren: a-townchain + ShivaCore Tx-Pipeline'
+  - id: ATC-PROTO-STATE-001
+    name: ATC State and Execution Protocol
+    domain: STATE
+    version: 1.0.0
+    status: draft
+    priority: P1
+    layer: L3
+    specification: 'docs/architecture/ATC-PROTO-STATE-001-PROPOSAL.md — SCR-0144 accepted; network-neutral state model, canonical state-root composition, append-only commit log, recovery and parent-bound execution results; status draft until CONF-BRONZE and exact-SHA evidence.'
+    note: 'Network-neutral protocol contract; no Devnet-only ABI; no second VM or artifact format; B2-S1..S5 evidence remains open'
   - id: ATC-PROTO-MEMPOOL-001
     name: ATC Mempool Protocol
     domain: MEMPOOL
