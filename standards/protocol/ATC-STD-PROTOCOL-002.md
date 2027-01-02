@@ -2,13 +2,13 @@
 standard:
   id: ATC-STD-PROTOCOL-002
   title: "ATC Protocol Conformance- & Interoperabilitäts-Test-Standard — verbindliche Testpyramide je Protokollfamilie: CONF-Pläne, Testkategorien, Konferenz-Stufen, Konformance-Registry, active-Gate"
-  version: "1.0.0"
+  version: "1.1.0"
   status: approved
   category: protocol
   authority: A-TownChain-Okosystems
   owner: "Michael (Owner-Entwurf) / Standards Governance"
   created: "2026-09-08"
-  updated: "2026-09-08"
+  updated: "2027-01-02"
   normative: true
   effective_date: "2026-09-08"
   review_date: "2027-09-08"
@@ -31,9 +31,9 @@ standard:
   applies_to: "Alle ATC-Repositories"
 ----
 
-# ATC-STD-PROTOCOL-002 — Conformance- & Interoperabilitäts-Tests (v1.0.0, APPROVED)
+# ATC-STD-PROTOCOL-002 — Conformance- & Interoperabilitäts-Tests (v1.1.0, APPROVED)
 
-> **Status:** APPROVED (v1.0.0, §30-eingefroren) — 123. Standard; Agenten-Review + Integration SCR-0029;
+> **Status:** APPROVED (v1.1.0, additive amendment via SCR-0144) — 123. Standard; Agenten-Review + Integration SCR-0029;
 > Owner-§9-Freigabe ausstehend. Bei Freigabe: APPROVED, normativ, §30-eingefroren.
 > **Familie:** Protocol Governance (Katalog FAM-42) — schließt mit PROTOCOL-003
 > die offenen Flanken des Protokoll-Dachstandards.
@@ -54,7 +54,7 @@ Schlüsselwörter: MUSS/MUSS NICHT, SOLLTE, DARF/KANN — RFC-2119 gemäß ATC-S
 
 ## Scope
 
-**Gilt:** Alle 26 Protokollfamilien der registry/protocol-registry.yaml —
+**Gilt:** Alle 27 Protokollfamilien der registry/protocol-registry.yaml —
 `draft`-Familien für den Weg zu `active`; `planned`-Familien ab erster
 Implementierungsspur. **Gilt nicht:** Reine Governance-Standards ohne Wire-Format.
 
@@ -149,6 +149,7 @@ Produktivdatenbestand. Fuzzing-Korpora werden versioniert, Ausgaben nicht.
 
 ## Changelog (Standard-intern)
 
+- **1.1.0** (2027-01-02): Additive Erweiterung des Geltungsbereichs auf 27 Protokollfamilien einschließlich STATE; SCR-0144 ACCEPTED. CONF-STATE-001 ist angelegt, aber ohne ausgeführte Tests; keine CONF-Stufe erreicht.
 - **1.0.0-Approval** (2026-09-08): Owner-§9-Freigabe (Builder-Chat 08.09. 01:41 UTC+2, SCR-0029): DRAFT → APPROVED, normativ in Kraft, §30-eingefroren. Gebündelt genehmigt: FRAMEWORK-001 v1.0.7-PATCH. Registry FINAL: 124 Standards, 124 APPROVED.
 - **1.0.0** (2026-09-08): Initial Release DRAFT — 123. Standard; 10 Pflicht-
   Kategorien, CONF-BRONZE/SILBER/GOLD, Conformance-Registry + Validator S-26
@@ -163,4 +164,4 @@ Produktivdatenbestand. Fuzzing-Korpora werden versioniert, Ausgaben nicht.
 - ATC-STD-PROTOCOL-003 (Security-Audit-Kopplung), ATC-STD-COMPAT-001 (§6)
 - registry/protocol-conformance.yaml (SSOT), registry/protocol-registry.yaml
 
-*ATC-STD-PROTOCOL-002 v1.0.0 · Owner-Entwurf · Aurora (Superagent) · 08.09.2026 · SCR-0029*
+*ATC-STD-PROTOCOL-002 v1.1.0 · Owner-Entwurf · Aurora (Superagent) · 08.09.2026 · SCR-0029*
