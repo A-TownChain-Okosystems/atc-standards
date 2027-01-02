@@ -93,7 +93,7 @@ protocol-registry:
     status: draft
     priority: P1
     layer: L3
-    specification: 'docs/architecture/ATC-PROTO-STATE-001-PROPOSAL.md — SCR-0144 accepted; network-neutral state model, canonical state-root composition, append-only commit log, recovery and parent-bound execution results; status draft until CONF-BRONZE and exact-SHA evidence.'
+    specification: 'protocols/state/ATC-PROTO-STATE-001.md — SCR-0144 accepted; network-neutral state model, canonical state-root composition, append-only commit log, recovery and parent-bound execution results; status draft until CONF-BRONZE and exact-SHA evidence.'
     note: 'Network-neutral protocol contract; no Devnet-only ABI; no second VM or artifact format; B2-S1..S5 evidence remains open'
   - id: ATC-PROTO-MEMPOOL-001
     name: ATC Mempool Protocol
