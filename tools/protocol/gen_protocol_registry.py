@@ -4,7 +4,7 @@ SSOT der ATC-PROTO-*-Familien; Regenerierung nur via SCR (REQ-PROTO-020)."""
 
 import yaml
 
-# (Domain, Name, Priorität, Status, Layer, Notiz) — 26 Familien gem. Owner-Matrix
+# (Domain, Name, Priorität, Status, Layer, Notiz) — 27 Familien nach SCR-0144
 PROTOCOLS = [
     (
         "P2P",
@@ -38,6 +38,14 @@ PROTOCOLS = [
         "draft",
         "L3",
         "Impl.-Spuren: a-townchain + ShivaCore Tx-Pipeline",
+    ),
+    (
+        "STATE",
+        "ATC State and Execution Protocol",
+        "P1",
+        "draft",
+        "L3",
+        "SCR-0144 accepted; network-neutral canonical state, execution-result binding, durable commit and recovery contract; draft pending CONF-BRONZE and exact-SHA evidence",
     ),
     (
         "MEMPOOL",
@@ -157,10 +165,11 @@ SPEC_OVERRIDES = {
     "CONSENSUS": "protocols/consensus/ATC-PROTO-CONSENSUS-001.md — Spezifikation v1.0.0: deterministische Proposal-, PoH-, Voting-, DAG-, Fork-Choice-, Finality-, Validator-Set- und Timeout-Regeln; Status draft bis Exact-SHA-Conformance.",
     "MEMPOOL": "protocols/mempool/ATC-PROTO-MEMPOOL-001.md — Spezifikation v1.0.0: deterministische Admission, Duplicate-/Nonce-Schutz, bounded capacity, Ordering, Replacement, Eviction und Block-Selection; Status draft bis Exact-SHA-Conformance.",
     "TX": "protocols/tx/ATC-PROTO-TX-001.md — Spezifikation v1.0.0: kanonische u128-Amounts, chain_id 658467, ATC-TX-DOMAIN-V2, secp256k1/ECDSA RFC6979 low-S, 33-Byte compressed public key, deterministische Wire-/Signing-Bytes; Status draft bis Exact-SHA-Conformance.",
+    "STATE": "docs/architecture/ATC-PROTO-STATE-001-PROPOSAL.md — SCR-0144 accepted; network-neutral state model, canonical state-root composition, append-only commit log, recovery and parent-bound execution results; status draft until CONF-BRONZE and exact-SHA evidence.",
     "AI": "protocols/ai/ATC-PROTO-AI-001.md — Spezifikation v1.0.0; bestehende ShivaCore-AI-Implementierung als Baseline; Aktivierung erst nach ABI/Determinismus/Conformance.",
 }
 
-assert len(PROTOCOLS) == 26, f"Erwartet 26 Protokollfamilien, gefunden {len(PROTOCOLS)}"
+assert len(PROTOCOLS) == 27, f"Erwartet 27 Protokollfamilien, gefunden {len(PROTOCOLS)}"
 STATUSES = {"planned", "draft", "active", "experimental", "deprecated"}
 assert all(s in STATUSES for _, _, _, s, _, _ in PROTOCOLS)
 assert all(p in {"P0", "P1", "P2"} for _, _, p, *_ in PROTOCOLS)
