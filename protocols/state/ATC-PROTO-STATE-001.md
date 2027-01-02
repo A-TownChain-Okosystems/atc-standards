@@ -1,7 +1,7 @@
 ---
 protocol:
-  candidate_id: ATC-PROTO-STATE-001
-  title: "ATC State and Execution Protocol"
+  id: ATC-PROTO-STATE-001
+  name: "ATC State and Execution Protocol"
   version: "1.0.0"
   status: draft
   domain: STATE
@@ -9,7 +9,6 @@ protocol:
   chain_id: 658467
   umbrella: ATC-STD-PROTOCOL-001
   change_request: SCR-0144
-  authority: "A-TownChain-Okosystems"
   authority: A-TownChain-Okosystems
   normative: true
 ---
@@ -156,7 +155,7 @@ Therefore:
 - truncating a DID, taking a hash prefix, or casting a key to u64 is prohibited;
 - an executor MUST fail closed for an operation requiring a caller mapping that has not been specified;
 - the identity-to-VM-principal mapping remains an explicit cross-protocol blocker;
-- this proposal does not invent an account derivation or caller algorithm.
+- this specification does not invent an account derivation or caller algorithm.
 
 ### 3.6 Genesis state
 
@@ -207,7 +206,7 @@ Sections MUST be included exactly once in ascending section_id order. For schema
 - Reordering records without changing their key/value set MUST NOT change the root because canonical sorting is mandatory.
 - Duplicate keys and duplicate section IDs MUST fail before hashing.
 
-The exact-SHA vectors are a required B2-S2 acceptance artifact; this proposal does not claim those vectors have already been independently reproduced.
+The exact-SHA vectors are a required B2-S2 acceptance artifact; this specification does not claim those vectors have already been independently reproduced.
 
 ## 5. B2-S3 — Append-only commit log
 
@@ -274,7 +273,7 @@ The delta MUST contain enough information to reconstruct the complete post-state
 
 The commit log MUST retain complete canonical block bytes. A block body MUST carry the complete canonical signed transaction bytes in order, not transaction IDs alone. Each transaction ID MUST be recomputed from its canonical bytes and checked against the block's ordered transaction commitment.
 
-For a Contract transaction, the payload bytes MUST be the existing versioned ATCE envelope and MUST be parsed through the existing canonical ATC-VM envelope parser. A parallel bytecode/container format is prohibited. The precise update to BLOCK/TX is part of SCR-0144 and is not authorized by this proposal alone.
+For a Contract transaction, the payload bytes MUST be the existing versioned ATCE envelope and MUST be parsed through the existing canonical ATC-VM envelope parser. A parallel bytecode/container format is prohibited. The precise update to BLOCK/TX is part of SCR-0144 and is not authorized by this specification alone.
 
 ### 5.5 Durability and commit point
 
@@ -496,7 +495,7 @@ The following test groups are mandatory before any B2 gate is declared closed.
 - error after VM execution but before commit leaves durable state unchanged;
 - ambiguous durability outcome forces recovery before any next commit.
 
-## 10. Explicit blockers not resolved by this proposal
+## 10. Explicit blockers not resolved by this specification
 
 | Blocker | Owning contract | Why it remains open |
 |---|---|---|
