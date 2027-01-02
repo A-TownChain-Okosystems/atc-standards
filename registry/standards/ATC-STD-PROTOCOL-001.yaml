@@ -11,7 +11,7 @@ mandate: Owner-Entwurf 08.09. 00:12 (21 Abschnitte) — 21 REQ-PROTO, 7-Schichte
   mit Capability-Modell, Threat-Model-Pflicht (12 Angriffe), Cryptographic Abstraction
   Layer, maschinenlesbare Fehlercodes, Timeout/Retry/Circuit-Breaker, Rate-Limiting,
   Replay-Schutz mit Chain-ID-Pflicht, 11 Observability-Felder, AUD-Record-Kopplung,
-  13-Schritte-Upgrade-Prozess, Registry registry/protocol-registry.yaml (26 Familien,
+  13-Schritte-Upgrade-Prozess, Registry registry/protocol-registry.yaml (27 Familien, STATE via SCR-0144,
   Validator S-23) mit Status-Ehrlichkeitsregel; SCR-0023; §9-Freigabe 08.09. 00:18,
   APPROVED, normativ, §30-eingefroren
 registry_version: 1
@@ -20,4 +20,4 @@ status: approved
 title: 'ATC Protocol Standards — Dachstandard oberhalb der Einzelprotokolle: einheitliche
   Regeln für Identität, Versionierung, Nachrichten, Sicherheit, Fehler, Kompatibilität,
   Governance und Auditing aller ATC-Protokolle (ATC-PROTO-*)'
-version: 1.0.0
+version: 1.1.0
