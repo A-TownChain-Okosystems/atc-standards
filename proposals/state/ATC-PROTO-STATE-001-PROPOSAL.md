@@ -133,7 +133,21 @@ For each section, keys MUST be strictly increasing. Empty sections have record_c
 
 These sections are consensus-visible namespaces but remain reserved-empty until their owning policy, validator, staking, fee and protocol-upgrade schemas define exact keys, values, activation rules and vectors. A node MUST reject a non-empty reserved section. This prevents a local implementation from silently omitting newly consensus-relevant state.
 
-### 3.5 Identity and VM caller boundary
+### 3.5 Resource bounds
+
+Every activated state schema MUST define explicit, finite limits for:
+- account/identity key length;
+- section record count and encoded section size;
+- contract storage records per artifact and total storage words;
+- policy/validator/staking/economic record sizes;
+- block-body and state-delta byte length;
+- operations per state delta;
+- total commit-record length;
+- snapshot size and recovery work.
+
+Limits MUST be chain-configured, versioned and consensus-visible wherever they can affect transaction validity or block acceptance. Implementations MUST NOT substitute local, undocumented defaults. This proposal intentionally does not invent numeric limits; their values are a pre-activation parameter gate and must have boundary vectors.
+
+### 3.6 Identity and VM caller boundary
 
 The canonical account identifier is owned by IDENTITY, not by the storage backend or VM adapter. The current VM context exposes a u64 caller, while transaction identity is represented as a DID/string. No canonical mapping is currently established.
 
@@ -240,7 +254,7 @@ A record consists of the following fields in this exact order:
 
 `record_hash = SHA256("ATC-COMMIT-LOG-RECORD-V1" || all record bytes from magic through previous_record_hash)`
 
-The first record is the genesis record with sequence=0, height=0 and state_version=0. Each block-commit record increments sequence, height and state_version by exactly one. It binds to the immediately preceding committed height/hash/state_root/state_version. The first non-genesis record has parent_height=0 and references the canonical genesis block/state.
+The first record is the genesis record with sequence=0, height=0 and state_version=0; its previous_record_hash and parent_hash are 32 zero bytes, parent_state_root is the canonical empty-state root, and its state delta applies the approved genesis manifest to the empty state. The genesis block hash is the canonical genesis block identifier. Each block-commit record increments sequence, height and state_version by exactly one. It binds to the immediately preceding committed height/hash/state_root/state_version. The first non-genesis record has parent_height=0 and references the canonical genesis block/state.
 
 ### 5.3 Canonical state delta
 
