@@ -215,14 +215,14 @@ Ein Protokoll OHNE Registry-Eintrag ist kein ATC-Protokoll.
 
 ## §21 ATC Protocol-Matrix (27 Familien)
 
-Verbindliche Protokollfamilien des Ökosystems (Registry-Initialstand, SCR-0023):
+Verbindliche Protokollfamilien des Ökosystems (SCR-0023 initial; STATE additive family accepted via SCR-0144):
 P2P, NODE, CONSENSUS, BLOCK, TX, MEMPOOL, VALIDATOR, STAKING, MINING, WALLET,
 IDENTITY, REPUTATION, GOVERNANCE, ORACLE, ZKP, BRIDGE, IBC, DATA, STORAGE, STATE, AI,
 AGENT, API, EVENT, AUDIT, UPGRADE — je als ATC-PROTO-<DOMAIN>-001 mit Priorität
 und Status in der Registry. **Implementierungsreihenfolge:** P0 Fundament = dieser
 Dachstandard (Governance, ID, Message, Versioning, Compatibility, Errors, Security,
 Cryptography); P1 Blockchain = P2P, Node, TX, Block, Mempool, Consensus, Validator,
-Staking/Mining; P1 Interoperabilität = Identity, ZKP, Oracle, Bridge, IBC;
+Staking/Mining, State; P1 Interoperabilität = Identity, ZKP, Oracle, Bridge, IBC;
 P2 Ökosystem = AI, Agent-to-Agent, Storage, API, Event, Audit, Governance.
 Ehrlichkeitsregel: `active`/`experimental` nur mit existierender Implementierung;
 Baseline-Status ohne Implementierung ist `planned` (REQ-PROTO-021).
