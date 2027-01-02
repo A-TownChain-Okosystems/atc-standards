@@ -2,13 +2,13 @@
 standard:
   id: ATC-STD-PROTOCOL-003
   title: "ATC Protocol Threat-Model- & Security-Audit-Standard — verbindliche Bedrohungsmodelle je Protokollfamilie: 12 Pflicht-Angriffe, Threat-Registry, Audit-Kadenz, Security-Checks, Kopplung an REPO-AUDIT"
-  version: "1.0.0"
+  version: "1.1.0"
   status: approved
   category: protocol
   authority: A-TownChain-Okosystems
   owner: "Michael (Owner-Entwurf) / Standards Governance"
   created: "2026-09-08"
-  updated: "2026-09-08"
+  updated: "2027-01-02"
   normative: true
   effective_date: "2026-09-08"
   review_date: "2027-09-08"
@@ -32,9 +32,9 @@ standard:
   applies_to: "Alle ATC-Repositories"
 ----
 
-# ATC-STD-PROTOCOL-003 — Protocol Threat-Model & Security-Audit (v1.0.0, APPROVED)
+# ATC-STD-PROTOCOL-003 — Protocol Threat-Model & Security-Audit (v1.1.0, APPROVED)
 
-> **Status:** APPROVED (v1.0.0, §30-eingefroren) — 124. Standard; Agenten-Review + Integration SCR-0029;
+> **Status:** APPROVED (v1.1.0, additive amendment via SCR-0144) — 124. Standard; Agenten-Review + Integration SCR-0029;
 > Owner-§9-Freigabe ausstehend. Bei Freigabe: APPROVED, normativ, §30-eingefroren.
 > **Familie:** Protocol Governance (FAM-42) — letzte Flanke des Dachstandards.
 
@@ -53,7 +53,7 @@ Schlüsselwörter: MUSS/MUSS NICHT, SOLLTE, DARF/KANN — RFC-2119 gemäß ATC-S
 
 ## Scope
 
-**Gilt:** Alle 26 Protokollfamilien; jede Spezifikation, jede Implementierung
+**Gilt:** Alle 27 Protokollfamilien; jede Spezifikation, jede Implementierung
 mit Wire-Format. **Gilt nicht:** App-interne Logik ohne Netz-/Message-Grenze.
 
 ## §1 Die 12 Pflicht-Angriffe (je Familie)
@@ -144,6 +144,7 @@ Instruktionen (Anti-Injection, AUDIT-001).
 
 ## Changelog (Standard-intern)
 
+- **1.1.0** (2027-01-02): Additive Erweiterung des Geltungsbereichs auf 27 Protokollfamilien einschließlich STATE; SCR-0144 ACCEPTED. Das STATE-Threat-Model ist mit allen zwölf Angriffskategorien registriert; alle Kontrollen bleiben PLANNED.
 - **1.0.0-Approval** (2026-09-08): Owner-§9-Freigabe (Builder-Chat 08.09. 01:41 UTC+2, SCR-0029): DRAFT → APPROVED, normativ in Kraft, §30-eingefroren. Gebündelt genehmigt: FRAMEWORK-001 v1.0.7-PATCH. Registry FINAL: 124 Standards, 124 APPROVED.
 - **1.0.0** (2026-09-08): Initial Release DRAFT — 124. Standard; 12 Pflicht-
   Angriffe, Ehrlichkeitsregel, Security-Registry, Audit-Kadenz, HAL-Disziplin.
@@ -158,4 +159,4 @@ Instruktionen (Anti-Injection, AUDIT-001).
 - ATC-STD-REPO-AUDIT-001 (§12 Sicherheitsprüfung), ATC-STD-203 (Repo-Security)
 - registry/protocol-security.yaml (SSOT), registry/findings.yaml (F-NNN)
 
-*ATC-STD-PROTOCOL-003 v1.0.0 · Owner-Entwurf · Aurora (Superagent) · 08.09.2026 · SCR-0029*
+*ATC-STD-PROTOCOL-003 v1.1.0 · Owner-Entwurf · Aurora (Superagent) · 08.09.2026 · SCR-0029*
