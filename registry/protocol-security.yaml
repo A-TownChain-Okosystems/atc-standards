@@ -4,6 +4,26 @@ protocol_security:
   version: 1.0.0
   generated: '2026-09-08'
   families:
+    - family: ATC-PROTO-STATE-001
+      threat_model_version: "0.1.0 (SCR-0144 accepted proposal)"
+      implementation_ref: "None — proposal and registry onboarding only"
+      attacks:
+        M1_mitm: PLANNED
+        M2_replay: PLANNED
+        M3_spoofing: PLANNED
+        M4_tampering: PLANNED
+        M5_eclipse: PLANNED
+        M6_sybil: PLANNED
+        M7_ddos: PLANNED
+        M8_malformed: PLANNED
+        M9_privilege_escalation: PLANNED
+        M10_key_compromise: PLANNED
+        M11_downgrade: PLANNED
+        M12_supply_chain: PLANNED
+      open_exceptions:
+        - "Threat controls and attack tests are not implemented or evidenced for STATE."
+        - "Specific risks include log truncation/rollback, state-root section omission, write-set manipulation, stale execution results, caller-identity confusion and resource exhaustion."
+      last_audit: "NOT_RUN — SCR-0144 registry onboarding"
     - family: ATC-PROTO-P2P-001
       threat_model_version: "1.0.0 (in Spezifikation, SCR-0027)"
       implementation_ref: "atc-shivacore p2p_secure.rs (SCR-0028)"
